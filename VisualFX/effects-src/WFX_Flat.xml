@@ -1,0 +1,808 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+
+<SimBase.Document Type="AceXML" version="1,0">
+    <Descr>AceXML Document</Descr>
+    <WorldBase.Flight>
+        <VisualEffect.VisualEffect InstanceId="{6A3F8D27-1B94-4C50-9E62-D7A4B8C1F035}">
+            <Name>WFX_Flat</Name>
+            <EmitterList>
+                <ObjectReference InstanceId="{7337BB92-5830-5D31-84EA-B7CD7AC13E89}" id="Emitter"/>
+            </EmitterList>
+        </VisualEffect.VisualEffect>
+        <VisualEffect.Emitter InstanceId="{7337BB92-5830-5D31-84EA-B7CD7AC13E89}">
+            <Capacity>4000</Capacity>
+            <ParticleRate>{E5F1FFBC-CBA3-516E-B827-5CDA2A6EC53B}, 160.000000</ParticleRate>
+            <EmitInLocalSpace>True</EmitInLocalSpace>
+            <ParticleInit>
+                <ObjectReference InstanceId="{3C0D086B-3B90-5D63-9DA8-C9A144485CE7}" id="BlockParticleInit"/>
+            </ParticleInit>
+        </VisualEffect.Emitter>
+        <VisualEffect.BlockParticleInit InstanceId="{3C0D086B-3B90-5D63-9DA8-C9A144485CE7}">
+            <ParticleUpdate>
+                <ObjectReference InstanceId="{77112075-6341-5E53-B0D9-8C6F8A8524E0}" id="BlockParticleUpdate"/>
+            </ParticleUpdate>
+            <ParticleLifetime>
+                <FloatIn>{25502CFF-CE0E-5C2F-B479-F9230A5ADD06}, 1.000000</FloatIn>
+            </ParticleLifetime>
+            <ParticleSize>
+                <FloatIn>{37A612B3-DA05-5B71-9F3C-CA1C5839C913}, 0.400000</FloatIn>
+            </ParticleSize>
+            <ParticlePosition>
+                <Float3In>{61A24588-7055-5783-9244-0A2DC2C1083B}, 0.000000, 0.000000, 0.000000</Float3In>
+            </ParticlePosition>
+            <ParticleRotation>
+                <Float3In>{34542559-DE54-5412-B24F-8FFDF75FBD39}, 0.000000, 0.000000, 0.000000</Float3In>
+            </ParticleRotation>
+            <ParticleVelocity>
+                <Float3In>{A85AD0E6-67C5-52CC-ABA6-54E840443B75}, 0.000000, 0.000000, 0.000000</Float3In>
+            </ParticleVelocity>
+            <ParticleQuadBillboardAxis>
+                <QuadBillboardAxis>{6998EC30-0423-5254-A11A-C2B340AA909A}, 0.000000, 0.000000, 1.000000</QuadBillboardAxis>
+            </ParticleQuadBillboardAxis>
+        </VisualEffect.BlockParticleInit>
+        <VisualEffect.BlockParticleUpdate InstanceId="{77112075-6341-5E53-B0D9-8C6F8A8524E0}">
+            <ParticleOutput>
+                <ObjectReference InstanceId="{81141A3B-8C10-5B52-8292-D2E330D78A93}" id="Output"/>
+            </ParticleOutput>
+            <ParticleSize>
+                <FloatIn>{DB2629DB-8796-5472-8D34-9DC50C5E763F}, 0.400000</FloatIn>
+            </ParticleSize>
+            <ParticleRotation>
+                <Float3In>{FA534BC4-C072-5798-9767-A376B4D460AE}, 0.000000, 0.000000, 0.000000</Float3In>
+            </ParticleRotation>
+            <ParticleVelocity>
+                <Float3In>{51CAF579-A856-5FA5-A270-B1EC0A58C7E8}, 0.000000, 0.000000, 0.000000</Float3In>
+            </ParticleVelocity>
+        </VisualEffect.BlockParticleUpdate>
+        <VisualEffect.Output InstanceId="{81141A3B-8C10-5B52-8292-D2E330D78A93}">
+            <Material>{2E7B9C41-6D85-4A13-B0F7-8C3D5E1A9F26}</Material>
+            <QuadBillboardType>NoBillboarding</QuadBillboardType>
+            <ParticleColor>
+                <ColorIn>{35321682-62D5-5BC8-AA1F-F9E14DA7B2A6}, 0, 0, 0, 0</ColorIn>
+            </ParticleColor>
+            <MaterialEmissiveColor>
+                <ColorIn>{D68FC1AF-E75B-529C-BA4E-B26F82D7034D}, 0, 0, 0, 0</ColorIn>
+            </MaterialEmissiveColor>
+        </VisualEffect.Output>
+        <VisualEffect.GraphParameter InstanceId="{7E76EDF5-9811-5C88-B53D-361A3F8E364F}">
+            <OutputValue>{BCBF9018-42AD-52BC-9C19-6785DCDD4FA8}</OutputValue>
+            <GraphParamName>gm_dir_x</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{1DCBAF6E-0F9E-5565-880A-F7AA89303BE6}">
+            <OutputValue>{D995B3ED-A82D-53B6-93C2-483A3BDC9BDF}</OutputValue>
+            <GraphParamName>gm_dir_y</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 1.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{4FD2E8BE-3305-5839-91DD-FE446AD9AD8C}">
+            <OutputValue>{2BF94EB0-D884-504A-9673-6A9E49662982}</OutputValue>
+            <GraphParamName>gm_dir_z</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{49D1CBFC-2138-58E3-AEF4-031240DD1154}">
+            <OutputValue>{ABA9DB38-5783-5064-A44E-4EB671BBEA30}</OutputValue>
+            <GraphParamName>gm_jitter</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.500000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{806FF406-F0D3-54D8-B03C-9C039F1E73D5}">
+            <OutputValue>{CC00F863-41EA-5CC7-8462-509A55247CFA}</OutputValue>
+            <GraphParamName>gm_spread_x</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.500000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{FB75FBE4-680D-557E-B5F8-D6B90669B9AB}">
+            <OutputValue>{E41DE16E-3C9D-56EC-A51B-DBCC91FB2180}</OutputValue>
+            <GraphParamName>gm_spread_y</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.200000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{DE2B7296-644C-5447-9E4E-E04ED1C7800D}">
+            <OutputValue>{81A17CCB-D774-50DA-B73D-62989EB2607C}</OutputValue>
+            <GraphParamName>gm_spread_z</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.500000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{C4CD374D-D18E-572E-90B3-D280E78C7515}">
+            <OutputValue>{5F1C2E1C-9A57-5CD6-AC4F-2881A7DDD6E1}</OutputValue>
+            <GraphParamName>gm_speed</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{5F6B3517-B243-57A6-A5E5-23BCAA5191A0}">
+            <OutputValue>{E856BCAA-45A7-5AB7-8C91-F64AF2C87D62}</OutputValue>
+            <GraphParamName>gm_pitch</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{EB7377ED-10F1-5A76-88E6-DF36E8E0763E}">
+            <OutputValue>{D74FA9B9-25FE-5EFB-B0DE-7FC665BCBEFE}</OutputValue>
+            <GraphParamName>gm_heading</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{18830A61-8865-525D-ADEF-1ADF6FA4CE76}">
+            <OutputValue>{C233C5C6-EABA-5AF2-BE06-3EF997114541}</OutputValue>
+            <GraphParamName>gm_cone</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 15.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{19055B58-8A2A-5D7E-9F47-7AB34C3870FB}">
+            <OutputValue>{C3F0698D-BA85-5C6F-8C83-AD594BADECFB}</OutputValue>
+            <GraphParamName>gm_cone_in</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{C61E3B93-6682-58C7-92B1-CDFE286C2D3B}">
+            <OutputValue>{5A448546-A6F8-59F9-B86F-764BA0DE0851}</OutputValue>
+            <GraphParamName>gm_gravity</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{3CCE2749-A136-5887-B343-496027D4579E}">
+            <OutputValue>{B89B9C3B-B925-5EEC-BB54-ACC6522DE3AB}</OutputValue>
+            <GraphParamName>gm_drag</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{3B30D1A9-D78F-5534-BD54-64D613B0CA93}">
+            <OutputValue>{FD5E3ABA-FA9C-5FAF-BF7A-0C731AFFC4A9}</OutputValue>
+            <GraphParamName>gm_wind</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{F547056A-4B87-59FB-8281-F98243754843}">
+            <OutputValue>{B034597F-4475-5BC8-A723-7CA905D26942}</OutputValue>
+            <GraphParamName>gm_swirl</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{EF0EA582-6435-52F1-8E04-2F1F16BF8C47}">
+            <OutputValue>{6A489F02-489F-557C-8633-6A6FA2323FEC}</OutputValue>
+            <GraphParamName>gm_swirl_rate</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 6.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{BC025559-5169-5899-BDE4-CFCDA24505D4}">
+            <OutputValue>{6B130A09-9E84-591F-9CEB-800D02702C64}</OutputValue>
+            <GraphParamName>gm_swirl_up</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{E343A671-C6AA-57E5-B373-8BDB7AAA326B}">
+            <OutputValue>{30D1A64C-483E-5DC9-82C6-B67CF0A181A0}</OutputValue>
+            <GraphParamName>gm_size</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 1.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{D39055AE-44D5-53F2-8A63-04722B3E5E22}">
+            <OutputValue>{A1903B6E-0619-5CA3-A121-D6E54EB9353B}</OutputValue>
+            <GraphParamName>gm_size_min</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.600000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{3715459D-ECED-5DFC-B1B3-6A1259C6A6BB}">
+            <OutputValue>{D789BE8D-3DF3-5D71-A48D-296306C169C3}</OutputValue>
+            <GraphParamName>gm_grow</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{37EA761C-0D04-5227-B093-A44CBC245325}">
+            <OutputValue>{23C43E37-F80C-5779-BBD8-8190AB506D39}</OutputValue>
+            <GraphParamName>gm_grow_curve</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 1.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{0E921DB1-8BAC-56A9-ACF4-BF0DB883C0E7}">
+            <OutputValue>{BD9CB11D-7FCB-5CF9-875E-69D1B1B23746}</OutputValue>
+            <GraphParamName>gm_life</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 1.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{2483CA18-7568-5DC3-B802-0A1BBB56BB5C}">
+            <OutputValue>{2808D2D6-85AA-5C96-8E76-91192204F0B2}</OutputValue>
+            <GraphParamName>gm_life_min</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.700000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{5A3A949D-2307-5CF9-8CBC-109316684A31}">
+            <OutputValue>{49D13607-FD74-5B5F-952C-607B41F37089}</OutputValue>
+            <GraphParamName>gm_alpha</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.200000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{43BF1B1A-908D-505F-9424-F86E84D0428F}">
+            <OutputValue>{48C33081-5745-54CD-B1D0-42F92A303F93}</OutputValue>
+            <GraphParamName>gm_shape</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{42007F33-94DF-5825-836A-F7A84886B105}">
+            <OutputValue>{CBED6043-E276-58FE-AC81-52D0133D6DF4}</OutputValue>
+            <GraphParamName>gm_fade_in</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.150000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{AE7D7BF7-85E3-5335-8092-8DF8806B27A4}">
+            <OutputValue>{C40B2976-2B3B-5CB2-8021-E7EA0ED37B5E}</OutputValue>
+            <GraphParamName>gm_fade_out</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.400000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{C881A92C-A9A8-5C35-83B6-5FD0004F50F1}">
+            <OutputValue>{084E9248-74BC-522B-9B28-2224ABBEFC14}</OutputValue>
+            <GraphParamName>gm_grey</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 1.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{83D9371A-D088-5164-9EE6-3C52EEF5BCF4}">
+            <OutputValue>{EC69D64A-58E0-5CE0-A6A8-BFFBC5DC7CDA}</OutputValue>
+            <GraphParamName>gm_r</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 1.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{A1278D88-2DA9-5BDB-A828-659CCF3A88D1}">
+            <OutputValue>{7FC33404-7C7B-57C8-9808-81BCFD46221E}</OutputValue>
+            <GraphParamName>gm_g</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 1.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{33403F8A-D8CF-599C-8AEA-F780B4182439}">
+            <OutputValue>{E7548C60-8CEB-5967-A658-20354EC62FEB}</OutputValue>
+            <GraphParamName>gm_b</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 1.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{43101909-91F2-54F3-8839-DBB59FC0363C}">
+            <OutputValue>{2F482216-97A4-5DC3-A458-53BD278E6DB1}</OutputValue>
+            <GraphParamName>gm_blue</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{21140538-0B2A-56E4-BB6F-70C3018661DA}">
+            <OutputValue>{397CA63C-A2EA-50B7-BC2D-13CE04ACB811}</OutputValue>
+            <GraphParamName>gm_glow</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{89AA2C74-4BCF-5166-9F54-137895F40301}">
+            <OutputValue>{811D08B3-3343-57C3-96E1-34FAA7C46A5C}</OutputValue>
+            <GraphParamName>gm_spin</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{9A459845-8B35-5F7C-9241-45962F2E5D7E}">
+            <OutputValue>{E1B1AE90-1487-5CAC-A610-D25C2259C8A6}</OutputValue>
+            <GraphParamName>gm_rate</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 160.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{5AA309DC-E40D-5011-B1A1-48E2FA4DE9A7}">
+            <OutputValue>{C8C75BB5-1E9E-511D-9002-DCCBF735D8F5}</OutputValue>
+            <GraphParamName>gm_burst</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.000000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GraphParameter InstanceId="{A692A31F-D8AF-559B-AB23-B82BC3D2F4A2}">
+            <OutputValue>{43C6E35B-DD41-54A1-8B1E-2005A3B9FEFF}</OutputValue>
+            <GraphParamName>gm_burst_time</GraphParamName>
+            <GraphParamDefaultValue>{00000000-0000-0000-0000-000000000000}, 0.500000</GraphParamDefaultValue>
+        </VisualEffect.GraphParameter>
+        <VisualEffect.GetParticleAttribute InstanceId="{7946752D-D0C6-5468-8BA1-E8EB4D48DAA2}">
+            <OutputValue>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}</OutputValue>
+            <ParticleAttributeType>id</ParticleAttributeType>
+        </VisualEffect.GetParticleAttribute>
+        <VisualEffect.GetParticleAttribute InstanceId="{79D16182-27E6-55E1-A06C-053425155098}">
+            <OutputValue>{4C80D2A5-BBA9-5C68-8540-FEDEB2DD2B2F}</OutputValue>
+            <ParticleAttributeType>AgeOverLifetime</ParticleAttributeType>
+        </VisualEffect.GetParticleAttribute>
+        <VisualEffect.RandomValue InstanceId="{2046EC6B-7201-5BA5-89F4-4C504181E286}">
+            <OutputValue>{5790D082-DDD7-5723-86EF-96A39C4B5C1E}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, -1.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 1.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 7919.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 1.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.MultiplyOperation InstanceId="{4185129E-B53A-5ED8-BAE6-22C183BCE5CD}">
+            <OutputValue>{DBABC554-6DEF-5DFC-B04C-3BE70C828D18}</OutputValue>
+            <xVariant>{5790D082-DDD7-5723-86EF-96A39C4B5C1E}, 0.000000</xVariant>
+            <yVariant>{CC00F863-41EA-5CC7-8462-509A55247CFA}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.RandomValue InstanceId="{B07FD405-D8F0-50E2-AF30-AC5F4F035187}">
+            <OutputValue>{E9467AAB-3622-5586-A749-EEA12F4AC6C0}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, -1.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 1.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 15838.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 2.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.MultiplyOperation InstanceId="{CD37ABDA-8E9C-5AB5-BC06-0BFBCCB27C3F}">
+            <OutputValue>{52DBD22E-B708-5FF9-8252-79FC89C2B9EA}</OutputValue>
+            <xVariant>{E9467AAB-3622-5586-A749-EEA12F4AC6C0}, 0.000000</xVariant>
+            <yVariant>{E41DE16E-3C9D-56EC-A51B-DBCC91FB2180}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.RandomValue InstanceId="{32554175-0A2F-5A81-8ACE-DAB27A51FC67}">
+            <OutputValue>{90A16E43-3DA9-5B2F-AC52-F385688B1C2B}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, -1.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 1.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 23757.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 3.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.MultiplyOperation InstanceId="{CB79CD15-865F-5905-B159-1B446B5613F7}">
+            <OutputValue>{0A5DC342-8D32-5DE6-BB7A-88FB820A4F3B}</OutputValue>
+            <xVariant>{90A16E43-3DA9-5B2F-AC52-F385688B1C2B}, 0.000000</xVariant>
+            <yVariant>{81A17CCB-D774-50DA-B73D-62989EB2607C}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.Vector3 InstanceId="{3A47B261-AD97-5B87-94D0-95911814F7D1}">
+            <OutputValue>{61A24588-7055-5783-9244-0A2DC2C1083B}</OutputValue>
+            <x>{DBABC554-6DEF-5DFC-B04C-3BE70C828D18}, 0.000000</x>
+            <y>{52DBD22E-B708-5FF9-8252-79FC89C2B9EA}, 0.000000</y>
+            <z>{0A5DC342-8D32-5DE6-BB7A-88FB820A4F3B}, 0.000000</z>
+        </VisualEffect.Vector3>
+        <VisualEffect.EmitterDirection InstanceId="{30751B27-7A08-5180-AD07-493852AC8C74}">
+            <OutputValue>{26BDC174-3498-5F62-BC3C-182004BEDB53}</OutputValue>
+            <EmitterDirectionType>X+</EmitterDirectionType>
+        </VisualEffect.EmitterDirection>
+        <VisualEffect.EmitterDirection InstanceId="{9542C57E-853D-580F-ACB4-6CDA7E8C0388}">
+            <OutputValue>{70B90A25-8EC3-597E-8D42-3D677F789C84}</OutputValue>
+            <EmitterDirectionType>Y+</EmitterDirectionType>
+        </VisualEffect.EmitterDirection>
+        <VisualEffect.EmitterDirection InstanceId="{7FDEE4B1-79C7-55B6-AE83-8E0AE59C4D67}">
+            <OutputValue>{7EFEF602-F862-50F0-8021-335B877B6A62}</OutputValue>
+            <EmitterDirectionType>Z+</EmitterDirectionType>
+        </VisualEffect.EmitterDirection>
+        <VisualEffect.RandomValue InstanceId="{96043FFE-131C-52F3-8D2E-42A0600F49B4}">
+            <OutputValue>{DC975DE9-6B98-5DAE-B85A-212F254DBD91}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, -1.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 1.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 31676.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 4.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.MultiplyOperation InstanceId="{B8A70EDD-DD9D-5C2B-81FD-D36C2BD74362}">
+            <OutputValue>{E4B006B8-9703-529B-A334-2157FE251FBE}</OutputValue>
+            <xVariant>{DC975DE9-6B98-5DAE-B85A-212F254DBD91}, 0.000000</xVariant>
+            <yVariant>{ABA9DB38-5783-5064-A44E-4EB671BBEA30}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{5A747027-8E8A-537A-BE1C-9667D564B132}">
+            <OutputValue>{F44E72A3-47ED-5A77-A4BE-6A7A5B78E2BA}</OutputValue>
+            <xVariant>{BCBF9018-42AD-52BC-9C19-6785DCDD4FA8}, 0.000000</xVariant>
+            <yVariant>{E4B006B8-9703-529B-A334-2157FE251FBE}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{A3D09787-C102-5147-84F3-F63C98370D22}">
+            <OutputValue>{48BC11BD-D2CE-572E-B8E4-55EDE73D1C64}</OutputValue>
+            <xVariant>{26BDC174-3498-5F62-BC3C-182004BEDB53}, 0.000000</xVariant>
+            <yVariant>{F44E72A3-47ED-5A77-A4BE-6A7A5B78E2BA}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.RandomValue InstanceId="{05FD01F4-238B-5D0F-A2A2-9153008DF36B}">
+            <OutputValue>{FFE4CD5B-056F-59A9-9F92-2D354AFB673B}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, -1.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 1.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 39595.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 5.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.MultiplyOperation InstanceId="{FF3EC03A-C8B6-51F7-A222-877DB1BA491B}">
+            <OutputValue>{99353CDE-00C6-5CB1-869B-D01018541281}</OutputValue>
+            <xVariant>{FFE4CD5B-056F-59A9-9F92-2D354AFB673B}, 0.000000</xVariant>
+            <yVariant>{ABA9DB38-5783-5064-A44E-4EB671BBEA30}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{FA24085E-D834-5811-9574-81EE79987DB7}">
+            <OutputValue>{3429BCB4-F8F9-54C7-A1D0-2B5FCBC0FA04}</OutputValue>
+            <xVariant>{D995B3ED-A82D-53B6-93C2-483A3BDC9BDF}, 0.000000</xVariant>
+            <yVariant>{99353CDE-00C6-5CB1-869B-D01018541281}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{9D42DC52-8FCD-5600-A5EA-749D1E4CBA94}">
+            <OutputValue>{953FC26C-FD51-5B55-956E-85BC5778F744}</OutputValue>
+            <xVariant>{70B90A25-8EC3-597E-8D42-3D677F789C84}, 0.000000</xVariant>
+            <yVariant>{3429BCB4-F8F9-54C7-A1D0-2B5FCBC0FA04}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{8F8D6265-8792-5F83-9F57-1974AC15AF42}">
+            <OutputValue>{92D58201-2DA8-5E98-B5C8-E57C024940AD}</OutputValue>
+            <xVariant>{48BC11BD-D2CE-572E-B8E4-55EDE73D1C64}, 0.000000</xVariant>
+            <yVariant>{953FC26C-FD51-5B55-956E-85BC5778F744}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.RandomValue InstanceId="{0F10D2FE-619C-5809-9EBA-7E3D4237D338}">
+            <OutputValue>{DD5DD7D0-DA94-59EF-AB86-B0F6FBFF059A}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, -1.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 1.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 47514.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 6.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.MultiplyOperation InstanceId="{F5D4F168-0793-5E9C-86B8-4ABDB5600290}">
+            <OutputValue>{240B38B6-D335-573F-A2F4-ECBA395C7224}</OutputValue>
+            <xVariant>{DD5DD7D0-DA94-59EF-AB86-B0F6FBFF059A}, 0.000000</xVariant>
+            <yVariant>{ABA9DB38-5783-5064-A44E-4EB671BBEA30}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{07A5CAC1-CD60-5707-923A-3A037BE99820}">
+            <OutputValue>{A780D396-BEAD-5E84-8089-3698FAE093E6}</OutputValue>
+            <xVariant>{2BF94EB0-D884-504A-9673-6A9E49662982}, 0.000000</xVariant>
+            <yVariant>{240B38B6-D335-573F-A2F4-ECBA395C7224}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{148E1888-95ED-577F-BCFA-88A7C04EE3ED}">
+            <OutputValue>{0E74C442-B12F-50F2-971B-D3A035F73581}</OutputValue>
+            <xVariant>{7EFEF602-F862-50F0-8021-335B877B6A62}, 0.000000</xVariant>
+            <yVariant>{A780D396-BEAD-5E84-8089-3698FAE093E6}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{4EA8B949-CF58-5A1E-A0F8-93EA123174A6}">
+            <OutputValue>{A80C122B-E5F6-534C-B1B7-8CA08B643843}</OutputValue>
+            <xVariant>{92D58201-2DA8-5E98-B5C8-E57C024940AD}, 0.000000</xVariant>
+            <yVariant>{0E74C442-B12F-50F2-971B-D3A035F73581}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.RandomDirectionInCone InstanceId="{9C7B5690-E22E-525C-A18E-CE1A2DD27B41}">
+            <OutputValue>{3C540D0A-3756-56CE-BC24-F1708BB4B964}</OutputValue>
+            <InputPitch>{E856BCAA-45A7-5AB7-8C91-F64AF2C87D62}, 0.000000</InputPitch>
+            <InputHeading>{D74FA9B9-25FE-5EFB-B0DE-7FC665BCBEFE}, 0.000000</InputHeading>
+            <InnerAngle>{C3F0698D-BA85-5C6F-8C83-AD594BADECFB}, 0.000000</InnerAngle>
+            <OuterAngle>{C233C5C6-EABA-5AF2-BE06-3EF997114541}, 0.000000</OuterAngle>
+            <RandSeed>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 0.000000</RandSeed>
+            <RandIndex>{00000000-0000-0000-0000-000000000000}, 77.000000</RandIndex>
+        </VisualEffect.RandomDirectionInCone>
+        <VisualEffect.MultiplyOperation InstanceId="{CF341798-1F43-5C09-97B2-5916C409DCF7}">
+            <OutputValue>{2E2DB407-72DE-5F5A-970D-9C7C0CF0A474}</OutputValue>
+            <xVariant>{3C540D0A-3756-56CE-BC24-F1708BB4B964}, 0.000000</xVariant>
+            <yVariant>{5F1C2E1C-9A57-5CD6-AC4F-2881A7DDD6E1}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{82CEA3E4-5FA5-5068-97B2-279DD4CD1A07}">
+            <OutputValue>{A85AD0E6-67C5-52CC-ABA6-54E840443B75}</OutputValue>
+            <xVariant>{A80C122B-E5F6-534C-B1B7-8CA08B643843}, 0.000000</xVariant>
+            <yVariant>{2E2DB407-72DE-5F5A-970D-9C7C0CF0A474}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.RandomValue InstanceId="{71B1570D-2EE3-5191-9CDB-41FCBB750F28}">
+            <OutputValue>{D2BCE77A-0AFA-5679-839C-65BD8B03CD70}</OutputValue>
+            <MinRandValue>{2808D2D6-85AA-5C96-8E76-91192204F0B2}, 0.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 1.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 55433.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 7.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.MultiplyOperation InstanceId="{D31477F8-5012-549D-BF8C-4D597215DDC3}">
+            <OutputValue>{25502CFF-CE0E-5C2F-B479-F9230A5ADD06}</OutputValue>
+            <xVariant>{D2BCE77A-0AFA-5679-839C-65BD8B03CD70}, 0.000000</xVariant>
+            <yVariant>{BD9CB11D-7FCB-5CF9-875E-69D1B1B23746}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.RandomValue InstanceId="{6EE4535B-3542-5B17-A5A8-7E9EA854277C}">
+            <OutputValue>{912C9A3A-1DEE-5462-AC0E-9D5B1D6654D3}</OutputValue>
+            <MinRandValue>{A1903B6E-0619-5CA3-A121-D6E54EB9353B}, 0.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 1.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 63352.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 8.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.MultiplyOperation InstanceId="{6983B0CB-C8EA-5E99-8B30-BE718C827A4C}">
+            <OutputValue>{37A612B3-DA05-5B71-9F3C-CA1C5839C913}</OutputValue>
+            <xVariant>{912C9A3A-1DEE-5462-AC0E-9D5B1D6654D3}, 0.000000</xVariant>
+            <yVariant>{30D1A64C-483E-5DC9-82C6-B67CF0A181A0}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.RandomValue InstanceId="{D7C30D7B-A0DB-5BA9-A77A-4E676DA4E5D6}">
+            <OutputValue>{53FFBDB8-35B4-5318-A76A-9521AAD4292E}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, 0.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 360.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 71271.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 9.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.Vector3 InstanceId="{92F837EA-262C-5AC5-B425-5D4CC8755152}">
+            <OutputValue>{34542559-DE54-5412-B24F-8FFDF75FBD39}</OutputValue>
+            <x>{00000000-0000-0000-0000-000000000000}, 0.000000</x>
+            <y>{00000000-0000-0000-0000-000000000000}, 0.000000</y>
+            <z>{53FFBDB8-35B4-5318-A76A-9521AAD4292E}, 0.000000</z>
+        </VisualEffect.Vector3>
+        <VisualEffect.GetParticleAttribute InstanceId="{0C69FD5E-3081-5A0E-BE11-0E5B27019799}">
+            <OutputValue>{1F9BF75F-2055-5642-B371-1592D0729079}</OutputValue>
+        </VisualEffect.GetParticleAttribute>
+        <VisualEffect.GetParticleAttribute InstanceId="{82A88A5C-B3E6-5CD4-BB9C-886DA377DF3F}">
+            <OutputValue>{39919836-E4EC-5CFE-BD11-1B7BEEDB1733}</OutputValue>
+            <ParticleLocationType>Source</ParticleLocationType>
+            <ParticleAttributeType>Size</ParticleAttributeType>
+        </VisualEffect.GetParticleAttribute>
+        <VisualEffect.GetParticleAttribute InstanceId="{496F5A63-E5C3-5F02-935C-BB092EA92D5E}">
+            <OutputValue>{84D70B43-2FE4-5A26-847F-2BAEF49F7B49}</OutputValue>
+            <ParticleLocationType>Source</ParticleLocationType>
+            <ParticleAttributeType>Velocity</ParticleAttributeType>
+        </VisualEffect.GetParticleAttribute>
+        <VisualEffect.MultiplyOperation InstanceId="{69DF2E55-91F4-5C0E-8D98-CEC8368917C3}">
+            <OutputValue>{3189845E-C974-5BC5-90DF-E538A0B84B35}</OutputValue>
+            <xVariant>{B89B9C3B-B925-5EEC-BB54-ACC6522DE3AB}, 0.000000</xVariant>
+            <yVariant>{1F9BF75F-2055-5642-B371-1592D0729079}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{0D4336FF-DB0A-56B2-8413-541E29856244}">
+            <OutputValue>{954B9D1F-587B-5802-A944-34E9D3642120}</OutputValue>
+            <xVariant>{3189845E-C974-5BC5-90DF-E538A0B84B35}, 0.000000</xVariant>
+            <yVariant>{00000000-0000-0000-0000-000000000000}, 1.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.DivideOperation InstanceId="{0FE1FF9F-88A2-5C9E-A93B-40049BACD46B}">
+            <OutputValue>{E9E407C3-A16E-5CDA-A154-AEB0D166BE91}</OutputValue>
+            <xVariant>{00000000-0000-0000-0000-000000000000}, 1.000000</xVariant>
+            <yVariant>{954B9D1F-587B-5802-A944-34E9D3642120}, 0.000000</yVariant>
+        </VisualEffect.DivideOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{BBB010D7-47D5-5EBE-A936-96524EC0C182}">
+            <OutputValue>{88A0B28F-84C4-5071-B928-B5EF4DBADA8E}</OutputValue>
+            <xVariant>{84D70B43-2FE4-5A26-847F-2BAEF49F7B49}, 0.000000</xVariant>
+            <yVariant>{E9E407C3-A16E-5CDA-A154-AEB0D166BE91}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.GravityVector InstanceId="{6D15B03F-8983-5A50-ABE4-2C7E2832B86F}">
+            <OutputValue>{3C0EDF50-0216-594A-A463-B9721D3535D6}</OutputValue>
+            <GravityScale>{5A448546-A6F8-59F9-B86F-764BA0DE0851}, 0.000000</GravityScale>
+        </VisualEffect.GravityVector>
+        <VisualEffect.MultiplyOperation InstanceId="{651582EB-0D09-5567-8EB1-2C63C136E99B}">
+            <OutputValue>{14D834AF-E28D-5263-959C-81000EC82C2E}</OutputValue>
+            <xVariant>{3C0EDF50-0216-594A-A463-B9721D3535D6}, 0.000000</xVariant>
+            <yVariant>{1F9BF75F-2055-5642-B371-1592D0729079}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.WindDirection InstanceId="{258EAAC9-9181-51DF-B965-D02DA5DA4722}">
+            <OutputValue>{49499DA6-6BE5-5F05-B345-8395C7576A23}</OutputValue>
+        </VisualEffect.WindDirection>
+        <VisualEffect.MultiplyOperation InstanceId="{209B0085-EC9C-5D38-960B-335AF6514F79}">
+            <OutputValue>{B6B33A51-4B22-575B-870C-07F0C5C3989D}</OutputValue>
+            <xVariant>{49499DA6-6BE5-5F05-B345-8395C7576A23}, 0.000000</xVariant>
+            <yVariant>{FD5E3ABA-FA9C-5FAF-BF7A-0C731AFFC4A9}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{BA2BF1D0-04EC-59AE-A631-C1E438417732}">
+            <OutputValue>{BE2A6FBC-2E68-5952-981B-B05B3899D742}</OutputValue>
+            <xVariant>{6A489F02-489F-557C-8633-6A6FA2323FEC}, 0.000000</xVariant>
+            <yVariant>{1F9BF75F-2055-5642-B371-1592D0729079}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.RandomValue InstanceId="{D3BED8A0-8553-5E72-9573-BA470FCD031B}">
+            <OutputValue>{7372F4C8-8686-5273-993D-D22E5D27E02F}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, 0.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 6.283000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 79190.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 10.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.AddOperation InstanceId="{6DC3CD53-92BC-5A71-A3AA-CC0317BDC9A9}">
+            <OutputValue>{61DB69D2-F55A-5648-9FA5-0270678FE274}</OutputValue>
+            <xVariant>{BE2A6FBC-2E68-5952-981B-B05B3899D742}, 0.000000</xVariant>
+            <yVariant>{7372F4C8-8686-5273-993D-D22E5D27E02F}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.Cos InstanceId="{2E4F4AC6-247C-5619-9766-73E0FCC7DFD4}">
+            <OutputValue>{66E14FA0-519F-5341-8DE5-0E12A170744E}</OutputValue>
+            <x>{61DB69D2-F55A-5648-9FA5-0270678FE274}, 0.000000</x>
+        </VisualEffect.Cos>
+        <VisualEffect.MultiplyOperation InstanceId="{F5503B43-16B0-547C-867A-CE360CAC35BD}">
+            <OutputValue>{45352F55-3E79-5BC1-8292-F02047830DF5}</OutputValue>
+            <xVariant>{66E14FA0-519F-5341-8DE5-0E12A170744E}, 0.000000</xVariant>
+            <yVariant>{B034597F-4475-5BC8-A723-7CA905D26942}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.Sin InstanceId="{73A0CDA1-0AED-5B8E-BE2A-C6DC2C740397}">
+            <OutputValue>{A5B3C103-F054-5D27-8343-8D637F8A0ED9}</OutputValue>
+            <x>{61DB69D2-F55A-5648-9FA5-0270678FE274}, 0.000000</x>
+        </VisualEffect.Sin>
+        <VisualEffect.MultiplyOperation InstanceId="{EAAF211F-D464-5647-B6E6-5D91F8A6D5B3}">
+            <OutputValue>{60DA9B23-629C-5868-9385-3167B7943A4D}</OutputValue>
+            <xVariant>{A5B3C103-F054-5D27-8343-8D637F8A0ED9}, 0.000000</xVariant>
+            <yVariant>{B034597F-4475-5BC8-A723-7CA905D26942}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.SubtractOperation InstanceId="{DE4C0ECE-E16C-5876-B086-133856DB0070}">
+            <OutputValue>{91ABA8BB-0B96-5D78-AB57-A1A689C85F28}</OutputValue>
+            <xVariant>{00000000-0000-0000-0000-000000000000}, 1.000000</xVariant>
+            <yVariant>{6B130A09-9E84-591F-9CEB-800D02702C64}, 0.000000</yVariant>
+        </VisualEffect.SubtractOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{B06B0A8F-24A4-5563-9101-2D4F97BA39E9}">
+            <OutputValue>{7EB25540-1756-526F-91CD-88FA336609ED}</OutputValue>
+            <xVariant>{60DA9B23-629C-5868-9385-3167B7943A4D}, 0.000000</xVariant>
+            <yVariant>{91ABA8BB-0B96-5D78-AB57-A1A689C85F28}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{684849AA-FB10-5673-BC68-2C62B81EC407}">
+            <OutputValue>{E25976A0-5788-5651-8206-0E20CFC15E63}</OutputValue>
+            <xVariant>{60DA9B23-629C-5868-9385-3167B7943A4D}, 0.000000</xVariant>
+            <yVariant>{6B130A09-9E84-591F-9CEB-800D02702C64}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.Vector3 InstanceId="{606DA1B7-D6ED-56A6-BD49-A8CCF3DBA6CE}">
+            <OutputValue>{56C7525E-3B68-5623-BA9B-77C09E26EBCA}</OutputValue>
+            <x>{45352F55-3E79-5BC1-8292-F02047830DF5}, 0.000000</x>
+            <y>{7EB25540-1756-526F-91CD-88FA336609ED}, 0.000000</y>
+            <z>{E25976A0-5788-5651-8206-0E20CFC15E63}, 0.000000</z>
+        </VisualEffect.Vector3>
+        <VisualEffect.AddOperation InstanceId="{5DF524DA-860C-5D03-80BD-5ED8D6C6298E}">
+            <OutputValue>{B6C80C60-3446-5779-9327-D61F49BF6C8A}</OutputValue>
+            <xVariant>{88A0B28F-84C4-5071-B928-B5EF4DBADA8E}, 0.000000</xVariant>
+            <yVariant>{14D834AF-E28D-5263-959C-81000EC82C2E}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.AddOperation InstanceId="{1B349D42-F400-56AB-A405-16153D08DC04}">
+            <OutputValue>{6F5A9845-B03A-5250-92F8-B295848772C0}</OutputValue>
+            <xVariant>{B6B33A51-4B22-575B-870C-07F0C5C3989D}, 0.000000</xVariant>
+            <yVariant>{56C7525E-3B68-5623-BA9B-77C09E26EBCA}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.AddOperation InstanceId="{0DF70CD2-3EA1-52BA-B66E-8EFD35161D9F}">
+            <OutputValue>{51CAF579-A856-5FA5-A270-B1EC0A58C7E8}</OutputValue>
+            <xVariant>{B6C80C60-3446-5779-9327-D61F49BF6C8A}, 0.000000</xVariant>
+            <yVariant>{6F5A9845-B03A-5250-92F8-B295848772C0}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.PowOperation InstanceId="{CFB0B8B5-18EC-5792-B392-E775232DF71B}">
+            <OutputValue>{0391C455-5D3A-5CF8-873C-FAEE3CF9C330}</OutputValue>
+            <xVariant>{4C80D2A5-BBA9-5C68-8540-FEDEB2DD2B2F}, 0.000000</xVariant>
+            <yVariant>{23C43E37-F80C-5779-BBD8-8190AB506D39}, 0.000000</yVariant>
+        </VisualEffect.PowOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{E270FF9B-7F25-5F38-8ABD-71DD6401EB26}">
+            <OutputValue>{288FB73B-1DE0-50F6-B309-E773A9DB4DF3}</OutputValue>
+            <xVariant>{0391C455-5D3A-5CF8-873C-FAEE3CF9C330}, 0.000000</xVariant>
+            <yVariant>{D789BE8D-3DF3-5D71-A48D-296306C169C3}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{C123D164-5165-58E1-85E0-ED2A258BD593}">
+            <OutputValue>{6CCB297D-3FA0-5345-A314-40A376C3087A}</OutputValue>
+            <xVariant>{288FB73B-1DE0-50F6-B309-E773A9DB4DF3}, 0.000000</xVariant>
+            <yVariant>{00000000-0000-0000-0000-000000000000}, 1.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{3750AE95-34F6-560D-878F-300C57AAD575}">
+            <OutputValue>{DB2629DB-8796-5472-8D34-9DC50C5E763F}</OutputValue>
+            <xVariant>{39919836-E4EC-5CFE-BD11-1B7BEEDB1733}, 0.000000</xVariant>
+            <yVariant>{6CCB297D-3FA0-5345-A314-40A376C3087A}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.RandomValue InstanceId="{B787B8F6-FB75-512F-90D8-324604BC43FB}">
+            <OutputValue>{A75E26F5-CA05-53D8-AE3E-EB8BE8AFDD07}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, -1.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 1.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 87109.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 11.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.RandomValue InstanceId="{2ABCB6A5-A2C8-5BFD-98BB-A3062F9EDAC2}">
+            <OutputValue>{1E858DB3-94C3-51CD-999E-680F1FB9E2DE}</OutputValue>
+            <MinRandValue>{00000000-0000-0000-0000-000000000000}, 0.000000</MinRandValue>
+            <MaxRandValue>{00000000-0000-0000-0000-000000000000}, 360.000000</MaxRandValue>
+            <RandSeed>{00000000-0000-0000-0000-000000000000}, 95028.000000</RandSeed>
+            <RandIndex>{C498AE8E-DBE3-5619-8ABD-D4CC77622E2F}, 12.000000</RandIndex>
+        </VisualEffect.RandomValue>
+        <VisualEffect.MultiplyOperation InstanceId="{1A1C47AD-2683-5B0D-B359-E25E3C9B5CAC}">
+            <OutputValue>{26672489-BB13-5972-B904-EF54B8435B37}</OutputValue>
+            <xVariant>{811D08B3-3343-57C3-96E1-34FAA7C46A5C}, 0.000000</xVariant>
+            <yVariant>{A75E26F5-CA05-53D8-AE3E-EB8BE8AFDD07}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{AE16DE8F-CA45-50E8-9FBF-B63E09E7FAE6}">
+            <OutputValue>{247F3D5F-0A99-5C7B-A433-23DF6B5F3299}</OutputValue>
+            <xVariant>{26672489-BB13-5972-B904-EF54B8435B37}, 0.000000</xVariant>
+            <yVariant>{1F9BF75F-2055-5642-B371-1592D0729079}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{36B289C9-467A-5781-A4F3-CB533FB57C06}">
+            <OutputValue>{A1F313F4-CDEB-546F-8B4E-83C704D7A649}</OutputValue>
+            <xVariant>{1E858DB3-94C3-51CD-999E-680F1FB9E2DE}, 0.000000</xVariant>
+            <yVariant>{247F3D5F-0A99-5C7B-A433-23DF6B5F3299}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.Vector3 InstanceId="{0C479805-509F-58A9-AE78-145871134DE7}">
+            <OutputValue>{FA534BC4-C072-5798-9767-A376B4D460AE}</OutputValue>
+            <x>{00000000-0000-0000-0000-000000000000}, 0.000000</x>
+            <y>{00000000-0000-0000-0000-000000000000}, 0.000000</y>
+            <z>{A1F313F4-CDEB-546F-8B4E-83C704D7A649}, 0.000000</z>
+        </VisualEffect.Vector3>
+        <VisualEffect.MultiplyOperation InstanceId="{34180E3C-2BDB-5A6C-85FE-9040917BE0C6}">
+            <OutputValue>{7CE81E9C-2B37-5914-B934-73199810103A}</OutputValue>
+            <xVariant>{4C80D2A5-BBA9-5C68-8540-FEDEB2DD2B2F}, 0.000000</xVariant>
+            <yVariant>{4C80D2A5-BBA9-5C68-8540-FEDEB2DD2B2F}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.SubtractOperation InstanceId="{36D21766-4B97-52E7-BA1E-B66113028F49}">
+            <OutputValue>{AFA52502-2265-545B-9F19-5466523E648C}</OutputValue>
+            <xVariant>{4C80D2A5-BBA9-5C68-8540-FEDEB2DD2B2F}, 0.000000</xVariant>
+            <yVariant>{7CE81E9C-2B37-5914-B934-73199810103A}, 0.000000</yVariant>
+        </VisualEffect.SubtractOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{7B92BA78-5D8B-5969-8A70-FB7F5CEA91AC}">
+            <OutputValue>{F782339F-5AAB-5F32-A01D-3549DE87BFAB}</OutputValue>
+            <xVariant>{AFA52502-2265-545B-9F19-5466523E648C}, 0.000000</xVariant>
+            <yVariant>{00000000-0000-0000-0000-000000000000}, 4.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{A3710882-8DBB-5E43-9CA3-E12BE9FA555F}">
+            <OutputValue>{1FFC1C44-6EA9-5F9B-8EA4-65B435969BAA}</OutputValue>
+            <xVariant>{CBED6043-E276-58FE-AC81-52D0133D6DF4}, 0.000000</xVariant>
+            <yVariant>{00000000-0000-0000-0000-000000000000}, 0.001000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.DivideOperation InstanceId="{28649A26-625A-5CCA-9F4A-D688E6B6AC50}">
+            <OutputValue>{296B4AFE-AF7A-5B92-8085-64F172FA89C0}</OutputValue>
+            <xVariant>{4C80D2A5-BBA9-5C68-8540-FEDEB2DD2B2F}, 0.000000</xVariant>
+            <yVariant>{1FFC1C44-6EA9-5F9B-8EA4-65B435969BAA}, 0.000000</yVariant>
+        </VisualEffect.DivideOperation>
+        <VisualEffect.Clamp InstanceId="{FEFFF126-5F4F-5DD4-9A3E-5EDC79AB6F56}">
+            <OutputValue>{C9924CAC-D709-5CE9-87EC-145113B81881}</OutputValue>
+            <x>{296B4AFE-AF7A-5B92-8085-64F172FA89C0}, 0.000000</x>
+            <y>{00000000-0000-0000-0000-000000000000}, 0.000000</y>
+            <z>{00000000-0000-0000-0000-000000000000}, 1.000000</z>
+        </VisualEffect.Clamp>
+        <VisualEffect.Lerp InstanceId="{C689F070-0FFC-592F-AAEE-B0057B883EC7}">
+            <OutputValue>{223F0AF0-30BD-5581-BA6C-43C8B2670650}</OutputValue>
+            <LerpType>SmoothStep</LerpType>
+            <xVariant>{00000000-0000-0000-0000-000000000000}, 0.000000</xVariant>
+            <yVariant>{00000000-0000-0000-0000-000000000000}, 1.000000</yVariant>
+            <FXTime>{C9924CAC-D709-5CE9-87EC-145113B81881}, 0.000000</FXTime>
+        </VisualEffect.Lerp>
+        <VisualEffect.SubtractOperation InstanceId="{DA4C2A9F-FF0C-5BAC-BDB3-BB2D57F2A8F4}">
+            <OutputValue>{68DC5DFC-AE62-56A0-8862-DE786E2F9BD5}</OutputValue>
+            <xVariant>{00000000-0000-0000-0000-000000000000}, 1.000000</xVariant>
+            <yVariant>{4C80D2A5-BBA9-5C68-8540-FEDEB2DD2B2F}, 0.000000</yVariant>
+        </VisualEffect.SubtractOperation>
+        <VisualEffect.AddOperation InstanceId="{EBA478F9-B6DE-5E8A-9B63-7BF2AF2F9C27}">
+            <OutputValue>{D29AD305-92C5-58B5-A956-57261626624D}</OutputValue>
+            <xVariant>{C40B2976-2B3B-5CB2-8021-E7EA0ED37B5E}, 0.000000</xVariant>
+            <yVariant>{00000000-0000-0000-0000-000000000000}, 0.001000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.DivideOperation InstanceId="{7E7AC86A-67C5-5BE8-AEC9-5F1B06DCF77A}">
+            <OutputValue>{5C1BF6E6-B171-5E74-9FF7-2D974EE3BD98}</OutputValue>
+            <xVariant>{68DC5DFC-AE62-56A0-8862-DE786E2F9BD5}, 0.000000</xVariant>
+            <yVariant>{D29AD305-92C5-58B5-A956-57261626624D}, 0.000000</yVariant>
+        </VisualEffect.DivideOperation>
+        <VisualEffect.Clamp InstanceId="{0F9A53F3-B712-527E-83BB-64088E754F22}">
+            <OutputValue>{122CAF29-1443-5376-9AEA-17A9BFDEA3DB}</OutputValue>
+            <x>{5C1BF6E6-B171-5E74-9FF7-2D974EE3BD98}, 0.000000</x>
+            <y>{00000000-0000-0000-0000-000000000000}, 0.000000</y>
+            <z>{00000000-0000-0000-0000-000000000000}, 1.000000</z>
+        </VisualEffect.Clamp>
+        <VisualEffect.Lerp InstanceId="{8102529C-483D-5FC0-A2B1-7BED22921ECA}">
+            <OutputValue>{90C0DB1F-D0C5-5A4F-A0B0-81E4B8CF1ABE}</OutputValue>
+            <LerpType>SmoothStep</LerpType>
+            <xVariant>{00000000-0000-0000-0000-000000000000}, 0.000000</xVariant>
+            <yVariant>{00000000-0000-0000-0000-000000000000}, 1.000000</yVariant>
+            <FXTime>{122CAF29-1443-5376-9AEA-17A9BFDEA3DB}, 0.000000</FXTime>
+        </VisualEffect.Lerp>
+        <VisualEffect.MultiplyOperation InstanceId="{594216A0-7F5F-5A87-A8C3-AB2713A40122}">
+            <OutputValue>{D2F99A28-DF97-5C01-B21A-0F9E3C15A13D}</OutputValue>
+            <xVariant>{223F0AF0-30BD-5581-BA6C-43C8B2670650}, 0.000000</xVariant>
+            <yVariant>{90C0DB1F-D0C5-5A4F-A0B0-81E4B8CF1ABE}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.Lerp InstanceId="{91CC3647-4091-54B7-876A-0D533205637B}">
+            <OutputValue>{110C428C-4C4A-5939-A7D4-71581444CFD1}</OutputValue>
+            <xVariant>{F782339F-5AAB-5F32-A01D-3549DE87BFAB}, 0.000000</xVariant>
+            <yVariant>{D2F99A28-DF97-5C01-B21A-0F9E3C15A13D}, 0.000000</yVariant>
+            <FXTime>{48C33081-5745-54CD-B1D0-42F92A303F93}, 0.000000</FXTime>
+        </VisualEffect.Lerp>
+        <VisualEffect.MultiplyOperation InstanceId="{E6707F22-F118-5976-997D-AE2C7CBA1E0C}">
+            <OutputValue>{598B371E-7FB8-5AAA-BE74-014A3DAC4B3D}</OutputValue>
+            <xVariant>{110C428C-4C4A-5939-A7D4-71581444CFD1}, 0.000000</xVariant>
+            <yVariant>{49D13607-FD74-5B5F-952C-607B41F37089}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.SubtractOperation InstanceId="{6E2F93BF-138D-56D7-9D6D-740FCFC0B61B}">
+            <OutputValue>{FE011E67-DDCF-5EE3-B15E-EFFC8D295669}</OutputValue>
+            <xVariant>{00000000-0000-0000-0000-000000000000}, 1.000000</xVariant>
+            <yVariant>{2F482216-97A4-5DC3-A458-53BD278E6DB1}, 0.000000</yVariant>
+        </VisualEffect.SubtractOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{3DA3B853-CFC9-5130-B52A-CCDA26ECB610}">
+            <OutputValue>{E7D4AEC3-A710-50CE-B875-7F3D5560D6AD}</OutputValue>
+            <xVariant>{084E9248-74BC-522B-9B28-2224ABBEFC14}, 0.000000</xVariant>
+            <yVariant>{EC69D64A-58E0-5CE0-A6A8-BFFBC5DC7CDA}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{8A9CF134-71EA-5A6F-8A7B-63B5CCCEDD10}">
+            <OutputValue>{5B073C54-93A6-512D-BD99-77781CAB04F2}</OutputValue>
+            <xVariant>{E7D4AEC3-A710-50CE-B875-7F3D5560D6AD}, 0.000000</xVariant>
+            <yVariant>{FE011E67-DDCF-5EE3-B15E-EFFC8D295669}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{58705717-5226-5BA8-81C6-99651B8A1DD3}">
+            <OutputValue>{13925D21-6C88-5144-8551-D47A4AC56C0C}</OutputValue>
+            <xVariant>{084E9248-74BC-522B-9B28-2224ABBEFC14}, 0.000000</xVariant>
+            <yVariant>{7FC33404-7C7B-57C8-9808-81BCFD46221E}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{609C0F8A-0C75-54A8-8023-BB1E99124234}">
+            <OutputValue>{B25C3AD1-A692-5202-9B98-596110103150}</OutputValue>
+            <xVariant>{13925D21-6C88-5144-8551-D47A4AC56C0C}, 0.000000</xVariant>
+            <yVariant>{FE011E67-DDCF-5EE3-B15E-EFFC8D295669}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{CDF9D458-3701-5B80-8C6F-24D593534B86}">
+            <OutputValue>{49078EBC-7214-54ED-ADB3-0D8373B88494}</OutputValue>
+            <xVariant>{084E9248-74BC-522B-9B28-2224ABBEFC14}, 0.000000</xVariant>
+            <yVariant>{E7548C60-8CEB-5967-A658-20354EC62FEB}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.Vector4 InstanceId="{CE879D65-F60B-5054-B5BF-E1CF4D92547C}">
+            <OutputValue>{35321682-62D5-5BC8-AA1F-F9E14DA7B2A6}</OutputValue>
+            <x>{5B073C54-93A6-512D-BD99-77781CAB04F2}, 0.000000</x>
+            <y>{B25C3AD1-A692-5202-9B98-596110103150}, 0.000000</y>
+            <z>{49078EBC-7214-54ED-ADB3-0D8373B88494}, 0.000000</z>
+            <w>{598B371E-7FB8-5AAA-BE74-014A3DAC4B3D}, 0.000000</w>
+        </VisualEffect.Vector4>
+        <VisualEffect.MultiplyOperation InstanceId="{1440EFFA-02D3-59F6-AD68-74D0771C4221}">
+            <OutputValue>{956BC1B1-664D-533E-86DD-5E7738AEF1A7}</OutputValue>
+            <xVariant>{5B073C54-93A6-512D-BD99-77781CAB04F2}, 0.000000</xVariant>
+            <yVariant>{397CA63C-A2EA-50B7-BC2D-13CE04ACB811}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{DD0A7A0E-CB40-5859-9A5F-AF3C1AF3DDED}">
+            <OutputValue>{E30DFC2E-3717-5028-B463-3D695262ECB6}</OutputValue>
+            <xVariant>{B25C3AD1-A692-5202-9B98-596110103150}, 0.000000</xVariant>
+            <yVariant>{397CA63C-A2EA-50B7-BC2D-13CE04ACB811}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.MultiplyOperation InstanceId="{0D45AE08-75D7-5D6D-9991-20133609250E}">
+            <OutputValue>{8E43C917-9977-5753-945D-5398A94D71FA}</OutputValue>
+            <xVariant>{49078EBC-7214-54ED-ADB3-0D8373B88494}, 0.000000</xVariant>
+            <yVariant>{397CA63C-A2EA-50B7-BC2D-13CE04ACB811}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.Vector4 InstanceId="{E3F0589B-4CAC-5982-A6E0-C5CE51BE2024}">
+            <OutputValue>{D68FC1AF-E75B-529C-BA4E-B26F82D7034D}</OutputValue>
+            <x>{956BC1B1-664D-533E-86DD-5E7738AEF1A7}, 0.000000</x>
+            <y>{E30DFC2E-3717-5028-B463-3D695262ECB6}, 0.000000</y>
+            <z>{8E43C917-9977-5753-945D-5398A94D71FA}, 0.000000</z>
+            <w>{00000000-0000-0000-0000-000000000000}, 1.000000</w>
+        </VisualEffect.Vector4>
+        <VisualEffect.GetInstanceAttribute InstanceId="{EBE423D0-B699-5E59-98D2-DF37C7835A16}">
+            <OutputValue>{6EE356A1-0856-5935-A867-DDD1CAABEBB0}</OutputValue>
+            <InstanceAttributeType>Age</InstanceAttributeType>
+        </VisualEffect.GetInstanceAttribute>
+        <VisualEffect.AddOperation InstanceId="{4D2BE330-472D-5645-864F-1094B7599097}">
+            <OutputValue>{9A3FDC3E-695E-51D2-A2F8-6AA079E169FB}</OutputValue>
+            <xVariant>{43C6E35B-DD41-54A1-8B1E-2005A3B9FEFF}, 0.000000</xVariant>
+            <yVariant>{00000000-0000-0000-0000-000000000000}, 0.001000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.DivideOperation InstanceId="{A0FA2EC3-1414-50F3-A1DC-3609444635A2}">
+            <OutputValue>{33615E92-DC93-5786-90DA-EF778A2BC4E0}</OutputValue>
+            <xVariant>{6EE356A1-0856-5935-A867-DDD1CAABEBB0}, 0.000000</xVariant>
+            <yVariant>{9A3FDC3E-695E-51D2-A2F8-6AA079E169FB}, 0.000000</yVariant>
+        </VisualEffect.DivideOperation>
+        <VisualEffect.SubtractOperation InstanceId="{25AFE292-26B9-5D9C-ACCB-ADD01C72B478}">
+            <OutputValue>{C2954418-1EAC-5A3A-A4C9-258678DF7979}</OutputValue>
+            <xVariant>{00000000-0000-0000-0000-000000000000}, 1.000000</xVariant>
+            <yVariant>{33615E92-DC93-5786-90DA-EF778A2BC4E0}, 0.000000</yVariant>
+        </VisualEffect.SubtractOperation>
+        <VisualEffect.Clamp InstanceId="{886AFD19-7016-543F-93FE-77E8F0FE06DA}">
+            <OutputValue>{B3CF89D3-4938-5A81-97E3-597645835366}</OutputValue>
+            <x>{C2954418-1EAC-5A3A-A4C9-258678DF7979}, 0.000000</x>
+            <y>{00000000-0000-0000-0000-000000000000}, 0.000000</y>
+            <z>{00000000-0000-0000-0000-000000000000}, 1.000000</z>
+        </VisualEffect.Clamp>
+        <VisualEffect.MultiplyOperation InstanceId="{96B9BE67-533F-5DEF-962A-D2A8114A7C61}">
+            <OutputValue>{862E1E26-7A99-5CD4-B282-AEB0F62AADD4}</OutputValue>
+            <xVariant>{B3CF89D3-4938-5A81-97E3-597645835366}, 0.000000</xVariant>
+            <yVariant>{C8C75BB5-1E9E-511D-9002-DCCBF735D8F5}, 0.000000</yVariant>
+        </VisualEffect.MultiplyOperation>
+        <VisualEffect.AddOperation InstanceId="{C96A3170-0F6D-5FBF-8735-ED1F93C9CAF4}">
+            <OutputValue>{E5F1FFBC-CBA3-516E-B827-5CDA2A6EC53B}</OutputValue>
+            <xVariant>{E1B1AE90-1487-5CAC-A610-D25C2259C8A6}, 0.000000</xVariant>
+            <yVariant>{862E1E26-7A99-5CD4-B282-AEB0F62AADD4}, 0.000000</yVariant>
+        </VisualEffect.AddOperation>
+        <VisualEffect.EmitterDirection InstanceId="{B89186DB-3823-51FF-8D15-835DD44D8866}">
+            <OutputValue>{6998EC30-0423-5254-A11A-C2B340AA909A}</OutputValue>
+            <EmitterDirectionType>Y+</EmitterDirectionType>
+        </VisualEffect.EmitterDirection>
+    </WorldBase.Flight>
+</SimBase.Document>

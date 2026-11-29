@@ -46,6 +46,8 @@ SPLASH = "{E344CBC7-6293-478C-983C-F5DA49C6D62C}"   # VFX_Water_Splash
 RINGMAT = "{9D3B6E52-4A71-4C08-8F2D-1E6B5A7C3D94}"
 # 23 Nov: WFX_Tube material - bright soft edges, 30% middle across the strip; drawn as a ribbon it reads as a tube
 TUBEMAT = "{4C8E1A27-93B5-4D60-A7F2-6E0B9D3C5A18}"
+# 29 Nov: WFX_Snow material - a ragged, grainy patch of lying snow
+SNOWMAT = "{2E7B9C41-6D85-4A13-B0F7-8C3D5E1A9F26}"
 # From the SDK's StaticMesh / Heat Deform XML example.
 HEAT_MATERIAL = "{DE37F56D-442C-45AB-A325-4572668CE135}"
 HEAT_MESH = "{58F995B0-49DE-40FD-B839-881844D30EAD}"
@@ -65,6 +67,9 @@ EFFECTS = {   # name: (effect guid, kind, material, local space, capacity)
     # 23 Nov: the vortex tube - WFX_Trail drawn as a RIBBON (particles joined into one continuous camera-facing strip,
     # gm_size = width) with the tube texture, so it's one solid see-through tube from any angle.
     "WFX_Tube":     ("{9B2E7D40-5C13-4A86-8F91-3D6A0E2B7C55}", "ribbon", TUBEMAT, False, 20000),
+    # 29 Nov: snow lying on the wing - patches that lie FLAT (quad perpendicular to the aircraft's up axis, not
+    # facing the camera) with the snow texture, attached to the aircraft (local space)
+    "WFX_Flat":     ("{6A3F8D27-1B94-4C50-9E62-D7A4B8C1F035}", "particles", SNOWMAT, True, 4000),
     # "Safe" twins: the same dials, built only from node types already proven in released MSFS 2024 effects.
     # No gravity-vector node (gravity pulls along the effect's own -y), no birth-velocity read-back,
     # no age node (age = life share x life), no spin, no glow. If a full effect fails to spawn, point the
@@ -194,7 +199,7 @@ def float3_in(link):
     return f"                <Float3In>{link or Z}, 0.000000, 0.000000, 0.000000</Float3In>\n"
 
 
-def build_particles(name, guid, material, local, capacity, full=True, ring=False, oriented=False, ribbon=False):
+def build_particles(name, guid, material, local, capacity, full=True, ring=False, oriented=False, ribbon=False, axis="Z+"):
     rel = oriented or ribbon
     P = {n: param(n, d) for n, d in DIALS + (RING_DIALS if ring else [])}
     pid = attr("pid", "id")
@@ -300,7 +305,7 @@ def build_particles(name, guid, material, local, capacity, full=True, ring=False
     # the quad is perpendicular to ParticleQuadBillboardAxis)
     init_orient = out_orient = ""
     if oriented:
-        q_axis = node("EmitterDirection", "qaxis", "            <EmitterDirectionType>Z+</EmitterDirectionType>\n")
+        q_axis = node("EmitterDirection", "qaxis", f"            <EmitterDirectionType>{axis}</EmitterDirectionType>\n")
         # (ParticleQuadBillboardUp isn't an accepted Init element - the build failed with it; a ring is round, so the
         # in-plane "up" doesn't matter)
         # format as the sim's VFX editor writes it (Float3In is rejected here: "Schema does not allow this operation")
@@ -402,8 +407,8 @@ def write():
         nodes.clear(); positions.clear(); _y[0] = 0; _seed[0] = 0
         blocks = (build_heat(name, guid) if kind == "heat"
                   else build_particles(name, guid, material, local, cap, full=(kind in ("particles", "ring", "ribbon")),
-                                       ring=(kind == "ring"), oriented=(material == RINGMAT),
-                                       ribbon=(kind == "ribbon")))
+                                       ring=(kind == "ring"), oriented=(material in (RINGMAT, SNOWMAT)),
+                                       ribbon=(kind == "ribbon"), axis=("Y+" if material == SNOWMAT else "Z+")))
         doc = ('﻿<?xml version="1.0" encoding="UTF-8"?>\n\n<SimBase.Document Type="AceXML" version="1,0">\n'
                "    <Descr>AceXML Document</Descr>\n    <WorldBase.Flight>\n" + blocks + "".join(nodes)
                + "    </WorldBase.Flight>\n</SimBase.Document>\n")
