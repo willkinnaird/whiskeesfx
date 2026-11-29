@@ -12,7 +12,7 @@ from make_snow import upper_triangles
 from make_snow_patches import surface_patches, write_gltf   # smooth streaky patches (29 Nov)
 
 ATTACH_WINGS = (0.0, 0.625, -3.903)
-TIP_LIFT = 0.08   # the outer wing sits higher in the sim than its rest pose (flex); grows with span^2 (29 Nov)
+TIP_LIFT = 0.18   # the outer wing sits higher in the sim than its rest pose (flex); grows with span^2 (29 Nov)
 # the Fenix tailplane (one part for every variant) hangs off 'Attach_Stabilizers' on each fuselage
 ATTACH_STABS = {"A319": (0.0, 1.846, -18.008), "A321": (0.0, 1.846, -22.815)}
 STAB_KEYS = ("Stabilizer_L", "Stabilizer_R", "Stabilizer_Elevator")
