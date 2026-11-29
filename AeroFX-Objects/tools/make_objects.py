@@ -12,6 +12,7 @@ from make_snow import upper_triangles
 from make_snow_patches import surface_patches, write_gltf   # smooth streaky patches (29 Nov)
 
 ATTACH_WINGS = (0.0, 0.625, -3.903)
+TIP_LIFT = 0.06
 # the Fenix tailplane (one part for every variant) hangs off 'Attach_Stabilizers' on each fuselage
 ATTACH_STABS = {"A319": (0.0, 1.846, -18.008), "A321": (0.0, 1.846, -22.815)}
 STAB_KEYS = ("Stabilizer_L", "Stabilizer_R", "Stabilizer_Elevator")
@@ -21,7 +22,11 @@ def obj(src, stab, out, t):
     name = f"WFX_Snow_Wings_{t}"
     d = os.path.join(out, "PackageSources", "SimObjects", "Misc", name)
     m = os.path.join(d, "model"); os.makedirs(m, exist_ok=True)
-    wing = surface_patches(upper_triangles(src, src[:-5] + ".bin"), coverage=0.52) + np.array(ATTACH_WINGS)
+    wing = surface_patches(upper_triangles(src, src[:-5] + ".bin"), coverage=0.52)
+    # the Fenix wing sits a little higher towards the tip in the sim than in its rest pose (flex): lift the snow along
+    # the span, 0 at the root to TIP_LIFT at the tip (29 Nov: tip snow was hidden while the inner wing floated)
+    wing[:, :, 1] += TIP_LIFT * np.clip((np.abs(wing[:, :, 0]) - 2.0) / 14.0, 0, 1)
+    wing = wing + np.array(ATTACH_WINGS)
     tail = surface_patches(upper_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP), coverage=0.48,
                            root_x=0.25, xr=7.0, zr=(-4.0, 4.0), sweep=np.radians(32), k=0.6, seed=21, root_fade=0.4) + np.array(ATTACH_STABS[t])
     print(f"{t}: wing {len(wing)} + tailplane {len(tail)} triangles")

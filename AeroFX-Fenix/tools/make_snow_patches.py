@@ -31,7 +31,7 @@ def value_noise(X, Z, scale_u, scale_v, seed, sweep=None):
 def field(X, Z, seed=7, k=1.0, sweep=None):
     """streaky patch field. No fine octave (29 Nov: it made sharp, spiky edges); k scales the patch size."""
     n = (0.50 * value_noise(X, Z, 1.1 * k, 0.40 * k, seed, sweep) + 0.32 * value_noise(X, Z, 0.50 * k, 0.19 * k, seed + 1, sweep)
-         + 0.18 * value_noise(X, Z, 0.24 * k, 0.10 * k, seed + 2, sweep))
+         + 0.18 * value_noise(X, Z, 0.24 * k, 0.10 * k, seed + 2, sweep) + 0.07 * value_noise(X, Z, 0.10 * k, 0.05 * k, seed + 3, sweep))
     return n
 
 def clip_tri(p, f):
@@ -85,7 +85,7 @@ def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), swee
     gz, gx = np.gradient(np.where(have, Hf, np.nan), STEP)
     slope = np.nan_to_num(np.hypot(gx, gz), nan=9.0)
     F = F - 0.12 * np.clip((slope - 0.12) / 0.10, 0, 1)
-    F = blur(np.where(have, F, -0.05), max(1, int(0.06 / STEP)))  # round every corner off (~6 cm)
+    F = blur(np.where(have, F, -0.05), 1)  # soften corners (~3 cm); 6 cm was too round, none was spiky
     # never across a step (hinge lines, panel edges, root fairing): no snow where the surface jumps (29 Nov: a wall
     # of snow stood up at the wing root)
     step = slope > 0.35
@@ -126,7 +126,7 @@ def write_gltf(Tm, outdir, name):
         "nodes": [{"name": "WFX_Snow_Wings", "mesh": 0}],
         "meshes": [{"name": "WFX_Snow_Wings", "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1}, "indices": 2, "material": 0}]}],
         "materials": [{"name": "WFX_Snow", "doubleSided": False, "alphaMode": "OPAQUE",
-                       "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.94, 0.97, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
+                       "pbrMetallicRoughness": {"baseColorFactor": [0.90, 0.88, 0.80, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
         "buffers": [{"byteLength": len(blob), "uri": name + ".bin"}],
         "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": P.nbytes, "target": 34962},
                         {"buffer": 0, "byteOffset": P.nbytes, "byteLength": N.nbytes, "target": 34962},
