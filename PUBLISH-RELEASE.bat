@@ -9,7 +9,7 @@ set NOTES=%~2
 if "%NOTES%"=="" set NOTES=WhiskeesFX %VER%
 cd /d "%~dp0"
 set COMM=%APPDATA%\Microsoft Flight Simulator 2024\Packages\Community
-for %%P in (whiskeesfx-visualfx whiskeesfx-visualfx-effects) do (
+for %%P in (whiskeesfx-visualfx whiskeesfx-visualfx-effects whiskeesfx-aerofx-objects) do (
   if exist "%COMM%\%%P" (
     echo Copying %%P from Community...
     robocopy "%COMM%\%%P" "packages\%%P" /MIR /NFL /NDL /NJH /NJS >nul

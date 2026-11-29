@@ -4,6 +4,7 @@ package main
 //   WhiskeesFX.exe                     the app
 //   whiskeesfx-visualfx.zip            Community package: the module
 //   whiskeesfx-visualfx-effects.zip    Community package: the custom effects
+//   whiskeesfx-aerofx-objects.zip      Community package: snow / de-icing fluid lying on the wings
 //   defaults.zip                       visualfx.ini + profiles/*.ini
 // Settings and profiles update at once. The two packages can only be swapped while the sim is closed,
 // so if it's running they wait and go in as soon as it closes. Your tweaks are kept (they're applied on top).
@@ -38,6 +39,10 @@ type Release struct {
 }
 
 var httpc = &http.Client{Timeout: 60 * time.Second}
+
+// releasePackages: the Community packages a release can carry (each optional). whiskeesfx-aerofx-objects (29 Nov)
+// holds the snow / de-icing fluid objects the module puts on the wings.
+var releasePackages = []string{"whiskeesfx-visualfx.zip", "whiskeesfx-visualfx-effects.zip", "whiskeesfx-aerofx-objects.zip"}
 
 func latestRelease(repo string) (*Release, error) {
 	req, _ := http.NewRequest("GET", "https://api.github.com/repos/"+repo+"/releases/latest", nil)
@@ -243,7 +248,7 @@ func (a *App) applyUpdate(progress func(string)) error {
 			writeFileAtomic(filepath.Join(defaultsDir(), "profiles", filepath.Base(f)), b)
 		}
 	}
-	for _, name := range []string{"whiskeesfx-visualfx.zip", "whiskeesfx-visualfx-effects.zip"} {
+	for _, name := range releasePackages {
 		if u := r.asset(name); u != "" {
 			progress("Downloading " + name + "…")
 			if err := download(u, filepath.Join(dlDir(), tag, name)); err != nil {
@@ -278,7 +283,7 @@ func (a *App) installPendingPackages(progress func(string)) {
 		progress("The sim is running: the new effects will be installed as soon as you close it.")
 		return
 	}
-	for _, name := range []string{"whiskeesfx-visualfx.zip", "whiskeesfx-visualfx-effects.zip"} {
+	for _, name := range releasePackages {
 		z := filepath.Join(dlDir(), tag, name)
 		if !fileExists(z) {
 			continue
@@ -426,7 +431,7 @@ func (a *App) installPackagesNow(progress func(string)) error {
 		return err
 	}
 	got := 0
-	for _, name := range []string{"whiskeesfx-visualfx.zip", "whiskeesfx-visualfx-effects.zip"} {
+	for _, name := range releasePackages {
 		if u := r.asset(name); u != "" {
 			progress("Downloading " + name + "…")
 			if err := download(u, filepath.Join(dlDir(), r.Tag, name)); err != nil {

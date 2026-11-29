@@ -43,7 +43,7 @@ jobs:
           cp VisualFX/visualfx.ini dist/defaults/
           cp App/profiles/*.ini dist/defaults/profiles/
           (cd dist/defaults && zip -qr ../defaults.zip .)
-          for p in whiskeesfx-visualfx whiskeesfx-visualfx-effects; do
+          for p in whiskeesfx-visualfx whiskeesfx-visualfx-effects whiskeesfx-aerofx-objects; do
             if [ -d "packages/$p" ]; then (cd packages && zip -qr "../dist/$p.zip" "$p"); fi
           done
           ls -la dist
@@ -55,7 +55,7 @@ jobs:
           [ -z "$notes" ] && notes="$(git tag -l --format='%(contents)' "$VER")"
           [ -z "$notes" ] && notes="WhiskeesFX $VER"
           files="dist/WhiskeesFX.exe dist/defaults.zip"
-          for p in whiskeesfx-visualfx whiskeesfx-visualfx-effects; do [ -f "dist/$p.zip" ] && files="$files dist/$p.zip"; done
+          for p in whiskeesfx-visualfx whiskeesfx-visualfx-effects whiskeesfx-aerofx-objects; do [ -f "dist/$p.zip" ] && files="$files dist/$p.zip"; done
           if gh release view "$VER" >/dev/null 2>&1; then
             gh release upload "$VER" $files --clobber
           else
