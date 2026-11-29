@@ -86,6 +86,11 @@ def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), swee
     slope = np.nan_to_num(np.hypot(gx, gz), nan=9.0)
     F = F - 0.12 * np.clip((slope - 0.12) / 0.10, 0, 1)
     F = blur(np.where(have, F, -0.05), max(1, int(0.06 / STEP)))  # round every corner off (~6 cm)
+    # never across a step (hinge lines, panel edges, root fairing): no snow where the surface jumps (29 Nov: a wall
+    # of snow stood up at the wing root)
+    step = slope > 0.35
+    step = step | np.roll(step, 1, 0) | np.roll(step, -1, 0) | np.roll(step, 1, 1) | np.roll(step, -1, 1)
+    F[step] = np.minimum(F[step], -0.02)
     F[~have] = -1
     inner = np.clip(F / 0.05, 0, 1)
     lift = 0.003 + 0.020 * (inner * inner * (3 - 2 * inner))  # thin at the edge, rounded hump in the middle
