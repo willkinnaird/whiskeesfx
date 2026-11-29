@@ -131,6 +131,7 @@ struct Global {
 	double snowSinkM = 0.05;      // how far the patches sink into the wing as they thin out (m)
 	double snowRegrowS = 600;     // after it has blown off: parked this long in falling snow before it's back
 	double deiceObject = 1;       // GSX de-icing (L:FSDT_GSX_DEICING_STATE) turns it into fluid-soaked slush
+	double deiceForce = 0;        // testing: 1 = act as if GSX were de-icing right now
 	double deiceBlendS = 30;      // white snow -> de-iced slush over this many seconds of spraying
 	double snowTempC = 1;         // only below this temperature (C)
 	double snowDx = 0, snowDy = 0, snowDz = 0;   // fine-tune (m, aircraft axes: right, up, forward)
@@ -269,7 +270,7 @@ static void setGlobal(const char* key, const char* val) {
 		{"max_dials", &G.maxDials},
 		{"snow_object", &G.snowObject}, {"snow_object_max_kt", &G.snowMaxKt}, {"snow_object_temp", &G.snowTempC},
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
-		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS},
+		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 	};
 	for (auto& k : keys) if (streq(key, k.k)) { char* e; double v = strtod(val, &e); if (e != val) *k.v = v; }
@@ -876,7 +877,7 @@ static void snowUpdate(double dt) {
 	if (gsxLvar >= 0) fsVarsLVarGet(gsxLvar, uNumber, &gsx);
 	double temp = aget(vTemp, uCelsius);
 	bool snowing = (sim.precip & 8) != 0, cold = temp < G.snowTempC;
-	bool gsxActive = G.deiceObject > 0 && (int)(gsx + 0.5) == 5;   // 5 = de-icing being performed
+	bool gsxActive = G.deiceObject > 0 && ((int)(gsx + 0.5) == 5 || G.deiceForce > 0);   // 5 = de-icing being performed
 
 	// what is on the wing
 	static double sinceLoad = 0; sinceLoad += dt;
