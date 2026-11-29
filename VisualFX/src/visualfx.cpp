@@ -6,6 +6,7 @@
 // effect to spawn, where on the aircraft, and under which conditions.
 // Status (what it sees, what's playing, recent events) goes to \work\status.txt.
 //
+// v14 (28 Nov 2026): live light dimmers from \work\lights.ini (LightingFX brightness without a restart).
 // v13 (20 Nov 2026): spray scales with runway water (L:WFX_WET_CUT), seeded at wet_start when loading into rain.
 // v12 (19 Nov 2026): up to 256 effects, 48 dials per effect, a 512 KB settings file, and
 // [preset.NAME] sections: shared settings an effect pulls in with `preset = NAME`
@@ -14,9 +15,10 @@
 #include <MSFS/MSFS.h>
 #include <MSFS/MSFS_Core.h>
 #include <MSFS/MSFS_Vars.h>
-#include <MSFS/MSFS_Vfx.h>
 #include <MSFS/MSFS_WindowsTypes.h>
 #include <SimConnect.h>
+#include <MSFS/MSFS_Vfx.h>
+#include <MSFS/MSFS_Events.h>
 
 extern "C" {
 typedef struct _IO_FILE FILE;
@@ -48,9 +50,9 @@ static bool containsNoCase(const char* hay, const char* needle) {
 	}
 	return false;
 }
+static char snowState[256] = "off";   // snow-on-the-wings object, for status.txt
 static void lastIniReset();
 static char title[256] = "";
-static char snowState[256] = "off";   // snow-on-the-wings object, for status.txt
 static bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r'; }
 static double clampd(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
 
@@ -121,8 +123,6 @@ struct Global {
 	double outerX = 0, outerY = -999, outerZ = -999;
 	double humidForce = -1;       // -1 = work it out, 0 = never humid, 1 = always humid
 	double humidVisibility = 3000; // visibility below this (m) counts as humid (haze, mist, fog)
-	double angleScale = 1;        // multiply rotate values by this (1 = degrees passed as-is; 0.0174533 if the sim wants radians)
-	double maxDials = 16;         // the sim ignores EVERY dial of an effect sent more than this, so never send more
 	// Snow lying on the wings (29 Nov): our own object (package whiskeesfx-aerofx-objects) spawned through SimConnect and
 	// moved to the aircraft's exact position and attitude every frame. Nothing is added to the aircraft itself.
 	double snowObject = 1;        // 1 = on, 0 = off
@@ -136,6 +136,8 @@ struct Global {
 	double deiceBlendS = 30;      // white snow -> de-iced slush over this many seconds of spraying
 	double snowTempC = 1;         // only below this temperature (C)
 	double snowDx = 0, snowDy = 0, snowDz = 0;   // fine-tune (m, aircraft axes: right, up, forward)
+	double angleScale = 1;        // multiply rotate values by this (1 = degrees passed as-is; 0.0174533 if the sim wants radians)
+	double maxDials = 16;         // the sim ignores EVERY dial of an effect sent more than this, so never send more
 };
 static Global G;
 
@@ -267,12 +269,12 @@ static void setGlobal(const char* key, const char* val) {
 		{"main_gear_x", &G.mainX}, {"main_gear_z", &G.mainZ}, {"nose_gear_z", &G.noseZ}, {"ground_y", &G.groundY},
 		{"touchdown_seconds", &G.touchdownSeconds},
 		{"engine_outer_x", &G.outerX}, {"engine_outer_y", &G.outerY}, {"engine_outer_z", &G.outerZ},
-		{"angle_scale", &G.angleScale},
-		{"max_dials", &G.maxDials},
 		{"snow_object", &G.snowObject}, {"snow_object_max_kt", &G.snowMaxKt}, {"snow_object_temp", &G.snowTempC},
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
 		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce}, {"deice_delay", &G.deiceDelayS},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
+		{"angle_scale", &G.angleScale},
+		{"max_dials", &G.maxDials},
 	};
 	for (auto& k : keys) if (streq(key, k.k)) { char* e; double v = strtod(val, &e); if (e != val) *k.v = v; }
 }
@@ -681,6 +683,190 @@ static void readSim(double dt) {
 	sim.touchdown = sim.touchdownTimer > 0;
 }
 
+// ------------------------------------------------------------------ live light dimmers (LightingFX, v14)
+// \work\lights.ini is written by the app's Lighting page (re-read every half second when it changes):
+//   aircraft = fenix        act only when the aircraft title contains this text (empty = any aircraft)
+//   dimmer.25 = 0.50        scale for LIGHT POTENTIOMETER:25 while the aircraft has that light on (0..1)
+//   show = 1                list every potentiometer above 0 in status.txt (flick a switch to see its number)
+//   method = 0              how to write: 0 = LIGHT_POTENTIOMETER_<n>_SET (1..30), 1 = LIGHT_POTENTIOMETER_SET,
+//                           2 = set the A:var directly. Lets us try another way without rebuilding.
+// Aircraft like the Fenix tie each light to a potentiometer and set it to 100 % when the switch is on; the light's
+// brightness is its .fx intensity times that. We multiply the aircraft's value by the scale and write it back.
+// When the aircraft writes a new value (switch cycled) we scale that one. If it keeps overwriting us (8 times in
+// 2 s) we leave that dimmer alone for 30 s and say so, rather than make the light flicker.
+// Removing a dimmer (or switching to another aircraft) puts the aircraft's own value back.
+struct Dimmer {
+	int index = 0;
+	double scale = 1;
+	double acValue = 0;      // what the aircraft last set (percent)
+	double written = -1;     // what we last wrote (percent), -1 = nothing
+	double wroteScale = -1;  // scale used for that write
+	int overwrites = 0; double window = 0; double backoff = 0;
+	bool wanted = false;     // still in lights.ini
+};
+static const int MAX_DIM = 40;
+static Dimmer dims[MAX_DIM];
+static int nDims = 0;
+static char dimAircraft[64] = "";
+static bool dimShow = false, dimActive = false;
+static int dimMethod = 0;
+static FsAVarId vPot;
+static char lastLights[4096] = "x";
+
+static void potWrite(int index, double percent) {
+	if (percent < 0) percent = 0;
+	if (percent > 100) percent = 100;
+	unsigned int v = (unsigned int)(percent + 0.5);
+	if (dimMethod == 2) {
+		FsVarParamVariant p; p.type = FsVarParamTypeInteger; p.intValue = (unsigned int)index;
+		FsVarParamArray arr; arr.size = 1; arr.array = &p;
+		fsVarsAVarSet(vPot, uPercent, arr, (double)v, FS_OBJECT_ID_USER_AIRCRAFT);
+		return;
+	}
+	if (dimMethod == 0 && index >= 1 && index <= 30) {
+		FsEventId ev = index <= 10 ? KEY_LIGHT_POTENTIOMETER_1_SET + (index - 1) : KEY_LIGHT_POTENTIOMETER_11_SET + (index - 11);
+		FsVarParamVariant p; p.type = FsVarParamTypeInteger; p.intValue = v;
+		FsVarParamArray arr; arr.size = 1; arr.array = &p;
+		fsEventsTriggerKeyEvent(ev, arr);
+		return;
+	}
+	FsVarParamVariant p[2];
+	p[0].type = FsVarParamTypeInteger; p[0].intValue = (unsigned int)index;
+	p[1].type = FsVarParamTypeInteger; p[1].intValue = v;
+	FsVarParamArray arr; arr.size = 2; arr.array = p;
+	fsEventsTriggerKeyEvent(KEY_LIGHT_POTENTIOMETER_SET, arr);
+}
+static double potRead(int index) { return aget(vPot, uPercent, index); }
+
+static void restoreDimmer(Dimmer& d) {
+	// Put the aircraft's own value back if the light is still showing our scaled value.
+	if (d.written >= 0 && d.acValue > 0.5 && __builtin_fabs(potRead(d.index) - d.written) < 1.5) potWrite(d.index, d.acValue);
+	d.written = -1; d.wroteScale = -1;
+}
+
+static void loadLights() {
+	FILE* f = fopen("\\work\\lights.ini", "rb");
+	static char buf[4096];
+	unsigned long n = 0;
+	if (f) { n = fread(buf, 1, sizeof(buf) - 1, f); fclose(f); }
+	buf[n] = 0;
+	if (streq(buf, lastLights)) return;
+	scopy(lastLights, buf, sizeof(lastLights));
+	for (int i = 0; i < nDims; i++) dims[i].wanted = false;
+	dimAircraft[0] = 0; dimShow = false; dimMethod = 0;
+	const char* p = buf;
+	char line[256];
+	while (*p) {
+		int k = 0;
+		while (*p && *p != '\n') { if (k < 255) line[k++] = *p; p++; }
+		if (*p == '\n') p++;
+		line[k] = 0;
+		char* s = line; while (isSpace(*s)) s++;
+		char* h = s; while (*h && *h != '#') h++;
+		*h = 0;
+		char* eq = s; while (*eq && *eq != '=') eq++;
+		if (!*eq) continue;
+		char* ke = eq; while (ke > s && isSpace(ke[-1])) ke--;
+		*ke = 0;
+		char* v = eq + 1; while (isSpace(*v)) v++;
+		char* ve = v; while (*ve) ve++;
+		while (ve > v && isSpace(ve[-1])) *--ve = 0;
+		if (streq(s, "aircraft")) scopy(dimAircraft, v, sizeof(dimAircraft));
+		else if (streq(s, "show")) dimShow = strtod(v, nullptr) > 0;
+		else if (streq(s, "method")) dimMethod = (int)strtod(v, nullptr);
+		else if (s[0] == 'd' && s[1] == 'i' && s[2] == 'm' && s[3] == 'm' && s[4] == 'e' && s[5] == 'r' && s[6] == '.') {
+			int idx = (int)strtod(s + 7, nullptr);
+			if (idx < 1 || idx > 99) continue;
+			double sc = clampd(strtod(v, nullptr), 0, 1);
+			Dimmer* d = nullptr;
+			for (int i = 0; i < nDims; i++) if (dims[i].index == idx) d = &dims[i];
+			if (!d && nDims < MAX_DIM) { Dimmer blank; dims[nDims] = blank; d = &dims[nDims++]; d->index = idx; }
+			if (d) { d->scale = sc; d->wanted = true; }
+		}
+	}
+	// Dimmers that were taken out: give the aircraft its value back, then forget them.
+	int w = 0;
+	for (int i = 0; i < nDims; i++) {
+		if (!dims[i].wanted) { restoreDimmer(dims[i]); LOG("dimmer %d removed", dims[i].index); continue; }
+		dims[w++] = dims[i];
+	}
+	nDims = w;
+	LOG("lights.ini: %d dimmers%s%s, method %d", nDims, dimAircraft[0] ? " for " : "", dimAircraft, dimMethod);
+}
+
+static bool dimTitleMatch() {
+	// aircraft = fenix, fnx  -> any of the comma-separated words in the title (e.g. "FenixA319 IAE WF SD")
+	if (!dimAircraft[0]) return true;
+	const char* p = dimAircraft;
+	while (*p) {
+		while (*p == ',' || isSpace(*p)) p++;
+		char w[64]; int n = 0;
+		while (*p && *p != ',' && n < 63) w[n++] = *p++;
+		while (n > 0 && isSpace(w[n - 1])) n--;
+		w[n] = 0;
+		if (n && containsNoCase(title, w)) return true;
+	}
+	return false;
+}
+
+static void driveDimmers(double dt) {
+	bool match = dimTitleMatch();
+	if (match != dimActive) {
+		if (!match) for (int i = 0; i < nDims; i++) restoreDimmer(dims[i]);
+		dimActive = match;
+	}
+	if (!match) return;
+	for (int i = 0; i < nDims; i++) {
+		Dimmer& d = dims[i];
+		d.window -= dt;
+		if (d.window <= 0) { d.window = 2.0; d.overwrites = 0; }
+		if (d.backoff > 0) { d.backoff -= dt; continue; }
+		double cur = potRead(d.index);
+		if (cur < 0.5) { d.acValue = 0; d.written = -1; continue; }            // light off: nothing to do
+		bool ours = d.written >= 0 && __builtin_fabs(cur - d.written) < 1.0;
+		if (ours && d.wroteScale == d.scale) continue;                         // already at our value
+		if (!ours) {                                                           // the aircraft set a new value
+			d.acValue = cur;
+			if (d.written >= 0 && ++d.overwrites >= 8) {
+				d.backoff = 30; d.written = -1;
+				LOG("dimmer %d: the aircraft keeps resetting it - leaving it alone for 30 s", d.index);
+				continue;
+			}
+		}
+		if (d.scale >= 0.999) {                                                // full: give the aircraft's value back
+			if (ours) potWrite(d.index, d.acValue);
+			d.written = -1; d.wroteScale = -1;
+			continue;
+		}
+		double want = d.acValue * d.scale;
+		if (want < 1) want = 1;                                                // 0 would read as "off" next frame
+		potWrite(d.index, want);
+		d.written = (double)(unsigned int)(want + 0.5);
+		d.wroteScale = d.scale;
+	}
+}
+
+static int statusDimmers(char* buf, int n, int cap) {
+	if (!nDims && !dimShow) return n;
+	n += snprintf(buf + n, cap - n, "\nlight dimmers (lights.ini%s%s, %s):\n", dimAircraft[0] ? ", aircraft " : "", dimAircraft,
+		dimActive ? "active" : "not this aircraft");
+	for (int i = 0; i < nDims && n < cap - 200; i++) {
+		const Dimmer& d = dims[i];
+		n += snprintf(buf + n, cap - n, "  dimmer.%-3d scale %.2f  now %.0f%%  aircraft %.0f%%  %s\n", d.index, d.scale, potRead(d.index), d.acValue,
+			d.backoff > 0 ? "BACKED OFF (aircraft keeps resetting it)" : d.written >= 0 ? "dimmed" : d.acValue > 0.5 ? "full" : "light off");
+	}
+	if (dimShow) {
+		n += snprintf(buf + n, cap - n, "potentiometers above 0:");
+		int shown = 0;
+		for (int k = 1; k <= 99 && n < cap - 40; k++) {
+			double v = potRead(k);
+			if (v > 0.5) { n += snprintf(buf + n, cap - n, "  %d=%.0f%%", k, v); shown++; }
+		}
+		n += snprintf(buf + n, cap - n, shown ? "\n" : "  (none)\n");
+	}
+	return n;
+}
+
 // ------------------------------------------------------------------ status file
 static unsigned long frames = 0;
 static const char* anchorName(Anchor a) {
@@ -729,6 +915,7 @@ static void writeStatus() {
 		}
 		if (!shown) n += snprintf(buf + n, sizeof(buf) - n, "  (none)\n");
 	}
+	n = statusDimmers(buf, n, (int)sizeof(buf) - 4000);
 	n += snprintf(buf + n, sizeof(buf) - n, "\neffects:\n");
 	for (int i = 0; i < nDefs && n < (int)sizeof(buf) - 400; i++) {
 		const EffectDef& d = defs[i];
@@ -754,7 +941,6 @@ static void writeStatus() {
 
 // ------------------------------------------------------------------ module callbacks
 static double iniTimer = 0, fileTimer = 0;
-
 // ------------------------------------------------------------------ snow on the wings: our own object, moved every frame
 // MSFS has no way for another package to attach a part to someone else's aircraft, so this spawns our own static
 // object (title "WhiskeesFX Snow Wings A319" / "... A321", collisions off) and copies the aircraft's position and
@@ -948,6 +1134,7 @@ static void snowUpdate(double dt) {
 	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, nSnow, nDeice, lastChange);
 }
 
+
 extern "C" MSFS_CALLBACK void module_init(void) {
 	uBool = fsVarsGetUnitId("Bool");
 	uFeet = fsVarsGetUnitId("Feet");
@@ -973,14 +1160,16 @@ extern "C" MSFS_CALLBACK void module_init(void) {
 	vNumEng = fsVarsGetAVarId("NUMBER OF ENGINES");
 	uString = fsVarsGetUnitId("String");
 	vTitle = fsVarsGetAVarId("TITLE");
-	readTitle();
 	scInit();
+	vPot = fsVarsGetAVarId("LIGHT POTENTIOMETER");
+	readTitle();
 	LOG("module loaded");
 	loadIni();
 	writeStatus();
 }
 
 extern "C" MSFS_CALLBACK void module_deinit(void) {
+	for (int i = 0; i < nDims; i++) restoreDimmer(dims[i]);
 	stopAll(true);
 	snowRemove("module unloading");
 	if (hSC) { SimConnect_Close(hSC); hSC = 0; }
@@ -991,6 +1180,7 @@ extern "C" MSFS_CALLBACK void module_late_update(float dTime) {
 	simTime += dt;
 	frames++;
 	iniTimer -= dt;
+	snowUpdate(dt);   // before the enabled check: it removes itself when effects are paused
 	titleTimer -= dt;
 	if (titleTimer <= 0) { titleTimer = 5.0; readTitle(); }
 	if (iniTimer <= 0) { iniTimer = 2.0; loadIni(); }
@@ -998,7 +1188,12 @@ extern "C" MSFS_CALLBACK void module_late_update(float dTime) {
 	if (fileTimer <= 0) { fileTimer = 1.0; writeStatus(); }
 
 	readSim(dt);
-	snowUpdate(dt);   // before the enabled check: it removes itself when effects are paused
+
+	// Live light dimmers run even when the effects are switched off (they're LightingFX, not VisualFX).
+	static double lightsTimer = 0;
+	lightsTimer -= dt;
+	if (lightsTimer <= 0) { lightsTimer = 0.5; loadLights(); }
+	driveDimmers(dt);
 
 	// Definitions may have been reordered/removed: free rows that now hold a different effect.
 	for (int i = 0; i < MAX_DEFS; i++) {
