@@ -145,7 +145,7 @@ def write_gltf(parts, outdir, name):
         accs += [{"bufferView": add(P.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()},
                  {"bufferView": add(N.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC3"},
                  {"bufferView": add(I.tobytes(), 34963), "componentType": 5125, "count": len(I), "type": "SCALAR"}]
-        mats.append({"name": mname, "doubleSided": False, "alphaMode": "OPAQUE",
+        mats.append({"name": mname, "doubleSided": False, "alphaMode": "BLEND" if col[3] < 0.999 else "OPAQUE",   # see-through = liquid
                      "pbrMetallicRoughness": {"baseColorFactor": list(col), "metallicFactor": 0.0, "roughnessFactor": rough}})
         prims.append({"attributes": {"POSITION": a0, "NORMAL": a0 + 1}, "indices": a0 + 2, "material": len(mats) - 1})
         nv += len(P)

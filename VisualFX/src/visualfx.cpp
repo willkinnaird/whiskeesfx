@@ -769,7 +769,7 @@ static FsUnitId uRad, uCelsius;
 // aircraft has been parked in falling snow for snow_object_regrow seconds.
 struct WingObj { unsigned id = 0; bool pending = false; double retry = 0; char title[64] = ""; DWORD req = 0; };
 static WingObj objSnow = {0, false, 0, "", REQ_SNOW}, objDeice = {0, false, 0, "", REQ_DEICE};
-static int forceLvar = -1, gsxLvar = -1, shedLvar = -1;
+static int forceLvar = -1, gsxLvar = -1, shedLvar = -1, fluidLvar = -1;
 enum { WC_NONE, WC_SNOW, WC_DEICED };
 static int wingCover = -1;          // -1 = not decided yet (first frame after loading)
 static double blend = 0;            // 0 = white snow, 1 = de-iced slush
@@ -902,6 +902,8 @@ static void snowUpdate(double dt) {
 		shed = __builtin_fmax(0.0, shed);
 	}
 	if (shedLvar >= 0) fsVarsLVarSet(shedLvar, uNumber, wingCover != WC_NONE ? shed * (2 - shed) : 0);   // eases in quickly
+	if (fluidLvar < 0) fluidLvar = (int)fsVarsRegisterLVar("WFX_WING_FLUID");
+	if (fluidLvar >= 0) fsVarsLVarSet(fluidLvar, uNumber, wingCover == WC_DEICED ? 1 : 0);   // de-icing fluid on the wing
 
 	bool on = variant && G.enabled > 0 && G.snowObject > 0 && wingCover != WC_NONE;
 	char tSnow[64], tDeice[64];
