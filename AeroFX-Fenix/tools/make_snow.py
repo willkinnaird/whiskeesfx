@@ -49,7 +49,7 @@ def upper_triangles(gl, bn):
             out.append(P[I].reshape(-1, 3, 3))
     T = np.concatenate(out)
     nrm = np.cross(T[:, 1]-T[:, 0], T[:, 2]-T[:, 0]); nrm /= np.linalg.norm(nrm, axis=1)[:, None] + 1e-12
-    return T[nrm[:, 1] > 0.5]
+    return T[np.abs(nrm[:, 1]) > 0.5]   # either winding (x2_Wings is wound clockwise); heightfield keeps the highest = top skin
 
 def heightfield(T):
     xs = np.arange(-17.0, 17.0 + 1e-6, STEP); zs = np.arange(-6.0, 6.0 + 1e-6, STEP)

@@ -3,12 +3,12 @@
 The VisualFX module spawns them through SimConnect and moves them onto the aircraft every frame, so nothing is added to
 or copied from the aircraft. The sheet is our own mesh (make_snow.py samples only the height of the wing's top surface),
 placed in the aircraft's coordinates: the Fenix wings hang off 'Attach_Wings', 0.625 m up and 3.903 m back.
-usage: make_objects.py <fenix A319 wing LOD gltf> <fenix A321 wing LOD gltf> <out project dir>
+usage: make_objects.py <fenix A319 wing LOD02 gltf> <fenix A321 wing LOD02 gltf> <out project dir>
 """
 import json, os, shutil, sys, uuid
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "AeroFX-Fenix", "tools"))
-from make_snow import build
+from make_snow_patches import build   # smooth streaky patches (29 Nov), was make_snow.build (one sheet)
 
 ATTACH_WINGS = (0.0, 0.625, -3.903)
 
@@ -24,7 +24,7 @@ def obj(src, out, t):
     open(os.path.join(m, name + ".bin"), "wb").write(bytes(b))
     g["accessors"][0]["min"] = P.min(0).tolist(); g["accessors"][0]["max"] = P.max(0).tolist()
     g["materials"][0].update({"alphaMode": "OPAQUE", "doubleSided": False})   # a solid covering
-    del g["meshes"][0]["primitives"][0]["attributes"]["COLOR_0"]
+    g["meshes"][0]["primitives"][0]["attributes"].pop("COLOR_0", None)
     json.dump(g, open(gp, "w"), indent=1)
     w = lambda p, txt: open(p, "w", newline="\r\n").write(txt)
     w(os.path.join(m, "model.cfg"), "[models]\nnormal=Snow.xml\n")
