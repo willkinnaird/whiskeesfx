@@ -100,6 +100,7 @@ type App struct {
 	notes     map[string][2]string
 	lastSeen  time.Time // last UI request
 	views     []EffectView
+	wing      map[string]string // wing snow / de-icing settings (global keys), refreshed with the views
 	slowAt    time.Time
 	startsWin bool
 	pkgMod    string
@@ -516,6 +517,10 @@ func (a *App) groupOf(sec string) string {
 	return g
 }
 
+// wingKeys: the module's wing snow / de-icing settings shown in the app's "Snow and de-icing on the wings" card.
+var wingKeys = []string{"snow_object", "snow_object_dy", "snow_object_shed_kt", "snow_object_max_kt", "snow_object_regrow",
+	"deice_object", "deice_delay", "deice_blend"}
+
 func isMarker(sec string) bool { return strings.HasPrefix(sec, "effect.mark_") }
 
 // effective resolves a key through the effect's preset chain.
@@ -730,6 +735,12 @@ func (a *App) effectViews() []EffectView {
 	defer func() { a.viewsOK = true }()
 	// what the module actually gets, minus the test switches, so the UI shows real values
 	f := a.settingsFor(a.active)
+	a.wing = map[string]string{}
+	for _, k := range wingKeys {
+		if v, ok := f.Get("", k); ok {
+			a.wing[k] = strings.TrimSpace(strings.SplitN(v, "#", 2)[0])
+		}
+	}
 	tweaked := map[string]bool{}
 	for _, t := range a.cfg.Tweaks {
 		tweaked[t.Section+"|"+t.Key] = true

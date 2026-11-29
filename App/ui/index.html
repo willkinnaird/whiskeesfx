@@ -256,6 +256,7 @@ select{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padd
     <div class="small muted">Changes reach the sim within 2 seconds. No restart.</div>
   </div>
   <div id="groupCards" style="display:contents"></div>
+  <div id="wingCard" style="display:contents"></div>
   <div class="card grp">
     <h2>Aircraft profile</h2>
     <div class="small muted" id="profTitle"></div>
@@ -379,7 +380,7 @@ let dragging = false; // never rebuild a slider while it's being dragged
 document.addEventListener("pointerdown", (e) => { if (e.target.type === "range") dragging = true; });
 document.addEventListener("pointerup", () => { if (dragging) { dragging = false; setTimeout(() => refresh(false), 350); } });
 function paint(id, html) {
-  if (dragging && (id === "groupCards" || id === "detail")) return;
+  if (dragging && (id === "groupCards" || id === "wingCard" || id === "detail")) return;
   if (painted[id] !== html) { painted[id] = html; $(id).innerHTML = html; }
 }
 
@@ -539,6 +540,7 @@ function renderBasic() {
       <label class="field">Strength <span class="mono">${Math.round(g.strength * 100)}%</span>
         <input type="range" min="0" max="200" step="5" value="${Math.round(g.strength * 100)}" data-act="group-strength" data-g="${esc(g.name)}"></label>
     </div>`).join(""));
+  paint("wingCard", wingCardHTML(s.wing || {}));
   $("profTitle").textContent = s.title ? `Loaded: ${s.title}` : "No aircraft loaded yet";
   const opts = [`<option value="">Automatic${s.manualProfile ? "" : " (" + esc((s.profile || {}).name || "") + ")"}</option>`]
     .concat((s.profiles || []).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.user ? " (yours)" : p.official ? " (Whiskee official)" : ""}</option>`));
@@ -569,9 +571,35 @@ function renderSettings() {
   }
 }
 
-const GICON = {"RAIN / WET RUNWAY": "☔", "ENGINES": "🔥", "LANDING": "🛬", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "🌀", "SNOW": "❄️", "WINTER": "🧊"};
+// Snow lying on the wings and GSX de-icing fluid (Fenix A319 / A320 / A321): module settings, global keys.
+const WING_SLIDERS = [
+  ["snow_object_dy", "Height on the wing", -10, 10, 1, 100, "cm", 0],
+  ["deice_delay", "De-icing: fluid starts after", 0, 60, 1, 1, "s of spraying", 10],
+  ["deice_blend", "De-icing: snow to fluid over", 10, 180, 5, 1, "s", 60],
+  ["snow_object_shed_kt", "Take-off: starts blowing off at", 30, 120, 5, 1, "kt", 60],
+  ["snow_object_max_kt", "Take-off: all gone by", 40, 140, 5, 1, "kt", 95],
+  ["snow_object_regrow", "Builds up again after", 1, 30, 1, 1 / 60, "min parked in snow", 10],
+];
+function wingCardHTML(w) {
+  const num = (k, d) => (w[k] === undefined || w[k] === "" || isNaN(+w[k])) ? d : +w[k];
+  const on = (k) => num(k, 1) !== 0;
+  return `<div class="card grp">
+    <div class="row"><h2 class="grow" style="margin:0">Snow and de-icing on the wings</h2>
+      <button class="switch ${on("snow_object") ? "on" : ""}" data-act="wing-on" data-k="snow_object" aria-label="Snow on the wings on or off"></button></div>
+    <div class="small muted">Fenix A319 / A320 / A321. Snow lies on the wings and tailplane when you're parked in falling snow below +3°C, and blows off on the take-off roll.</div>
+    <div class="row" style="padding-top:6px"><span class="grow">GSX de-icing turns it into green fluid</span>
+      <button class="switch ${on("deice_object") ? "on" : ""}" data-act="wing-on" data-k="deice_object" aria-label="GSX de-icing fluid on or off"></button></div>
+    ${WING_SLIDERS.map(([k, label, lo, hi, step, mul, unit, def]) => {
+      const v = Math.round(num(k, def / mul) * mul * 100) / 100;
+      return `<label class="field">${label} <span class="mono">${v} ${unit}</span>
+        <input type="range" min="${lo}" max="${hi}" step="${step}" value="${v}" data-act="wing-val" data-k="${k}" data-mul="${mul}" data-unit="${unit}"></label>`;
+    }).join("")}
+  </div>`;
+}
+
+const GICON = {"RAIN / WET RUNWAY": "☔", "ENGINES": "🔥", "LANDING": "🛬", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "🌀", "SNOW": "❄️", "WINTER": "🧊", "LIGHTS IN WEATHER (AeroFX)": "💡"};
 const GIDLE = {"RAIN / WET RUNWAY": "Waiting for a wet runway or rain.", "ENGINES": "Waiting for the engines to run.", "LANDING": "Plays at touchdown.",
-  "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Needs humid air; ropes need flaps out under 2,500 ft.", "SNOW": "Needs snow on the ground.", "WINTER": "Needs freezing weather."};
+  "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Needs humid air; ropes need flaps out under 2,500 ft.", "SNOW": "Needs snow on the ground.", "WINTER": "Needs freezing weather.", "LIGHTS IN WEATHER (AeroFX)": "Lights in rain, snow, fog and cloud."};
 // Top-down silhouettes of the A320 family to scale (metres): same wing and tail, different fuselage lengths.
 function planSVG(type, fill, extra) {
   const L = {A319: 33.84, A320: 37.57, A321: 44.51}[type] || 37.57;
@@ -673,7 +701,7 @@ function publishNow() {
   });
 }
 
-const NICE = {"RAIN / WET RUNWAY": "Rain and wet runway", "ENGINES": "Engines", "LANDING": "Landing", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Vortices and vapour", "SNOW": "Snow", "WINTER": "Winter and de-icing"};
+const NICE = {"RAIN / WET RUNWAY": "Rain and wet runway", "ENGINES": "Engines", "LANDING": "Landing", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Vortices and vapour", "SNOW": "Snow", "WINTER": "Winter and de-icing", "LIGHTS IN WEATHER (AeroFX)": "Lights in weather"};
 const nice = (g) => NICE[g] || g;
 
 function renderAdv() {
@@ -811,6 +839,7 @@ document.addEventListener("click", (ev) => {
     case "newprofile": post("/api/profile/new"); break;
     case "bake": if (confirm("Write all your tweaks into the defaults file and clear them from the app?")) post("/api/bake"); break;
     case "master-off": post("/api/group", {Name: "*", Off: !S.master.off}); break;
+    case "wing-on": { const w = S.wing || {}; const cur = w[t.dataset.k] === undefined ? 1 : +w[t.dataset.k]; post("/api/set", {Section: "", Key: t.dataset.k, Value: cur !== 0 ? "0" : "1"}); break; }
     case "group-off": { const g = S.groups.find((x) => x.name === t.dataset.g); post("/api/group", {Name: t.dataset.g, Off: !(g && g.off)}); break; }
     case "pick": sel = sec; render(); break;
     case "toggle": { const e = effects.find((x) => x.section === sec); setDial(sec, "on", e && e.on ? "0" : "1"); break; }
@@ -823,6 +852,7 @@ document.addEventListener("input", (ev) => {
   const t = ev.target, a = t.dataset && t.dataset.act;
   if (t.id === "search") { renderAdv(); return; }
   if (a === "master-strength") { $("masterVal").textContent = t.value + "%"; throttle("m", () => post("/api/group", {Name: "*", Strength: t.value / 100})); }
+  else if (a === "wing-val") { t.previousElementSibling.textContent = t.value + " " + t.dataset.unit; const v = +t.value / +t.dataset.mul; throttle("w" + t.dataset.k, () => post("/api/set", {Section: "", Key: t.dataset.k, Value: String(Math.round(v * 1000) / 1000)})); }
   else if (a === "group-strength") { t.previousElementSibling.textContent = t.value + "%"; throttle("g" + t.dataset.g, () => post("/api/group", {Name: t.dataset.g, Strength: t.value / 100})); }
   else if (a === "dial") { const v = +t.value; t.closest(".dial").querySelector(".top .mono").textContent = v; throttle(t.dataset.sec + t.dataset.k, () => setDial(t.dataset.sec, "param:" + t.dataset.k, v)); }
   else if (a === "mul") { const v = (+t.value).toPrecision(3); throttle(t.dataset.sec + t.dataset.k, () => setDial(t.dataset.sec, "param:" + t.dataset.k, t.dataset.head + v + " *")); }

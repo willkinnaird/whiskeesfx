@@ -94,7 +94,7 @@ func (a *App) state(full bool) map[string]any {
 	out := map[string]any{
 		"version": version, "view": viewOr(a.cfg.View), "rev": len(a.cfg.Tweaks), "sim": sim, "states": states,
 		"title": a.title, "profile": active, "profiles": profs, "manualProfile": a.cfg.ManualProfile,
-		"groups": a.groupViews(evs), "master": master, "tests": a.tests, "paused": a.paused, "message": a.message,
+		"groups": a.groupViews(evs), "master": master, "wing": a.wing, "tests": a.tests, "paused": a.paused, "message": a.message,
 		"progress": getProgress(), "dismissed": a.cfg.Dismissed, "update": getUpdate(), "devMode": a.cfg.DevMode, "hasToken": a.cfg.GitHubToken != "", "feedback": a.feedbackTarget() != "", "supported": a.title == "" || a.supported(), "assign": a.cfg.Assign, "tweaks": len(a.cfg.Tweaks),
 		"settings": map[string]any{
 			"theme": themeOr(a.cfg.Theme), "onTop": a.cfg.OnTop, "keepInTray": a.cfg.KeepInTray, "autoUpdate": a.cfg.AutoUpdate, "startWithWindows": a.startsWin,
