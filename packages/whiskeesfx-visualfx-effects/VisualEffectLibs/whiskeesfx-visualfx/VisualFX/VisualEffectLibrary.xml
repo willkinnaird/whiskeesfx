@@ -5,9 +5,11 @@
 	<VisualEffect File="GenericMist"/>
 	<VisualEffect File="Marker"/>
 	<VisualEffect File="GenericTrail"/>
+	<VisualEffect File="WFX_Flat"/>
 	<VisualEffect File="WFX_MistSafe"/>
 	<VisualEffect File="WFX_HeatHaze"/>
 	<VisualEffect File="WFX_Tube"/>
+	<VisualEffect File="WFX_FlatW"/>
 	<VisualEffect File="WFX_Ring"/>
 	<VisualEffect File="GenericRibbon"/>
 	<VisualEffect File="WFX_Droplets"/>
