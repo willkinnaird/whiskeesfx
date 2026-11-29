@@ -313,8 +313,13 @@ def build_particles(name, guid, material, local, capacity, full=True, ring=False
         # (ParticleQuadBillboardUp isn't an accepted Init element - the build failed with it; a ring is round, so the
         # in-plane "up" doesn't matter)
         # format as the sim's VFX editor writes it (Float3In is rejected here: "Schema does not allow this operation")
+        # 29 Nov (SDK Init docs): the axis is in the EMITTER's coordinate space and the quad lies perpendicular to it;
+        # the trailing vector is the value used (the link didn't change it - snow patches stood facing forward with
+        # (0,0,1)). Flat snow: plain (0,1,0) = aircraft up, local space. Rings keep their (0,0,1).
+        vec_txt = "0.000000, 1.000000, 0.000000" if axis == "Y+" else "0.000000, 0.000000, 1.000000"
+        link = Z if axis == "Y+" else q_axis
         init_orient = ("            <ParticleQuadBillboardAxis>\n"
-                       f"                <QuadBillboardAxis>{q_axis}, 0.000000, 0.000000, 1.000000</QuadBillboardAxis>\n"
+                       f"                <QuadBillboardAxis>{link}, {vec_txt}</QuadBillboardAxis>\n"
                        "            </ParticleQuadBillboardAxis>\n")
         out_orient = "            <QuadBillboardType>NoBillboarding</QuadBillboardType>\n"
     if ribbon:

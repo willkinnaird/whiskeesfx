@@ -37,7 +37,7 @@
                 <Float3In>{A85AD0E6-67C5-52CC-ABA6-54E840443B75}, 0.000000, 0.000000, 0.000000</Float3In>
             </ParticleVelocity>
             <ParticleQuadBillboardAxis>
-                <QuadBillboardAxis>{6998EC30-0423-5254-A11A-C2B340AA909A}, 0.000000, 0.000000, 1.000000</QuadBillboardAxis>
+                <QuadBillboardAxis>{00000000-0000-0000-0000-000000000000}, 0.000000, 1.000000, 0.000000</QuadBillboardAxis>
             </ParticleQuadBillboardAxis>
         </VisualEffect.BlockParticleInit>
         <VisualEffect.BlockParticleUpdate InstanceId="{77112075-6341-5E53-B0D9-8C6F8A8524E0}">
