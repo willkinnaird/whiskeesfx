@@ -33,8 +33,8 @@ WING_T, STAB_T = {}, {}
 
 # GSX de-icing (29 Nov): Type IV fluid left on the wing - a see-through bright green liquid film over most of the top
 # surface, thicker green runs streaking along the span, and just a few lumps of snow left (cf. E175 taking off)
-FILM = [0.30, 1.00, 0.20, 0.42]
-RUNS = [0.15, 0.85, 0.10, 0.55]
+FILM = [0.48, 0.86, 0.38, 0.30]   # 29 Nov: subtler (was [0.30, 1.00, 0.20, 0.42])
+RUNS = [0.32, 0.74, 0.26, 0.42]   # (was [0.15, 0.85, 0.10, 0.55])
 SLUSH_WHITE = [0.88, 0.92, 0.80, 1.0]
 
 # 29 Nov: each covering is split into spanwise bands (separate objects) so the module can change it band by band - the
