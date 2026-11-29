@@ -80,6 +80,11 @@ def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), swee
     root = np.clip((np.abs(X) - root_x) / root_fade, 0, 1)
     thr = np.quantile(n[have & (edge > 0.99)], 1 - coverage)
     F = (n - thr) * edge * root - 0.01 * (1 - edge)
+    # keep off the curved-down noses (slat leading edge, edges of panels): there the surface bends faster than the grid
+    # can follow and the snow cut through it in a saw-tooth (29 Nov). Slope > ~10 deg fades the snow out.
+    gz, gx = np.gradient(np.where(have, Hf, np.nan), STEP)
+    slope = np.nan_to_num(np.hypot(gx, gz), nan=9.0)
+    F = F - 0.12 * np.clip((slope - 0.12) / 0.10, 0, 1)
     F = blur(np.where(have, F, -0.05), max(1, int(0.06 / STEP)))  # round every corner off (~6 cm)
     F[~have] = -1
     inner = np.clip(F / 0.05, 0, 1)

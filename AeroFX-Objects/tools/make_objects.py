@@ -21,8 +21,8 @@ def obj(src, stab, out, t):
     name = f"WFX_Snow_Wings_{t}"
     d = os.path.join(out, "PackageSources", "SimObjects", "Misc", name)
     m = os.path.join(d, "model"); os.makedirs(m, exist_ok=True)
-    wing = surface_patches(upper_triangles(src, src[:-5] + ".bin")) + np.array(ATTACH_WINGS)
-    tail = surface_patches(upper_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP), coverage=0.40,
+    wing = surface_patches(upper_triangles(src, src[:-5] + ".bin"), coverage=0.52) + np.array(ATTACH_WINGS)
+    tail = surface_patches(upper_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP), coverage=0.48,
                            root_x=0.25, xr=7.0, zr=(-4.0, 4.0), sweep=np.radians(32), k=0.6, seed=21, root_fade=0.4) + np.array(ATTACH_STABS[t])
     print(f"{t}: wing {len(wing)} + tailplane {len(tail)} triangles")
     write_gltf(np.concatenate([wing, tail]), m, name)
