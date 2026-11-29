@@ -17,7 +17,7 @@ function Build($src, $wasm, $defines) {
     '-fno-exceptions', '-fms-extensions', '-fvisibility=hidden', '-mthread-model', 'single',
     '-D_MSFS_WASM=1', '-D__wasi__', '-D_LIBCPP_HAS_NO_THREADS', '-D_WINDLL', '-D_MBCS',
     '-Wno-unused-command-line-argument', '-Wno-ignored-attributes', '-Wno-macro-redefined', '-Wno-pragma-pack',
-    "-I$sdk\include", '-c', $src, '-o', $obj) + $defines
+    "-I$sdk\include", "-IC:\MSFS 2024 SDK\SimConnect SDK\include", '-c', $src, '-o', $obj) + $defines
   "clang $($cflags -join ' ')" | Out-File $log -Append
   & "$bin\clang-cl.exe" @cflags 2>&1 | Out-File $log -Append
   if ($LASTEXITCODE -ne 0) { throw "Compiling $src failed (see build-log.txt)" }
