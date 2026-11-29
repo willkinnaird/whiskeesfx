@@ -877,9 +877,11 @@ static void snowUpdate(double dt) {
 	// Loading in: the sim's weather/ground state settles over the first seconds, so until the aircraft first moves
 	// (> 5 kt or airborne) snow appears as soon as it's on the ground, cold and snowing - no waiting to build up.
 	if (wingCover < 0) wingCover = WC_NONE;
-	if (!sim.onGround || sim.gs > 5) movedSinceLoad = true;
+	// "moved" = really rolling or flying, after the first 30 s (while loading the sim briefly reports not on ground)
+	static double sinceLoad = 0; sinceLoad += dt;
+	if (sinceLoad > 30 && (sim.gs > 5 || (!sim.onGround && sim.agl > 50))) movedSinceLoad = true;
 	if (!movedSinceLoad && wingCover == WC_NONE && sim.onGround && cold && snowing) { wingCover = WC_SNOW; LOG("snow on the wings (loaded in snow)"); }
-	if (!sim.onGround || !cold) {                       // airborne / thawed: clean wings, start again
+	if ((!sim.onGround && sim.agl > 50) || !cold) {     // airborne / thawed: clean wings, start again
 		if (wingCover != WC_NONE) LOG("wing snow cleared (%s)", !sim.onGround ? "airborne" : "warm");
 		wingCover = WC_NONE; regrow = 0; blend = 0;
 	}
