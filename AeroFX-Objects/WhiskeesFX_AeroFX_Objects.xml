@@ -1,0 +1,7 @@
+<Project Version="2" Name="WhiskeesFX_AeroFX_Objects" FolderName="Packages">
+	<OutputDirectory>.</OutputDirectory>
+	<TemporaryOutputDirectory>_PackageInt</TemporaryOutputDirectory>
+	<Packages>
+		<Package>PackageDefinitions\whiskeesfx-aerofx-objects.xml</Package>
+	</Packages>
+</Project>

@@ -15,6 +15,8 @@
 #include <MSFS/MSFS_Core.h>
 #include <MSFS/MSFS_Vars.h>
 #include <MSFS/MSFS_Vfx.h>
+#include <MSFS/MSFS_WindowsTypes.h>
+#include <SimConnect.h>
 
 extern "C" {
 typedef struct _IO_FILE FILE;
@@ -48,6 +50,7 @@ static bool containsNoCase(const char* hay, const char* needle) {
 }
 static void lastIniReset();
 static char title[256] = "";
+static char snowState[96] = "off";   // snow-on-the-wings object, for status.txt
 static bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r'; }
 static double clampd(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
 
@@ -120,6 +123,12 @@ struct Global {
 	double humidVisibility = 3000; // visibility below this (m) counts as humid (haze, mist, fog)
 	double angleScale = 1;        // multiply rotate values by this (1 = degrees passed as-is; 0.0174533 if the sim wants radians)
 	double maxDials = 16;         // the sim ignores EVERY dial of an effect sent more than this, so never send more
+	// Snow lying on the wings (29 Nov): our own object (package whiskeesfx-aerofx-objects) spawned through SimConnect and
+	// moved to the aircraft's exact position and attitude every frame. Nothing is added to the aircraft itself.
+	double snowObject = 1;        // 1 = on, 0 = off
+	double snowMaxKt = 90;        // removed above this ground speed (the snow has blown off)
+	double snowTempC = 1;         // only below this temperature (C)
+	double snowDx = 0, snowDy = 0, snowDz = 0;   // fine-tune (m, aircraft axes: right, up, forward)
 };
 static Global G;
 
@@ -253,6 +262,8 @@ static void setGlobal(const char* key, const char* val) {
 		{"engine_outer_x", &G.outerX}, {"engine_outer_y", &G.outerY}, {"engine_outer_z", &G.outerZ},
 		{"angle_scale", &G.angleScale},
 		{"max_dials", &G.maxDials},
+		{"snow_object", &G.snowObject}, {"snow_object_max_kt", &G.snowMaxKt}, {"snow_object_temp", &G.snowTempC},
+		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 	};
 	for (auto& k : keys) if (streq(key, k.k)) { char* e; double v = strtod(val, &e); if (e != val) *k.v = v; }
 }
@@ -675,11 +686,11 @@ static void writeStatus() {
 		"humid=%d  (in cloud=%d, visibility %.0f m, humid_force %.0f)\n"
 		"on ground=%d  agl=%.1f ft  gs=%.1f kt  ias=%.1f kt  touchdown=%d  engines=%d\n"
 		"N1 %.1f / %.1f / %.1f / %.1f %%   reverser %.1f / %.1f / %.1f / %.1f %%\n"
-		"aircraft title: %s\nprofile in use: %s\n",
+		"aircraft title: %s\nprofile in use: %s\nsnow on the wings (object): %s\n",
 		frames, simTime, G.enabled, sim.wet, sim.wetness * 100, sim.wetScale * 100, sim.simWet, sim.surfCond, sim.raining, sim.precip, sim.precipRate,
 		sim.surfType, sim.hardSurface, sim.humid, sim.inCloud, sim.visibility, G.humidForce, sim.onGround, sim.agl, sim.gs, sim.ias, sim.touchdown, sim.nEng,
 		sim.n1[0], sim.n1[1], sim.n1[2], sim.n1[3], sim.rev[0], sim.rev[1], sim.rev[2], sim.rev[3],
-		title[0] ? title : "(not read)", profileName[0] ? profileName : "(none - using the general settings)");
+		title[0] ? title : "(not read)", profileName[0] ? profileName : "(none - using the general settings)", snowState);
 	for (int i = 0; i < 8; i++) if (uvars[i].spec[0])
 		n += snprintf(buf + n, sizeof(buf) - n, "v%d = %.3f   (%s)%s\n", i + 1, uvars[i].value, uvars[i].spec, uvars[i].ok ? "" : "  NOT FOUND");
 	if (lvarSearch[0]) {
@@ -735,6 +746,115 @@ static void writeStatus() {
 // ------------------------------------------------------------------ module callbacks
 static double iniTimer = 0, fileTimer = 0;
 
+// ------------------------------------------------------------------ snow on the wings: our own object, moved every frame
+// MSFS has no way for another package to attach a part to someone else's aircraft, so this spawns our own static
+// object (title "WhiskeesFX Snow Wings A319" / "... A321", collisions off) and copies the aircraft's position and
+// attitude onto it every frame. The model is a thin sheet in the aircraft's own coordinates, so the same pose = on the wing.
+static HANDLE hSC = 0;
+enum { DEF_POSE = 1, REQ_SNOW = 100, REQ_SNOW_DEL = 101 };
+struct Pose { double lat, lon, alt, pitch, bank, hdg; };
+static FsAVarId vLat, vLon, vAlt, vPitch, vBank, vHdg, vTemp;
+static FsUnitId uRad, uCelsius;
+static unsigned snowId = 0;
+static bool snowPending = false;
+static double snowRetry = 0;
+static char snowTitle[64] = "";
+static int forceLvar = -1;
+
+static void CALLBACK scDispatch(SIMCONNECT_RECV* p, DWORD cb, void* ctx) {
+	if (p->dwID == SIMCONNECT_RECV_ID_ASSIGNED_OBJECT_ID) {
+		SIMCONNECT_RECV_ASSIGNED_OBJECT_ID* a = (SIMCONNECT_RECV_ASSIGNED_OBJECT_ID*)p;
+		if (a->dwRequestID == REQ_SNOW) {
+			snowId = (unsigned)a->dwObjectID; snowPending = false;
+			LOG("snow object spawned (%s), id %u", snowTitle, snowId);
+		}
+	} else if (p->dwID == SIMCONNECT_RECV_ID_EXCEPTION) {
+		SIMCONNECT_RECV_EXCEPTION* e = (SIMCONNECT_RECV_EXCEPTION*)p;
+		LOG("SimConnect exception %u (send %u, index %u)", (unsigned)e->dwException, (unsigned)e->dwSendID, (unsigned)e->dwIndex);
+		if (snowPending) { snowPending = false; snowRetry = 15; scopy(snowState, "spawn refused - is whiskeesfx-aerofx-objects installed?", sizeof(snowState)); }
+	}
+}
+
+static void scInit() {
+	uRad = fsVarsGetUnitId("Radians");
+	uCelsius = fsVarsGetUnitId("Celsius");
+	vLat = fsVarsGetAVarId("PLANE LATITUDE");
+	vLon = fsVarsGetAVarId("PLANE LONGITUDE");
+	vAlt = fsVarsGetAVarId("PLANE ALTITUDE");
+	vPitch = fsVarsGetAVarId("PLANE PITCH DEGREES");
+	vBank = fsVarsGetAVarId("PLANE BANK DEGREES");
+	vHdg = fsVarsGetAVarId("PLANE HEADING DEGREES TRUE");
+	vTemp = fsVarsGetAVarId("AMBIENT TEMPERATURE");
+	if (SimConnect_Open(&hSC, "WhiskeesFX AeroFX", nullptr, 0, 0, 0) != S_OK) { hSC = 0; LOG("SimConnect open failed - no snow object"); return; }
+	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE LATITUDE", "radians", SIMCONNECT_DATATYPE_FLOAT64);
+	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE LONGITUDE", "radians", SIMCONNECT_DATATYPE_FLOAT64);
+	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE ALTITUDE", "feet", SIMCONNECT_DATATYPE_FLOAT64);
+	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE PITCH DEGREES", "radians", SIMCONNECT_DATATYPE_FLOAT64);
+	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE BANK DEGREES", "radians", SIMCONNECT_DATATYPE_FLOAT64);
+	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE HEADING DEGREES TRUE", "radians", SIMCONNECT_DATATYPE_FLOAT64);
+	SimConnect_CallDispatch(hSC, scDispatch, nullptr);
+	LOG("SimConnect open (snow object)");
+}
+
+static Pose aircraftPose() {
+	Pose q;
+	q.lat = aget(vLat, uRad); q.lon = aget(vLon, uRad); q.alt = aget(vAlt, uFeet);
+	q.pitch = aget(vPitch, uRad); q.bank = aget(vBank, uRad); q.hdg = aget(vHdg, uRad);
+	// fine-tune offset along the aircraft's axes (heading only - it's a ground effect)
+	if (G.snowDx != 0 || G.snowDz != 0 || G.snowDy != 0) {
+		double sh = __builtin_sin(q.hdg), ch = __builtin_cos(q.hdg);
+		double north = G.snowDz * ch - G.snowDx * sh, east = G.snowDz * sh + G.snowDx * ch;
+		q.lat += north / 6378137.0;
+		q.lon += east / (6378137.0 * __builtin_cos(q.lat));
+		q.alt += G.snowDy * 3.28084;
+	}
+	return q;
+}
+
+static void snowRemove(const char* why) {
+	if (hSC && snowId) { SimConnect_AIRemoveObject(hSC, snowId, REQ_SNOW_DEL); LOG("snow object removed (%s)", why); }
+	snowId = 0; snowPending = false; snowTitle[0] = 0;
+}
+
+static void snowUpdate(double dt) {
+	if (!hSC) { scopy(snowState, "no SimConnect", sizeof(snowState)); return; }
+	if (snowRetry > 0) snowRetry -= dt;
+	const char* want = nullptr;
+	if (containsNoCase(title, "Fenix") || containsNoCase(title, "FNX")) {
+		if (containsNoCase(title, "A321")) want = "WhiskeesFX Snow Wings A321";
+		else if (containsNoCase(title, "A319") || containsNoCase(title, "A320")) want = "WhiskeesFX Snow Wings A319";
+	}
+	if (forceLvar < 0) forceLvar = (int)fsVarsRegisterLVar("WFX_SNOW_FORCE");
+	double force = 0;
+	if (forceLvar >= 0) fsVarsLVarGet(forceLvar, uNumber, &force);
+	double temp = aget(vTemp, uCelsius);
+	bool snowing = (sim.precip & 8) != 0;
+	bool show = want && G.enabled > 0 && G.snowObject > 0 &&
+	            (force > 0 || (sim.onGround && sim.gs < G.snowMaxKt && temp < G.snowTempC && snowing));
+	if (!show) {
+		if (snowId || snowPending) snowRemove(!want ? "not a Fenix A319/A320/A321" : sim.gs >= G.snowMaxKt ? "too fast" : "no snow");
+		snprintf(snowState, sizeof(snowState), "off (%s, %.1f C, snowing %d)", want ? want + 11 : "aircraft not supported", temp, snowing ? 1 : 0);
+		return;
+	}
+	if (snowId && !streq(snowTitle, want)) snowRemove("aircraft changed");
+	Pose q = aircraftPose();
+	if (!snowId) {
+		if (!snowPending && snowRetry <= 0) {
+			SIMCONNECT_DATA_INITPOSITION ip;
+			ip.Latitude = q.lat * 57.29577951308232; ip.Longitude = q.lon * 57.29577951308232; ip.Altitude = q.alt;
+			ip.Pitch = q.pitch * 57.29577951308232; ip.Bank = q.bank * 57.29577951308232; ip.Heading = q.hdg * 57.29577951308232;
+			ip.OnGround = 0; ip.Airspeed = 0;
+			if (SimConnect_AICreateSimulatedObject_EX1(hSC, want, "", ip, REQ_SNOW) == S_OK) {
+				snowPending = true; scopy(snowTitle, want, sizeof(snowTitle));
+				scopy(snowState, "spawning", sizeof(snowState));
+			} else { snowRetry = 15; scopy(snowState, "spawn call failed", sizeof(snowState)); }
+		}
+		return;
+	}
+	SimConnect_SetDataOnSimObject(hSC, DEF_POSE, snowId, 0, 0, sizeof(Pose), &q);
+	snprintf(snowState, sizeof(snowState), "ON: %s (id %u)", snowTitle, snowId);
+}
+
 extern "C" MSFS_CALLBACK void module_init(void) {
 	uBool = fsVarsGetUnitId("Bool");
 	uFeet = fsVarsGetUnitId("Feet");
@@ -761,12 +881,17 @@ extern "C" MSFS_CALLBACK void module_init(void) {
 	uString = fsVarsGetUnitId("String");
 	vTitle = fsVarsGetAVarId("TITLE");
 	readTitle();
+	scInit();
 	LOG("module loaded");
 	loadIni();
 	writeStatus();
 }
 
-extern "C" MSFS_CALLBACK void module_deinit(void) { stopAll(true); }
+extern "C" MSFS_CALLBACK void module_deinit(void) {
+	stopAll(true);
+	snowRemove("module unloading");
+	if (hSC) { SimConnect_Close(hSC); hSC = 0; }
+}
 
 extern "C" MSFS_CALLBACK void module_late_update(float dTime) {
 	double dt = dTime > 0 && dTime < 1 ? dTime : 0.016;
@@ -780,6 +905,7 @@ extern "C" MSFS_CALLBACK void module_late_update(float dTime) {
 	if (fileTimer <= 0) { fileTimer = 1.0; writeStatus(); }
 
 	readSim(dt);
+	snowUpdate(dt);   // before the enabled check: it removes itself when effects are paused
 
 	// Definitions may have been reordered/removed: free rows that now hold a different effect.
 	for (int i = 0; i < MAX_DEFS; i++) {
