@@ -50,7 +50,7 @@ static bool containsNoCase(const char* hay, const char* needle) {
 }
 static void lastIniReset();
 static char title[256] = "";
-static char snowState[160] = "off";   // snow-on-the-wings object, for status.txt
+static char snowState[256] = "off";   // snow-on-the-wings object, for status.txt
 static bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r'; }
 static double clampd(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
 
@@ -775,7 +775,8 @@ static int wingCover = -1;          // -1 = not decided yet (first frame after l
 static double blend = 0;            // 0 = white snow, 1 = de-iced slush
 static double regrow = 0;           // seconds parked in falling snow since it blew off
 static bool gsxWasActive = false;
-static bool movedSinceLoad = false;   // false until the aircraft first moves after loading
+static bool movedSinceLoad = false;
+static char lastChange[96] = "-";   // why the snow last went away, for status.txt   // false until the aircraft first moves after loading
 
 static void CALLBACK scDispatch(SIMCONNECT_RECV* p, DWORD cb, void* ctx) {
 	if (p->dwID == SIMCONNECT_RECV_ID_ASSIGNED_OBJECT_ID) {
@@ -873,16 +874,23 @@ static void snowUpdate(double dt) {
 	bool gsxActive = G.deiceObject > 0 && (int)(gsx + 0.5) == 5;   // 5 = de-icing being performed
 
 	// what is on the wing
+	static double sinceLoad = 0; sinceLoad += dt;
 	if (force > 0 && wingCover != WC_DEICED) wingCover = WC_SNOW;
 	// Loading in: the sim's weather/ground state settles over the first seconds, so until the aircraft first moves
 	// (> 5 kt or airborne) snow appears as soon as it's on the ground, cold and snowing - no waiting to build up.
 	if (wingCover < 0) wingCover = WC_NONE;
 	// "moved" = really rolling or flying, after the first 30 s (while loading the sim briefly reports not on ground)
-	static double sinceLoad = 0; sinceLoad += dt;
 	if (sinceLoad > 30 && (sim.gs > 5 || (!sim.onGround && sim.agl > 50))) movedSinceLoad = true;
 	if (!movedSinceLoad && wingCover == WC_NONE && sim.onGround && cold && snowing) { wingCover = WC_SNOW; LOG("snow on the wings (loaded in snow)"); }
-	if ((!sim.onGround && sim.agl > 50) || !cold) {     // airborne / thawed: clean wings, start again
-		if (wingCover != WC_NONE) LOG("wing snow cleared (%s)", !sim.onGround ? "airborne" : "warm");
+	// airborne / thawed for a few seconds (not a one-frame glitch): clean wings, start again
+	static double clearFor = 0;
+	bool clearNow = (!sim.onGround && sim.agl > 50) || temp > G.snowTempC + 1;
+	clearFor = clearNow ? clearFor + dt : 0;
+	if (clearFor > 3) {
+		if (wingCover != WC_NONE) {
+			snprintf(lastChange, sizeof(lastChange), "cleared at %.0fs: %s (agl %.0f ft, %.1f C)", sinceLoad, !sim.onGround ? "airborne" : "warm", sim.agl, temp);
+			LOG("wing snow %s", lastChange);
+		}
 		wingCover = WC_NONE; regrow = 0; blend = 0;
 	}
 	if (wingCover == WC_NONE && sim.onGround && cold && snowing && sim.gs < 1) {
@@ -900,7 +908,10 @@ static void snowUpdate(double dt) {
 	double shed = 0;
 	if (wingCover != WC_NONE && sim.onGround && force <= 0) {
 		shed = (sim.gs - G.snowShedKt) / __builtin_fmax(1.0, G.snowMaxKt - G.snowShedKt);
-		if (shed >= 1) { LOG("wing snow blown off at %.0f kt", sim.gs); wingCover = WC_NONE; regrow = 0; blend = 0; shed = 0; }
+		if (shed >= 1) {
+			snprintf(lastChange, sizeof(lastChange), "blown off at %.0fs, %.0f kt", sinceLoad, sim.gs);
+			LOG("wing snow %s", lastChange); wingCover = WC_NONE; regrow = 0; blend = 0; shed = 0;
+		}
 		shed = __builtin_fmax(0.0, shed);
 	}
 	if (shedLvar >= 0) fsVarsLVarSet(shedLvar, uNumber, wingCover != WC_NONE ? shed * (2 - shed) : 0);   // eases in quickly
@@ -918,8 +929,8 @@ static void snowUpdate(double dt) {
 
 	static const char* names[] = {"none", "snow", "de-iced slush"};
 	if (!variant) snprintf(snowState, sizeof(snowState), "off (aircraft not supported)");
-	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice state %.0f; regrow %.0f/%.0f s; objects %u/%u",
-	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, objSnow.id, objDeice.id);
+	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; objects %u/%u; last: %s",
+	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, objSnow.id, objDeice.id, lastChange);
 }
 
 extern "C" MSFS_CALLBACK void module_init(void) {
