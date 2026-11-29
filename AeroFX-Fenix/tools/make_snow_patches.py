@@ -13,6 +13,7 @@ import make_snow
 from make_snow import upper_triangles
 
 STEP = 0.03
+LE_CLEAR = 0.45     # metres of bare leading edge
 SWEEP = np.radians(27)     # streaks run along the wing (quarter-chord sweep ~25 deg, a little more for the outer wing)
 
 def value_noise(X, Z, scale_u, scale_v, seed, sweep=None):
@@ -80,6 +81,11 @@ def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), swee
     root = np.clip((np.abs(X) - root_x) / root_fade, 0, 1)
     thr = np.quantile(n[have & (edge > 0.99)], 1 - coverage)
     F = (n - thr) * edge * root - 0.01 * (1 - edge)
+    # no snow near the leading edge at all (29 Nov: it kept cutting through the curved nose): fade out over the
+    # first LE_CLEAR metres back from the front-most surface in each spanwise column
+    zfront = np.where(have, Z, -1e9).max(axis=0)[None, :]
+    dle = zfront - Z
+    F = F - 0.12 * np.clip(1 - (dle - LE_CLEAR) / 0.15, 0, 1)
     # keep off the curved-down noses (slat leading edge, edges of panels): there the surface bends faster than the grid
     # can follow and the snow cut through it in a saw-tooth (29 Nov). Slope > ~10 deg fades the snow out.
     gz, gx = np.gradient(np.where(have, Hf, np.nan), STEP)
