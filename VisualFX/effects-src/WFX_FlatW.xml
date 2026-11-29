@@ -30,15 +30,15 @@
             <ParticlePosition>
                 <Float3In>{4A3BB507-AC19-5767-B1CB-56D1A3C6CEAD}, 0.000000, 0.000000, 0.000000</Float3In>
             </ParticlePosition>
-            <ParticleRotation>
-                <Float3In>{F520722C-25CA-5C24-8C10-1A1279899A0D}, 0.000000, 0.000000, 0.000000</Float3In>
-            </ParticleRotation>
             <ParticleVelocity>
                 <Float3In>{1708DBC1-C67E-5E96-B97B-E0C0A83389FF}, 0.000000, 0.000000, 0.000000</Float3In>
             </ParticleVelocity>
             <ParticleQuadBillboardAxis>
-                <QuadBillboardAxis>{00000000-0000-0000-0000-000000000000}, 0.000000, 1.000000, 0.000000</QuadBillboardAxis>
+                <QuadBillboardAxis>{00000000-0000-0000-0000-000000000000}, 0.000000, 0.000000, 1.000000</QuadBillboardAxis>
             </ParticleQuadBillboardAxis>
+            <ParticleQuadBillboardUp>
+                <QuadBillboardUp>{00000000-0000-0000-0000-000000000000}, 0.000000, 1.000000, 0.000000</QuadBillboardUp>
+            </ParticleQuadBillboardUp>
         </VisualEffect.BlockParticleInit>
         <VisualEffect.BlockParticleUpdate InstanceId="{D17B9C38-33BE-5AA5-B441-94A85A60FD54}">
             <ParticleOutput>

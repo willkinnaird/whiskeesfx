@@ -310,23 +310,30 @@ def build_particles(name, guid, material, local, capacity, full=True, ring=False
     init_orient = out_orient = ""
     if oriented:
         q_axis = node("EmitterDirection", "qaxis", f"            <EmitterDirectionType>{axis}</EmitterDirectionType>\n")
-        # (ParticleQuadBillboardUp isn't an accepted Init element - the build failed with it; a ring is round, so the
-        # in-plane "up" doesn't matter)
-        # format as the sim's VFX editor writes it (Float3In is rejected here: "Schema does not allow this operation")
-        # 29 Nov (SDK Init docs): the axis is in the EMITTER's coordinate space and the quad lies perpendicular to it;
-        # the trailing vector is the value used (the link didn't change it - snow patches stood facing forward with
-        # (0,0,1)). Flat snow: plain (0,1,0) = aircraft up, local space. Rings keep their (0,0,1).
-        vec_txt = "0.000000, 1.000000, 0.000000" if axis == "Y+" else "0.000000, 0.000000, 1.000000"
-        link = Z if axis == "Y+" else q_axis
-        init_orient = ("            <ParticleQuadBillboardAxis>\n"
-                       f"                <QuadBillboardAxis>{link}, {vec_txt}</QuadBillboardAxis>\n"
-                       "            </ParticleQuadBillboardAxis>\n")
+        # Format as the sim's VFX editor writes it (Float3In is rejected: "Schema does not allow this operation").
+        # 29 Nov, from the editor (WFX_FlatW saved with both set): QuadBillboardAxis = a direction ALONG the quad,
+        # QuadBillboardUp = the direction its face points; both "{guid}, x, y, z", defaults Axis (0,1,0), Up (0,0,1).
+        # So the defaults give an upright quad facing forward - which is what the snow did. Flat snow: Axis (0,0,1),
+        # Up (0,1,0). Rings keep their old axis-only setting.
+        if axis == "Y+":
+            init_orient = ("            <ParticleQuadBillboardAxis>\n"
+                           f"                <QuadBillboardAxis>{Z}, 0.000000, 0.000000, 1.000000</QuadBillboardAxis>\n"
+                           "            </ParticleQuadBillboardAxis>\n"
+                           "            <ParticleQuadBillboardUp>\n"
+                           f"                <QuadBillboardUp>{Z}, 0.000000, 1.000000, 0.000000</QuadBillboardUp>\n"
+                           "            </ParticleQuadBillboardUp>\n")
+        else:
+            init_orient = ("            <ParticleQuadBillboardAxis>\n"
+                           f"                <QuadBillboardAxis>{q_axis}, 0.000000, 0.000000, 1.000000</QuadBillboardAxis>\n"
+                           "            </ParticleQuadBillboardAxis>\n")
         out_orient = "            <QuadBillboardType>NoBillboarding</QuadBillboardType>\n"
     if ribbon:
         out_orient += "            <PrimitiveType>Ribbon</PrimitiveType>\n"
 
     emitter, init, update, output = gid("emitter"), gid("init"), gid("update"), gid("output")
     init_rot = f"            <ParticleRotation>\n{float3_in(rot0)}            </ParticleRotation>\n" if full else ""
+    if oriented and axis == "Y+":   # 29 Nov: no random spin on flat snow - it could tip the patches over
+        init_rot = ""
     upd_rot = f"            <ParticleRotation>\n{float3_in(rot)}            </ParticleRotation>\n" if full else ""
     emis_block = (f"            <MaterialEmissiveColor>\n                <ColorIn>{emissive}, 0, 0, 0, 0</ColorIn>\n"
                   "            </MaterialEmissiveColor>\n") if full else ""
