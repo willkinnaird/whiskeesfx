@@ -18,23 +18,27 @@ ATTACH_STABS = {"A319": (0.0, 1.846, -18.008), "A321": (0.0, 1.846, -22.815)}
 STAB_KEYS = ("Stabilizer_L", "Stabilizer_R", "Stabilizer_Elevator")
 STAB_SKIP = ("Glass", "Light", "Vertical", "Rudder")
 
-def obj(src, stab, out, t):
-    name = f"WFX_Snow_Wings_{t}"
-    d = os.path.join(out, "PackageSources", "SimObjects", "Misc", name)
-    m = os.path.join(d, "model"); os.makedirs(m, exist_ok=True)
-    wing = surface_patches(upper_triangles(src, src[:-5] + ".bin"), coverage=0.52)
-    # the Fenix wing sits a little higher towards the tip in the sim than in its rest pose (flex): lift the snow along
-    # the span, 0 at the root to TIP_LIFT at the tip (29 Nov: tip snow was hidden while the inner wing floated)
+def surfaces(src, stab, t, **kw):
+    """snow-type patches on the wings + tailplane in the aircraft's coordinates"""
+    wkw = {k[2:]: v for k, v in kw.items() if k.startswith("w_")}; tkw = {k[2:]: v for k, v in kw.items() if k.startswith("t_")}
+    wing = surface_patches(WING_T[src], **wkw)
+    # the outer wing sits higher in the sim than its rest pose (flex)
     wing[:, :, 1] += TIP_LIFT * np.clip((np.abs(wing[:, :, 0]) - 2.0) / 14.0, 0, 1) ** 2
     wing = wing + np.array(ATTACH_WINGS)
-    tail = surface_patches(upper_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP), coverage=0.48,
-                           root_x=0.25, xr=7.0, zr=(-4.0, 4.0), sweep=np.radians(32), k=0.6, seed=21, root_fade=0.4) + np.array(ATTACH_STABS[t])
-    print(f"{t}: wing {len(wing)} + tailplane {len(tail)} triangles")
-    write_gltf(np.concatenate([wing, tail]), m, name)
-    gp = os.path.join(m, name + ".gltf"); g = json.load(open(gp))
-    g["materials"][0].update({"alphaMode": "OPAQUE", "doubleSided": False})   # a solid covering
-    g["meshes"][0]["primitives"][0]["attributes"].pop("COLOR_0", None)
-    json.dump(g, open(gp, "w"), indent=1)
+    tkw = {"root_x": 0.25, "xr": 7.0, "zr": (-4.0, 4.0), "sweep": np.radians(32), "k": 0.6, "root_fade": 0.4, **tkw}
+    tail = surface_patches(STAB_T[stab], **tkw) + np.array(ATTACH_STABS[t])
+    return np.concatenate([wing, tail])
+
+WING_T, STAB_T = {}, {}
+
+# GSX de-icing (29 Nov): Type I fluid soaks the snow into orange-brown slush, with only a little white left on top
+SLUSH = [0.62, 0.40, 0.16, 1.0]
+SLUSH_WHITE = [0.88, 0.85, 0.76, 1.0]
+
+def write_object(out, name, title, parts):
+    d = os.path.join(out, "PackageSources", "SimObjects", "Misc", name)
+    m = os.path.join(d, "model"); os.makedirs(m, exist_ok=True)
+    write_gltf(parts, m, name)
     w = lambda p, txt: open(p, "w", newline="\r\n").write(txt)
     w(os.path.join(m, "model.cfg"), "[models]\nnormal=Snow.xml\n")
     w(os.path.join(m, "Snow.xml"), f'<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo version="1.1" guid="{{{str(uuid.uuid5(uuid.NAMESPACE_URL, "whiskeesfx/"+name)).upper()}}}">\n\t<LODS>\n\t\t<LOD minSize="0" ModelFile="{name}.gltf"/>\n\t</LODS>\n</ModelInfo>\n')
@@ -52,15 +56,29 @@ DistanceToNotAnimate=1000
 IgnoreObjectsCollision=1
 
 [fltsim.0]
-title=WhiskeesFX Snow Wings {t}
+title={title}
 model=""
 texture=""
 ''')
     return name
 
+def obj(src, stab, out, t):
+    if src not in WING_T: WING_T[src] = upper_triangles(src, src[:-5] + ".bin")
+    if stab not in STAB_T: STAB_T[stab] = upper_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP)
+    snow = surfaces(src, stab, t, w_coverage=0.52, t_coverage=0.48, t_seed=21)
+    print(f"{t}: snow {len(snow)} triangles")
+    names = [write_object(out, f"WFX_Snow_Wings_{t}", f"WhiskeesFX Snow Wings {t}", snow)]
+    # de-iced: the same patches (so they cross-fade in place) plus a wider, thin wash of fluid, and a little white
+    slush = surfaces(src, stab, t, w_coverage=0.62, t_coverage=0.58, t_seed=21, w_base=0.002, w_hump=0.012, t_base=0.002, t_hump=0.012)
+    white = surfaces(src, stab, t, w_coverage=0.10, t_coverage=0.08, w_seed=91, t_seed=93, w_k=0.5, t_k=0.4,
+                     w_base=0.006, w_hump=0.012, t_base=0.006, t_hump=0.010)
+    names.append(write_object(out, f"WFX_Deiced_Wings_{t}", f"WhiskeesFX Deiced Wings {t}",
+                              [(slush, SLUSH, 0.35, "WFX_Slush"), (white, SLUSH_WHITE, 0.8, "WFX_SlushSnow")]))
+    return names
+
 def main(a319, a321, stab, out):
     shutil.rmtree(os.path.join(out, "PackageSources"), ignore_errors=True)
-    names = [obj(a319, stab, out, "A319"), obj(a321, stab, out, "A321")]
+    names = obj(a319, stab, out, "A319") + obj(a321, stab, out, "A321")
     groups = "".join(f'''		<AssetGroup Name="{n}">
 			<Type Version="1">SimObject</Type>
 			<Flags>

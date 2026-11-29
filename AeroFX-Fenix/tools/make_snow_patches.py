@@ -55,7 +55,8 @@ def blur(A, r):
             A = sum(np.roll(A, d, ax) for d in range(-r, r + 1)) / (2 * r + 1)
     return A
 
-def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), sweep=None, k=1.0, seed=7, root_fade=1.0):
+def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), sweep=None, k=1.0, seed=7, root_fade=1.0,
+                    base=0.003, hump=0.020):
     """triangles (N,3,3) of the snow patches lying on top of the surfaces T"""
     make_snow.STEP = STEP
     xs, zs, H = make_snow.heightfield(T, root_x, xr, zr)
@@ -99,7 +100,7 @@ def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), swee
     F[step] = np.minimum(F[step], -0.02)
     F[~have] = -1
     inner = np.clip(F / 0.05, 0, 1)
-    lift = 0.003 + 0.020 * (inner * inner * (3 - 2 * inner))  # thin at the edge, rounded hump in the middle
+    lift = base + hump * (inner * inner * (3 - 2 * inner))  # thin at the edge, rounded hump in the middle
     Y = Hf + lift
     tris = []
     for j in range(len(zs) - 1):
@@ -113,38 +114,49 @@ def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), swee
                 tris += clip_tri(P[list(t)], fv[list(t)])
     return np.array(tris, np.float64)
 
-def write_gltf(Tm, outdir, name):
-    # weld vertices
+def _mesh(Tm):
     V = Tm.reshape(-1, 3); key = np.round(V / 1e-4).astype(np.int64)
     uniq, inv = np.unique(key, axis=0, return_inverse=True)
     P = np.zeros((len(uniq), 3)); np.add.at(P, inv, V); P /= np.bincount(inv, minlength=len(uniq))[:, None]
-    I = inv.astype(np.uint32)
-    tri = P[I.reshape(-1, 3)]; nf = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    if (nf[:, 1] < 0).mean() > 0.5: I = I.reshape(-1, 3)[:, [0, 2, 1]].ravel(); nf = -nf
+    I = inv.astype(np.uint32).reshape(-1, 3)
+    tri = P[I]; nf = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    flip = nf[:, 1] < 0; I[flip] = I[flip][:, [0, 2, 1]]; nf[flip] = -nf[flip]   # every face up
     N = np.zeros_like(P)
-    for k in range(3): np.add.at(N, I.reshape(-1, 3)[:, k], nf)
+    for k in range(3): np.add.at(N, I[:, k], nf)
     N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12
-    P = P.astype(np.float32); N = N.astype(np.float32)
-    blob = P.tobytes() + N.tobytes() + I.tobytes()
-    gltf = {
-        "asset": {"version": "2.0", "generator": "WhiskeesFX make_snow_patches.py"},
-        "scene": 0, "scenes": [{"nodes": [0]}],
-        "nodes": [{"name": "WFX_Snow_Wings", "mesh": 0}],
-        "meshes": [{"name": "WFX_Snow_Wings", "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1}, "indices": 2, "material": 0}]}],
-        "materials": [{"name": "WFX_Snow", "doubleSided": False, "alphaMode": "OPAQUE",
-                       "pbrMetallicRoughness": {"baseColorFactor": [0.90, 0.88, 0.80, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
-        "buffers": [{"byteLength": len(blob), "uri": name + ".bin"}],
-        "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": P.nbytes, "target": 34962},
-                        {"buffer": 0, "byteOffset": P.nbytes, "byteLength": N.nbytes, "target": 34962},
-                        {"buffer": 0, "byteOffset": P.nbytes + N.nbytes, "byteLength": I.nbytes, "target": 34963}],
-        "accessors": [{"bufferView": 0, "componentType": 5126, "count": len(P), "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()},
-                      {"bufferView": 1, "componentType": 5126, "count": len(P), "type": "VEC3"},
-                      {"bufferView": 2, "componentType": 5125, "count": len(I), "type": "SCALAR"}],
-    }
+    return P.astype(np.float32), N.astype(np.float32), I.ravel()
+
+SNOW_COLOUR = [0.90, 0.88, 0.80, 1.0]   # warm off-white like the sim's ground snow (29 Nov)
+
+def write_gltf(parts, outdir, name):
+    """parts: triangles (N,3,3), or a list of (triangles, [r,g,b,a], roughness, material name)"""
+    if isinstance(parts, np.ndarray): parts = [(parts, SNOW_COLOUR, 0.85, "WFX_Snow")]
+    blob = b""; views = []; accs = []; prims = []; mats = []
+    def add(data, target):
+        nonlocal blob
+        views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(data), "target": target})
+        blob += data + b"\0" * ((4 - len(data) % 4) % 4)
+        return len(views) - 1
+    nv = 0
+    for Tm, col, rough, mname in parts:
+        if len(Tm) == 0: continue
+        P, N, I = _mesh(np.asarray(Tm, np.float64))
+        a0 = len(accs)
+        accs += [{"bufferView": add(P.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()},
+                 {"bufferView": add(N.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC3"},
+                 {"bufferView": add(I.tobytes(), 34963), "componentType": 5125, "count": len(I), "type": "SCALAR"}]
+        mats.append({"name": mname, "doubleSided": False, "alphaMode": "OPAQUE",
+                     "pbrMetallicRoughness": {"baseColorFactor": list(col), "metallicFactor": 0.0, "roughnessFactor": rough}})
+        prims.append({"attributes": {"POSITION": a0, "NORMAL": a0 + 1}, "indices": a0 + 2, "material": len(mats) - 1})
+        nv += len(P)
+    gltf = {"asset": {"version": "2.0", "generator": "WhiskeesFX make_snow_patches.py"},
+            "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": name, "mesh": 0}],
+            "meshes": [{"name": name, "primitives": prims}], "materials": mats,
+            "buffers": [{"byteLength": len(blob), "uri": name + ".bin"}], "bufferViews": views, "accessors": accs}
     os.makedirs(outdir, exist_ok=True)
     json.dump(gltf, open(os.path.join(outdir, name + ".gltf"), "w"), indent=1)
     open(os.path.join(outdir, name + ".bin"), "wb").write(blob)
-    print(f"{name}: {len(P)} vertices, {len(I)//3} triangles")
+    print(f"{name}: {nv} vertices, {sum(len(p[0]) for p in parts)} triangles, {len(mats)} materials")
 
 def build(gl, bn, outdir, name, coverage=0.42):
     """wing snow only, in the wing's own coordinates (Attach_Wings)"""

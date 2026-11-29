@@ -50,7 +50,7 @@ static bool containsNoCase(const char* hay, const char* needle) {
 }
 static void lastIniReset();
 static char title[256] = "";
-static char snowState[96] = "off";   // snow-on-the-wings object, for status.txt
+static char snowState[160] = "off";   // snow-on-the-wings object, for status.txt
 static bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r'; }
 static double clampd(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
 
@@ -126,7 +126,12 @@ struct Global {
 	// Snow lying on the wings (29 Nov): our own object (package whiskeesfx-aerofx-objects) spawned through SimConnect and
 	// moved to the aircraft's exact position and attitude every frame. Nothing is added to the aircraft itself.
 	double snowObject = 1;        // 1 = on, 0 = off
-	double snowMaxKt = 90;        // removed above this ground speed (the snow has blown off)
+	double snowMaxKt = 95;        // gone at this ground speed (the snow has blown off)
+	double snowShedKt = 60;       // starts thinning / blowing off at this ground speed
+	double snowSinkM = 0.05;      // how far the patches sink into the wing as they thin out (m)
+	double snowRegrowS = 600;     // after it has blown off: parked this long in falling snow before it's back
+	double deiceObject = 1;       // GSX de-icing (L:FSDT_GSX_DEICING_STATE) turns it into fluid-soaked slush
+	double deiceBlendS = 30;      // white snow -> de-iced slush over this many seconds of spraying
 	double snowTempC = 1;         // only below this temperature (C)
 	double snowDx = 0, snowDy = 0, snowDz = 0;   // fine-tune (m, aircraft axes: right, up, forward)
 };
@@ -263,6 +268,8 @@ static void setGlobal(const char* key, const char* val) {
 		{"angle_scale", &G.angleScale},
 		{"max_dials", &G.maxDials},
 		{"snow_object", &G.snowObject}, {"snow_object_max_kt", &G.snowMaxKt}, {"snow_object_temp", &G.snowTempC},
+		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
+		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 	};
 	for (auto& k : keys) if (streq(key, k.k)) { char* e; double v = strtod(val, &e); if (e != val) *k.v = v; }
@@ -751,27 +758,35 @@ static double iniTimer = 0, fileTimer = 0;
 // object (title "WhiskeesFX Snow Wings A319" / "... A321", collisions off) and copies the aircraft's position and
 // attitude onto it every frame. The model is a thin sheet in the aircraft's own coordinates, so the same pose = on the wing.
 static HANDLE hSC = 0;
-enum { DEF_POSE = 1, REQ_SNOW = 100, REQ_SNOW_DEL = 101 };
+enum { DEF_POSE = 1, REQ_SNOW = 100, REQ_SNOW_DEL = 101, REQ_DEICE = 102 };
 struct Pose { double lat, lon, alt, pitch, bank, hdg; };
 static FsAVarId vLat, vLon, vAlt, vPitch, vBank, vHdg, vTemp;
 static FsUnitId uRad, uCelsius;
-static unsigned snowId = 0;
-static bool snowPending = false;
-static double snowRetry = 0;
-static char snowTitle[64] = "";
-static int forceLvar = -1;
+// Two objects: the white snow ("WhiskeesFX Snow Wings A3xx") and, after GSX de-icing, fluid-soaked slush
+// ("WhiskeesFX Deiced Wings A3xx"). Neither can turn see-through, so they fade by SINKING into the wing: the patches
+// shrink from their edges as they slide under the skin. On the take-off roll they sink between snow_object_shed_kt and
+// snow_object_max_kt (published as L:WFX_SNOW_SHED for the blow-off spray), then they are gone for good until the
+// aircraft has been parked in falling snow for snow_object_regrow seconds.
+struct WingObj { unsigned id = 0; bool pending = false; double retry = 0; char title[64] = ""; DWORD req = 0; };
+static WingObj objSnow = {0, false, 0, "", REQ_SNOW}, objDeice = {0, false, 0, "", REQ_DEICE};
+static int forceLvar = -1, gsxLvar = -1, shedLvar = -1;
+enum { WC_NONE, WC_SNOW, WC_DEICED };
+static int wingCover = -1;          // -1 = not decided yet (first frame after loading)
+static double blend = 0;            // 0 = white snow, 1 = de-iced slush
+static double regrow = 0;           // seconds parked in falling snow since it blew off
+static bool gsxWasActive = false;
 
 static void CALLBACK scDispatch(SIMCONNECT_RECV* p, DWORD cb, void* ctx) {
 	if (p->dwID == SIMCONNECT_RECV_ID_ASSIGNED_OBJECT_ID) {
 		SIMCONNECT_RECV_ASSIGNED_OBJECT_ID* a = (SIMCONNECT_RECV_ASSIGNED_OBJECT_ID*)p;
-		if (a->dwRequestID == REQ_SNOW) {
-			snowId = (unsigned)a->dwObjectID; snowPending = false;
-			LOG("snow object spawned (%s), id %u", snowTitle, snowId);
-		}
+		WingObj* o = a->dwRequestID == REQ_SNOW ? &objSnow : a->dwRequestID == REQ_DEICE ? &objDeice : nullptr;
+		if (o) { o->id = (unsigned)a->dwObjectID; o->pending = false; LOG("wing object spawned (%s), id %u", o->title, o->id); }
 	} else if (p->dwID == SIMCONNECT_RECV_ID_EXCEPTION) {
 		SIMCONNECT_RECV_EXCEPTION* e = (SIMCONNECT_RECV_EXCEPTION*)p;
 		LOG("SimConnect exception %u (send %u, index %u)", (unsigned)e->dwException, (unsigned)e->dwSendID, (unsigned)e->dwIndex);
-		if (snowPending) { snowPending = false; snowRetry = 15; scopy(snowState, "spawn refused - is whiskeesfx-aerofx-objects installed?", sizeof(snowState)); }
+		WingObj* objs[2] = {&objSnow, &objDeice};
+		for (WingObj* o : objs)
+			if (o->pending) { o->pending = false; o->retry = 15; o->title[0] = 0; scopy(snowState, "spawn refused - is whiskeesfx-aerofx-objects installed and up to date?", sizeof(snowState)); }
 	}
 }
 
@@ -793,66 +808,109 @@ static void scInit() {
 	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE BANK DEGREES", "radians", SIMCONNECT_DATATYPE_FLOAT64);
 	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE HEADING DEGREES TRUE", "radians", SIMCONNECT_DATATYPE_FLOAT64);
 	SimConnect_CallDispatch(hSC, scDispatch, nullptr);
-	LOG("SimConnect open (snow object)");
+	LOG("SimConnect open (wing snow objects)");
 }
 
-static Pose aircraftPose() {
+// the aircraft's pose plus the fine-tune offset; sink (m) lowers it into the wing
+static Pose aircraftPose(double sink) {
 	Pose q;
 	q.lat = aget(vLat, uRad); q.lon = aget(vLon, uRad); q.alt = aget(vAlt, uFeet);
 	q.pitch = aget(vPitch, uRad); q.bank = aget(vBank, uRad); q.hdg = aget(vHdg, uRad);
-	// fine-tune offset along the aircraft's axes (heading only - it's a ground effect)
-	if (G.snowDx != 0 || G.snowDz != 0 || G.snowDy != 0) {
+	if (G.snowDx != 0 || G.snowDz != 0) {   // along the aircraft's axes (heading only - it's a ground effect)
 		double sh = __builtin_sin(q.hdg), ch = __builtin_cos(q.hdg);
 		double north = G.snowDz * ch - G.snowDx * sh, east = G.snowDz * sh + G.snowDx * ch;
 		q.lat += north / 6378137.0;
 		q.lon += east / (6378137.0 * __builtin_cos(q.lat));
-		q.alt += G.snowDy * 3.28084;
 	}
+	q.alt += (G.snowDy - sink) * 3.28084;
 	return q;
 }
 
-static void snowRemove(const char* why) {
-	if (hSC && snowId) { SimConnect_AIRemoveObject(hSC, snowId, REQ_SNOW_DEL); LOG("snow object removed (%s)", why); }
-	snowId = 0; snowPending = false; snowTitle[0] = 0;
+static void objRemove(WingObj& o, const char* why) {
+	if (hSC && o.id) { SimConnect_AIRemoveObject(hSC, o.id, REQ_SNOW_DEL); LOG("wing object removed: %s (%s)", o.title, why); }
+	o.id = 0; o.pending = false; o.title[0] = 0;
 }
+static void snowRemove(const char* why) { objRemove(objSnow, why); objRemove(objDeice, why); }
 
-static void snowUpdate(double dt) {
-	if (!hSC) { scopy(snowState, "no SimConnect", sizeof(snowState)); return; }
-	if (snowRetry > 0) snowRetry -= dt;
-	const char* want = nullptr;
-	if (containsNoCase(title, "Fenix") || containsNoCase(title, "FNX")) {
-		if (containsNoCase(title, "A321")) want = "WhiskeesFX Snow Wings A321";
-		else if (containsNoCase(title, "A319") || containsNoCase(title, "A320")) want = "WhiskeesFX Snow Wings A319";
-	}
-	if (forceLvar < 0) forceLvar = (int)fsVarsRegisterLVar("WFX_SNOW_FORCE");
-	double force = 0;
-	if (forceLvar >= 0) fsVarsLVarGet(forceLvar, uNumber, &force);
-	double temp = aget(vTemp, uCelsius);
-	bool snowing = (sim.precip & 8) != 0;
-	bool show = want && G.enabled > 0 && G.snowObject > 0 &&
-	            (force > 0 || (sim.onGround && sim.gs < G.snowMaxKt && temp < G.snowTempC && snowing));
-	if (!show) {
-		if (snowId || snowPending) snowRemove(!want ? "not a Fenix A319/A320/A321" : sim.gs >= G.snowMaxKt ? "too fast" : "no snow");
-		snprintf(snowState, sizeof(snowState), "off (%s, %.1f C, snowing %d)", want ? want + 11 : "aircraft not supported", temp, snowing ? 1 : 0);
-		return;
-	}
-	if (snowId && !streq(snowTitle, want)) snowRemove("aircraft changed");
-	Pose q = aircraftPose();
-	if (!snowId) {
-		if (!snowPending && snowRetry <= 0) {
+// keep object o on the wing, sunk by sink (m); fully sunk = removed
+static void objShow(WingObj& o, const char* title, double sink, bool want) {
+	if (!want || sink >= G.snowSinkM - 1e-4) { if (o.id || o.pending) objRemove(o, "faded out"); return; }
+	if (o.id && !streq(o.title, title)) objRemove(o, "aircraft changed");
+	if (o.retry > 0) return;
+	Pose q = aircraftPose(sink);
+	if (!o.id) {
+		if (!o.pending) {
 			SIMCONNECT_DATA_INITPOSITION ip;
 			ip.Latitude = q.lat * 57.29577951308232; ip.Longitude = q.lon * 57.29577951308232; ip.Altitude = q.alt;
 			ip.Pitch = q.pitch * 57.29577951308232; ip.Bank = q.bank * 57.29577951308232; ip.Heading = q.hdg * 57.29577951308232;
 			ip.OnGround = 0; ip.Airspeed = 0;
-			if (SimConnect_AICreateSimulatedObject_EX1(hSC, want, "", ip, REQ_SNOW) == S_OK) {
-				snowPending = true; scopy(snowTitle, want, sizeof(snowTitle));
-				scopy(snowState, "spawning", sizeof(snowState));
-			} else { snowRetry = 15; scopy(snowState, "spawn call failed", sizeof(snowState)); }
+			if (SimConnect_AICreateSimulatedObject_EX1(hSC, title, "", ip, o.req) == S_OK) { o.pending = true; scopy(o.title, title, sizeof(o.title)); }
+			else o.retry = 15;
 		}
 		return;
 	}
-	SimConnect_SetDataOnSimObject(hSC, DEF_POSE, snowId, 0, 0, sizeof(Pose), &q);
-	snprintf(snowState, sizeof(snowState), "ON: %s (id %u)", snowTitle, snowId);
+	SimConnect_SetDataOnSimObject(hSC, DEF_POSE, o.id, 0, 0, sizeof(Pose), &q);
+}
+
+static void snowUpdate(double dt) {
+	if (!hSC) { scopy(snowState, "no SimConnect", sizeof(snowState)); return; }
+	if (objSnow.retry > 0) objSnow.retry -= dt;
+	if (objDeice.retry > 0) objDeice.retry -= dt;
+	const char* variant = nullptr;   // "A319" (also the A320) or "A321"
+	if (containsNoCase(title, "Fenix") || containsNoCase(title, "FNX")) {
+		if (containsNoCase(title, "A321")) variant = "A321";
+		else if (containsNoCase(title, "A319") || containsNoCase(title, "A320")) variant = "A319";
+	}
+	if (forceLvar < 0) forceLvar = (int)fsVarsRegisterLVar("WFX_SNOW_FORCE");
+	if (gsxLvar < 0) gsxLvar = (int)fsVarsRegisterLVar("FSDT_GSX_DEICING_STATE");
+	if (shedLvar < 0) shedLvar = (int)fsVarsRegisterLVar("WFX_SNOW_SHED");
+	double force = 0, gsx = 0;
+	if (forceLvar >= 0) fsVarsLVarGet(forceLvar, uNumber, &force);
+	if (gsxLvar >= 0) fsVarsLVarGet(gsxLvar, uNumber, &gsx);
+	double temp = aget(vTemp, uCelsius);
+	bool snowing = (sim.precip & 8) != 0, cold = temp < G.snowTempC;
+	bool gsxActive = G.deiceObject > 0 && (int)(gsx + 0.5) == 5;   // 5 = de-icing being performed
+
+	// what is on the wing
+	if (force > 0 && wingCover != WC_DEICED) wingCover = WC_SNOW;
+	if (wingCover < 0) wingCover = (sim.onGround && cold && snowing) ? WC_SNOW : WC_NONE;   // loading into snow
+	if (!sim.onGround || !cold) {                       // airborne / thawed: clean wings, start again
+		if (wingCover != WC_NONE) LOG("wing snow cleared (%s)", !sim.onGround ? "airborne" : "warm");
+		wingCover = WC_NONE; regrow = 0; blend = 0;
+	}
+	if (wingCover == WC_NONE && sim.onGround && cold && snowing && sim.gs < 1) {
+		regrow += dt;
+		if (regrow >= G.snowRegrowS) { wingCover = WC_SNOW; regrow = 0; LOG("snow has built up on the wings again"); }
+	}
+	if (gsxActive && sim.onGround && cold) {             // the trucks are spraying: snow -> soaked slush
+		if (!gsxWasActive) LOG("GSX de-icing: fluid on the wings");
+		wingCover = WC_DEICED;
+		blend = __builtin_fmin(1.0, blend + dt / __builtin_fmax(1.0, G.deiceBlendS));
+	} else if (wingCover == WC_DEICED) blend = 1;
+	gsxWasActive = gsxActive;
+
+	// take-off roll: thin out / blow off between shed_kt and max_kt
+	double shed = 0;
+	if (wingCover != WC_NONE && sim.onGround && force <= 0) {
+		shed = (sim.gs - G.snowShedKt) / __builtin_fmax(1.0, G.snowMaxKt - G.snowShedKt);
+		if (shed >= 1) { LOG("wing snow blown off at %.0f kt", sim.gs); wingCover = WC_NONE; regrow = 0; blend = 0; shed = 0; }
+		shed = __builtin_fmax(0.0, shed);
+	}
+	if (shedLvar >= 0) fsVarsLVarSet(shedLvar, uNumber, wingCover != WC_NONE ? shed * (2 - shed) : 0);   // eases in quickly
+
+	bool on = variant && G.enabled > 0 && G.snowObject > 0 && wingCover != WC_NONE;
+	char tSnow[64], tDeice[64];
+	snprintf(tSnow, sizeof(tSnow), "WhiskeesFX Snow Wings %s", variant ? variant : "");
+	snprintf(tDeice, sizeof(tDeice), "WhiskeesFX Deiced Wings %s", variant ? variant : "");
+	double S = G.snowSinkM;
+	double sinkSnow = __builtin_fmin(S, S * blend + S * shed), sinkDeice = __builtin_fmin(S, S * (1 - blend) + S * shed);
+	objShow(objSnow, tSnow, sinkSnow, on && blend < 1);
+	objShow(objDeice, tDeice, sinkDeice, on && wingCover == WC_DEICED);
+
+	static const char* names[] = {"none", "snow", "de-iced slush"};
+	if (!variant) snprintf(snowState, sizeof(snowState), "off (aircraft not supported)");
+	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice state %.0f; regrow %.0f/%.0f s; objects %u/%u",
+	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, objSnow.id, objDeice.id);
 }
 
 extern "C" MSFS_CALLBACK void module_init(void) {
