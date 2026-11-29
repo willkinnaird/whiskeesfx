@@ -775,6 +775,7 @@ static int wingCover = -1;          // -1 = not decided yet (first frame after l
 static double blend = 0;            // 0 = white snow, 1 = de-iced slush
 static double regrow = 0;           // seconds parked in falling snow since it blew off
 static bool gsxWasActive = false;
+static bool movedSinceLoad = false;   // false until the aircraft first moves after loading
 
 static void CALLBACK scDispatch(SIMCONNECT_RECV* p, DWORD cb, void* ctx) {
 	if (p->dwID == SIMCONNECT_RECV_ID_ASSIGNED_OBJECT_ID) {
@@ -873,7 +874,11 @@ static void snowUpdate(double dt) {
 
 	// what is on the wing
 	if (force > 0 && wingCover != WC_DEICED) wingCover = WC_SNOW;
-	if (wingCover < 0) wingCover = (sim.onGround && cold && snowing) ? WC_SNOW : WC_NONE;   // loading into snow
+	// Loading in: the sim's weather/ground state settles over the first seconds, so until the aircraft first moves
+	// (> 5 kt or airborne) snow appears as soon as it's on the ground, cold and snowing - no waiting to build up.
+	if (wingCover < 0) wingCover = WC_NONE;
+	if (!sim.onGround || sim.gs > 5) movedSinceLoad = true;
+	if (!movedSinceLoad && wingCover == WC_NONE && sim.onGround && cold && snowing) { wingCover = WC_SNOW; LOG("snow on the wings (loaded in snow)"); }
 	if (!sim.onGround || !cold) {                       // airborne / thawed: clean wings, start again
 		if (wingCover != WC_NONE) LOG("wing snow cleared (%s)", !sim.onGround ? "airborne" : "warm");
 		wingCover = WC_NONE; regrow = 0; blend = 0;
