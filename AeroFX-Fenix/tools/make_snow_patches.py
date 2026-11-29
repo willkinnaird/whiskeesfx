@@ -56,7 +56,7 @@ def blur(A, r):
     return A
 
 def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), sweep=None, k=1.0, seed=7, root_fade=1.0,
-                    base=0.003, hump=0.020):
+                    base=0.003, hump=0.020, lumps=0.0):
     """triangles (N,3,3) of the snow patches lying on top of the surfaces T"""
     make_snow.STEP = STEP
     xs, zs, H = make_snow.heightfield(T, root_x, xr, zr)
@@ -101,6 +101,10 @@ def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), swee
     F[~have] = -1
     inner = np.clip(F / 0.05, 0, 1)
     lift = base + hump * (inner * inner * (3 - 2 * inner))  # thin at the edge, rounded hump in the middle
+    if lumps > 0:   # texture: soft lumps and ripples on top of the snow (29 Nov: it looked too flat), none at the rim
+        bumps = (0.55 * value_noise(X, Z, 0.22, 0.16, seed + 31) + 0.30 * value_noise(X, Z, 0.10, 0.08, seed + 32)
+                 + 0.15 * value_noise(X, Z, 0.05, 0.045, seed + 33)) - 0.5
+        lift = lift + lumps * 2 * bumps * np.clip(inner * 1.5, 0, 1)
     Y = Hf + lift
     tris = []
     for j in range(len(zs) - 1):

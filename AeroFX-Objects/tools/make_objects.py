@@ -67,16 +67,17 @@ texture=""
 def obj(src, stab, out, t):
     if src not in WING_T: WING_T[src] = upper_triangles(src, src[:-5] + ".bin")
     if stab not in STAB_T: STAB_T[stab] = upper_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP)
-    snow = surfaces(src, stab, t, w_coverage=0.52, t_coverage=0.48, t_seed=21)
+    snow = surfaces(src, stab, t, w_coverage=0.52, t_coverage=0.48, t_seed=21, w_lumps=0.008, t_lumps=0.006,
+                    w_hump=0.070, t_hump=0.050)   # 29 Nov: 5 cm taller (and sunk 2 cm with snow_object_dy)
     print(f"{t}: snow {len(snow)} triangles")
     names = [write_object(out, f"WFX_Snow_Wings_{t}", f"WhiskeesFX Snow Wings {t}", snow)]
     # de-iced: green liquid (see-through film + runs) with a few lumps of snow
     film = surfaces(src, stab, t, w_coverage=0.90, t_coverage=0.88, w_k=1.6, t_k=1.0, t_seed=21,
-                    w_base=0.002, w_hump=0.003, t_base=0.002, t_hump=0.003)
+                    w_base=0.022, w_hump=0.003, t_base=0.022, t_hump=0.003)   # +2 cm: stays where it was when dy went 0.02 -> 0
     runs = surfaces(src, stab, t, w_coverage=0.40, t_coverage=0.35, w_seed=57, t_seed=59, w_k=0.6, t_k=0.4,
-                    w_base=0.004, w_hump=0.004, t_base=0.004, t_hump=0.003)
+                    w_base=0.024, w_hump=0.004, t_base=0.024, t_hump=0.003)
     white = surfaces(src, stab, t, w_coverage=0.05, t_coverage=0.04, w_seed=91, t_seed=93, w_k=0.4, t_k=0.3,
-                     w_base=0.006, w_hump=0.010, t_base=0.006, t_hump=0.008)
+                     w_base=0.026, w_hump=0.010, t_base=0.026, t_hump=0.008, w_lumps=0.005, t_lumps=0.004)
     names.append(write_object(out, f"WFX_Deiced_Wings_{t}", f"WhiskeesFX Deiced Wings {t}",
                               [(film, FILM, 0.08, "WFX_FluidFilm"), (runs, RUNS, 0.05, "WFX_FluidRuns"), (white, SLUSH_WHITE, 0.8, "WFX_SlushSnow")]))
     return names
