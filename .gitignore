@@ -1,3 +1,4 @@
 dist/
 *.wfxtmp
 App/defaults/visualfx.ini
+__pycache__/
