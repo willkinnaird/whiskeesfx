@@ -32,15 +32,17 @@ def node_world(g):
         return M
     return world
 
-def upper_triangles(gl, bn):
+WING_KEYS = ("Wings", "Slat", "Spoiler", "Flap_Inboard_A3", "Flap_Outboard_A3", "Aileron", "Wing_Left_Flap", "Wing_Right_Flap")
+WING_SKIP = ("Pylon", "Lower", "Light", "Fairing", "Triangles")
+
+def upper_triangles(gl, bn, keys=WING_KEYS, skip=WING_SKIP):
     g, acc = load(gl, bn); world = node_world(g)
     out = []
     for ni, n in enumerate(g["nodes"]):
         if "mesh" not in n: continue
         name = g["meshes"][n["mesh"]].get("name", "")
-        if not any(k in name for k in ("Wings", "Slat", "Spoiler", "Flap_Inboard_A3", "Flap_Outboard_A3", "Aileron", "Wing_Left_Flap", "Wing_Right_Flap")):
-            continue
-        if any(k in name for k in ("Pylon", "Lower", "Light", "Fairing", "Triangles")): continue
+        if not any(k in name for k in keys): continue
+        if any(k in name for k in skip): continue
         M = np.eye(4) if "skin" in n else world(ni)
         for p in g["meshes"][n["mesh"]]["primitives"]:
             P = acc(p["attributes"]["POSITION"]).astype(float)
@@ -51,8 +53,9 @@ def upper_triangles(gl, bn):
     nrm = np.cross(T[:, 1]-T[:, 0], T[:, 2]-T[:, 0]); nrm /= np.linalg.norm(nrm, axis=1)[:, None] + 1e-12
     return T[np.abs(nrm[:, 1]) > 0.5]   # either winding (x2_Wings is wound clockwise); heightfield keeps the highest = top skin
 
-def heightfield(T):
-    xs = np.arange(-17.0, 17.0 + 1e-6, STEP); zs = np.arange(-6.0, 6.0 + 1e-6, STEP)
+def heightfield(T, root_x=None, xr=17.0, zr=(-6.0, 6.0)):
+    root_x = ROOT_X if root_x is None else root_x
+    xs = np.arange(-xr, xr + 1e-6, STEP); zs = np.arange(zr[0], zr[1] + 1e-6, STEP)
     H = np.full((len(zs), len(xs)), -np.inf)
     for a, b, c in T:
         x0, x1 = min(a[0], b[0], c[0]), max(a[0], b[0], c[0]); z0, z1 = min(a[2], b[2], c[2]), max(a[2], b[2], c[2])
@@ -67,7 +70,7 @@ def heightfield(T):
         inside = (l1 >= -1e-6) & (l2 >= -1e-6) & (l3 >= -1e-6)
         Y = l1*a[1] + l2*b[1] + l3*c[1]
         sub = H[j0:j1, i0:i1]; H[j0:j1, i0:i1] = np.where(inside, np.maximum(sub, Y), sub)
-    H[:, np.abs(xs) < ROOT_X] = -np.inf
+    H[:, np.abs(xs) < root_x] = -np.inf
     return xs, zs, H
 
 def build(gl, bn, outdir, name):

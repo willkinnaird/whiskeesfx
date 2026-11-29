@@ -12,13 +12,14 @@ sys.path.insert(0, os.path.dirname(__file__))
 import make_snow
 from make_snow import upper_triangles
 
-STEP = 0.04
+STEP = 0.03
 SWEEP = np.radians(27)     # streaks run along the wing (quarter-chord sweep ~25 deg, a little more for the outer wing)
 
-def value_noise(X, Z, scale_u, scale_v, seed):
+def value_noise(X, Z, scale_u, scale_v, seed, sweep=None):
     """smooth 2D value noise in the swept (span u, chord v) frame"""
-    u = (X * np.cos(SWEEP) - Z * np.sin(SWEEP) * np.sign(X + 1e-9)) / scale_u
-    v = (X * np.sin(SWEEP) * np.sign(X + 1e-9) + Z * np.cos(SWEEP)) / scale_v
+    sw = SWEEP if sweep is None else sweep
+    u = (X * np.cos(sw) - Z * np.sin(sw) * np.sign(X + 1e-9)) / scale_u
+    v = (X * np.sin(sw) * np.sign(X + 1e-9) + Z * np.cos(sw)) / scale_v
     rng = np.random.default_rng(seed)
     lat = rng.random((512, 512))
     i0 = np.floor(u).astype(int); j0 = np.floor(v).astype(int); fu = u - i0; fv = v - j0
@@ -27,9 +28,10 @@ def value_noise(X, Z, scale_u, scale_v, seed):
     c = lat[i0 % 512, (j0 + 1) % 512]; d = lat[(i0 + 1) % 512, (j0 + 1) % 512]
     return (a + (b - a) * s(fu)) + ((c + (d - c) * s(fu)) - (a + (b - a) * s(fu))) * s(fv)
 
-def field(X, Z, seed=7):
-    n = (0.42 * value_noise(X, Z, 1.1, 0.40, seed) + 0.28 * value_noise(X, Z, 0.45, 0.17, seed + 1)
-         + 0.18 * value_noise(X, Z, 0.18, 0.08, seed + 2) + 0.12 * value_noise(X, Z, 0.07, 0.04, seed + 3))
+def field(X, Z, seed=7, k=1.0, sweep=None):
+    """streaky patch field. No fine octave (29 Nov: it made sharp, spiky edges); k scales the patch size."""
+    n = (0.50 * value_noise(X, Z, 1.1 * k, 0.40 * k, seed, sweep) + 0.32 * value_noise(X, Z, 0.50 * k, 0.19 * k, seed + 1, sweep)
+         + 0.18 * value_noise(X, Z, 0.24 * k, 0.10 * k, seed + 2, sweep))
     return n
 
 def clip_tri(p, f):
@@ -45,10 +47,17 @@ def clip_tri(p, f):
             t = f[a] / (f[a] - f[b]); poly.append(p[a] + t * (p[b] - p[a]))
     return [np.array([poly[0], poly[i], poly[i + 1]]) for i in range(1, len(poly) - 1)]
 
-def build(gl, bn, outdir, name, coverage=0.45):
+def blur(A, r):
+    """separable box blur x3 (~gaussian), r cells"""
+    for _ in range(3):
+        for ax in (0, 1):
+            A = sum(np.roll(A, d, ax) for d in range(-r, r + 1)) / (2 * r + 1)
+    return A
+
+def surface_patches(T, coverage=0.42, root_x=1.95, xr=17.0, zr=(-6.0, 6.0), sweep=None, k=1.0, seed=7, root_fade=1.0):
+    """triangles (N,3,3) of the snow patches lying on top of the surfaces T"""
     make_snow.STEP = STEP
-    T = upper_triangles(gl, bn)
-    xs, zs, H = make_snow.heightfield(T)
+    xs, zs, H = make_snow.heightfield(T, root_x, xr, zr)
     have = np.isfinite(H)
     X, Z = np.meshgrid(xs, zs)
     # fill tiny holes / smooth the surface so the snow doesn't follow facets
@@ -57,7 +66,7 @@ def build(gl, bn, outdir, name, coverage=0.45):
         Hs = sum(np.roll(np.roll(Hf, dj, 0), di, 1) for dj in (-1, 0, 1) for di in (-1, 0, 1))
         Ws = sum(np.roll(np.roll(Wt, dj, 0), di, 1) for dj in (-1, 0, 1) for di in (-1, 0, 1))
         Hf = np.where(have, np.maximum(H, Hs / np.maximum(Ws, 1e-9)), 0.0)   # never below the real surface
-    # distance from the edge of the wing (cells)
+    # distance from the edge of the surface (cells)
     from collections import deque
     dist = np.where(have, 1e9, 0.0); q = deque(zip(*np.nonzero(~have)))
     while q:
@@ -66,14 +75,15 @@ def build(gl, bn, outdir, name, coverage=0.45):
             jj, ii = j + dj, i + di
             if 0 <= jj < H.shape[0] and 0 <= ii < H.shape[1] and dist[jj, ii] > dist[j, i] + 1:
                 dist[jj, ii] = dist[j, i] + 1; q.append((jj, ii))
-    n = field(X, Z)
-    edge = np.clip(dist * STEP / 0.12, 0, 1)                  # no snow right at the wing's edges
-    tip = np.clip((np.abs(X) - 2.0) / 1.0, 0, 1) * (1 - 0.25 * np.clip((np.abs(X) - 12) / 4, 0, 1))
+    n = field(X, Z, seed, k, sweep)
+    edge = np.clip(dist * STEP / 0.15, 0, 1) ** 0.5           # no snow right at the edges, rounded off
+    root = np.clip((np.abs(X) - root_x) / root_fade, 0, 1)
     thr = np.quantile(n[have & (edge > 0.99)], 1 - coverage)
-    F = (n - thr) * edge * tip - 0.004 * (1 - edge)
+    F = (n - thr) * edge * root - 0.01 * (1 - edge)
+    F = blur(np.where(have, F, -0.05), max(1, int(0.06 / STEP)))  # round every corner off (~6 cm)
     F[~have] = -1
-    inner = np.clip(F / 0.06, 0, 1)
-    lift = 0.012 + 0.022 * inner ** 0.7 + 0.004 * (value_noise(X, Z, 0.05, 0.05, 11) - 0.5) * inner
+    inner = np.clip(F / 0.05, 0, 1)
+    lift = 0.003 + 0.020 * (inner * inner * (3 - 2 * inner))  # thin at the edge, rounded hump in the middle
     Y = Hf + lift
     tris = []
     for j in range(len(zs) - 1):
@@ -85,7 +95,9 @@ def build(gl, bn, outdir, name, coverage=0.45):
             fv = np.array([F[j, i], F[j, i + 1], F[j + 1, i], F[j + 1, i + 1]])
             for t in ((0, 2, 1), (1, 2, 3)):
                 tris += clip_tri(P[list(t)], fv[list(t)])
-    Tm = np.array(tris, np.float64)
+    return np.array(tris, np.float64)
+
+def write_gltf(Tm, outdir, name):
     # weld vertices
     V = Tm.reshape(-1, 3); key = np.round(V / 1e-4).astype(np.int64)
     uniq, inv = np.unique(key, axis=0, return_inverse=True)
@@ -117,7 +129,10 @@ def build(gl, bn, outdir, name, coverage=0.45):
     json.dump(gltf, open(os.path.join(outdir, name + ".gltf"), "w"), indent=1)
     open(os.path.join(outdir, name + ".bin"), "wb").write(blob)
     print(f"{name}: {len(P)} vertices, {len(I)//3} triangles")
-    return xs, zs, H, F
+
+def build(gl, bn, outdir, name, coverage=0.42):
+    """wing snow only, in the wing's own coordinates (Attach_Wings)"""
+    write_gltf(surface_patches(upper_triangles(gl, bn), coverage), outdir, name)
 
 if __name__ == "__main__":
-    build(sys.argv[1], sys.argv[1][:-5] + ".bin", sys.argv[2], sys.argv[3], float(sys.argv[4]) if len(sys.argv) > 4 else 0.45)
+    build(sys.argv[1], sys.argv[1][:-5] + ".bin", sys.argv[2], sys.argv[3], float(sys.argv[4]) if len(sys.argv) > 4 else 0.42)

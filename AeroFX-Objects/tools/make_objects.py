@@ -3,26 +3,30 @@
 The VisualFX module spawns them through SimConnect and moves them onto the aircraft every frame, so nothing is added to
 or copied from the aircraft. The sheet is our own mesh (make_snow.py samples only the height of the wing's top surface),
 placed in the aircraft's coordinates: the Fenix wings hang off 'Attach_Wings', 0.625 m up and 3.903 m back.
-usage: make_objects.py <fenix A319 wing LOD02 gltf> <fenix A321 wing LOD02 gltf> <out project dir>
+usage: make_objects.py <fenix A319 wing LOD02 gltf> <fenix A321 wing LOD02 gltf> <fenix stabilizers LOD02 gltf> <out project dir>
 """
 import json, os, shutil, sys, uuid
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "AeroFX-Fenix", "tools"))
-from make_snow_patches import build   # smooth streaky patches (29 Nov), was make_snow.build (one sheet)
+from make_snow import upper_triangles
+from make_snow_patches import surface_patches, write_gltf   # smooth streaky patches (29 Nov)
 
 ATTACH_WINGS = (0.0, 0.625, -3.903)
+# the Fenix tailplane (one part for every variant) hangs off 'Attach_Stabilizers' on each fuselage
+ATTACH_STABS = {"A319": (0.0, 1.846, -18.008), "A321": (0.0, 1.846, -22.815)}
+STAB_KEYS = ("Stabilizer_L", "Stabilizer_R", "Stabilizer_Elevator")
+STAB_SKIP = ("Glass", "Light", "Vertical", "Rudder")
 
-def obj(src, out, t):
+def obj(src, stab, out, t):
     name = f"WFX_Snow_Wings_{t}"
     d = os.path.join(out, "PackageSources", "SimObjects", "Misc", name)
     m = os.path.join(d, "model"); os.makedirs(m, exist_ok=True)
-    build(src, src[:-5] + ".bin", m, name)
-    gp = os.path.join(m, name + ".gltf"); g = json.load(open(gp)); b = bytearray(open(os.path.join(m, name + ".bin"), "rb").read())
-    n = g["accessors"][0]["count"]
-    P = np.frombuffer(bytes(b[:n*12]), np.float32).reshape(-1, 3) + np.array(ATTACH_WINGS, np.float32)
-    b[:n*12] = P.astype(np.float32).tobytes()
-    open(os.path.join(m, name + ".bin"), "wb").write(bytes(b))
-    g["accessors"][0]["min"] = P.min(0).tolist(); g["accessors"][0]["max"] = P.max(0).tolist()
+    wing = surface_patches(upper_triangles(src, src[:-5] + ".bin")) + np.array(ATTACH_WINGS)
+    tail = surface_patches(upper_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP), coverage=0.40,
+                           root_x=0.25, xr=7.0, zr=(-4.0, 4.0), sweep=np.radians(32), k=0.6, seed=21, root_fade=0.4) + np.array(ATTACH_STABS[t])
+    print(f"{t}: wing {len(wing)} + tailplane {len(tail)} triangles")
+    write_gltf(np.concatenate([wing, tail]), m, name)
+    gp = os.path.join(m, name + ".gltf"); g = json.load(open(gp))
     g["materials"][0].update({"alphaMode": "OPAQUE", "doubleSided": False})   # a solid covering
     g["meshes"][0]["primitives"][0]["attributes"].pop("COLOR_0", None)
     json.dump(g, open(gp, "w"), indent=1)
@@ -49,9 +53,9 @@ texture=""
 ''')
     return name
 
-def main(a319, a321, out):
+def main(a319, a321, stab, out):
     shutil.rmtree(os.path.join(out, "PackageSources"), ignore_errors=True)
-    names = [obj(a319, out, "A319"), obj(a321, out, "A321")]
+    names = [obj(a319, stab, out, "A319"), obj(a321, stab, out, "A321")]
     groups = "".join(f'''		<AssetGroup Name="{n}">
 			<Type Version="1">SimObject</Type>
 			<Flags>
