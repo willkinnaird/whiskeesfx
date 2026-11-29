@@ -132,6 +132,7 @@ struct Global {
 	double snowRegrowS = 600;     // after it has blown off: parked this long in falling snow before it's back
 	double deiceObject = 1;       // GSX de-icing (L:FSDT_GSX_DEICING_STATE) turns it into fluid-soaked slush
 	double deiceForce = 0;        // testing: 1 = act as if GSX were de-icing right now
+	double deiceDelayS = 10;      // spraying for this long before the wing starts to change
 	double deiceBlendS = 30;      // white snow -> de-iced slush over this many seconds of spraying
 	double snowTempC = 1;         // only below this temperature (C)
 	double snowDx = 0, snowDy = 0, snowDz = 0;   // fine-tune (m, aircraft axes: right, up, forward)
@@ -270,7 +271,7 @@ static void setGlobal(const char* key, const char* val) {
 		{"max_dials", &G.maxDials},
 		{"snow_object", &G.snowObject}, {"snow_object_max_kt", &G.snowMaxKt}, {"snow_object_temp", &G.snowTempC},
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
-		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce},
+		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce}, {"deice_delay", &G.deiceDelayS},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 	};
 	for (auto& k : keys) if (streq(key, k.k)) { char* e; double v = strtod(val, &e); if (e != val) *k.v = v; }
@@ -906,7 +907,9 @@ static void snowUpdate(double dt) {
 	if (gsxActive && sim.onGround && cold) {             // the trucks are spraying: snow -> soaked slush
 		if (!gsxWasActive) LOG("GSX de-icing: fluid on the wings");
 		wingCover = WC_DEICED;
-		blend = __builtin_fmin(1.0, blend + dt / __builtin_fmax(1.0, G.deiceBlendS));
+		static double sprayed = 0;
+		sprayed = gsxWasActive ? sprayed + dt : 0;
+		if (sprayed >= G.deiceDelayS) blend = __builtin_fmin(1.0, blend + dt / __builtin_fmax(1.0, G.deiceBlendS));
 	} else if (wingCover == WC_DEICED) blend = 1;
 	gsxWasActive = gsxActive;
 
