@@ -70,6 +70,10 @@ EFFECTS = {   # name: (effect guid, kind, material, local space, capacity)
     # 29 Nov: snow lying on the wing - patches that lie FLAT (quad perpendicular to the aircraft's up axis, not
     # facing the camera) with the snow texture, attached to the aircraft (local space)
     "WFX_Flat":     ("{6A3F8D27-1B94-4C50-9E62-D7A4B8C1F035}", "particles", SNOWMAT, True, 4000),
+    # 29 Nov: local space ignored the flat orientation in the sim (patches faced the camera); the rings' fixed
+    # orientation works in world space, so this twin is world space - give it the aircraft's ground speed forward
+    # (gm_dir_z, along the aircraft's own axis) so the patches stay on the wing while taxiing
+    "WFX_FlatW":    ("{8D1C4F63-2A75-4B09-A3E8-5F6B9C2D7E41}", "particles", SNOWMAT, False, 4000),
     # "Safe" twins: the same dials, built only from node types already proven in released MSFS 2024 effects.
     # No gravity-vector node (gravity pulls along the effect's own -y), no birth-velocity read-back,
     # no age node (age = life share x life), no spin, no glow. If a full effect fails to spawn, point the
