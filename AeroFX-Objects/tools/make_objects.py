@@ -37,6 +37,15 @@ FILM = [0.30, 1.00, 0.20, 0.42]
 RUNS = [0.15, 0.85, 0.10, 0.55]
 SLUSH_WHITE = [0.88, 0.92, 0.80, 1.0]
 
+# 29 Nov: each covering is split into spanwise bands (separate objects) so the module can change it band by band - the
+# de-icing fluid spreads from the wing root out to the tip. Band 1 also carries the tailplane.
+BAND_EDGES = [0.0, 5.0, 8.5, 12.0, 99.0]
+NBANDS = len(BAND_EDGES) - 1
+
+def band(T, b):
+    x = np.abs(T[:, :, 0].mean(axis=1))
+    return T[(x >= BAND_EDGES[b]) & (x < BAND_EDGES[b + 1])]
+
 def write_object(out, name, title, parts):
     d = os.path.join(out, "PackageSources", "SimObjects", "Misc", name)
     m = os.path.join(d, "model"); os.makedirs(m, exist_ok=True)
@@ -70,7 +79,9 @@ def obj(src, stab, out, t):
     snow = surfaces(src, stab, t, w_coverage=0.52, t_coverage=0.48, t_seed=21, w_lumps=0.008, t_lumps=0.006,
                     w_hump=0.070, t_hump=0.050)   # 29 Nov: 5 cm taller (and sunk 2 cm with snow_object_dy)
     print(f"{t}: snow {len(snow)} triangles")
-    names = [write_object(out, f"WFX_Snow_Wings_{t}", f"WhiskeesFX Snow Wings {t}", snow)]
+    names = []
+    for b in range(NBANDS):
+        names.append(write_object(out, f"WFX_Snow_Wings_{t}_{b+1}", f"WhiskeesFX Snow Wings {t} {b+1}", band(snow, b)))
     # de-iced: green liquid (see-through film + runs) with a few lumps of snow
     film = surfaces(src, stab, t, w_coverage=0.90, t_coverage=0.88, w_k=1.6, t_k=1.0, t_seed=21,
                     w_base=0.042, w_hump=0.003, t_base=0.042, t_hump=0.003)   # +4 cm: stays where it was as dy went 0.02 -> -0.02
@@ -78,8 +89,10 @@ def obj(src, stab, out, t):
                     w_base=0.044, w_hump=0.004, t_base=0.044, t_hump=0.003)
     white = surfaces(src, stab, t, w_coverage=0.05, t_coverage=0.04, w_seed=91, t_seed=93, w_k=0.4, t_k=0.3,
                      w_base=0.046, w_hump=0.010, t_base=0.046, t_hump=0.008, w_lumps=0.005, t_lumps=0.004)
-    names.append(write_object(out, f"WFX_Deiced_Wings_{t}", f"WhiskeesFX Deiced Wings {t}",
-                              [(film, FILM, 0.08, "WFX_FluidFilm"), (runs, RUNS, 0.05, "WFX_FluidRuns"), (white, SLUSH_WHITE, 0.8, "WFX_SlushSnow")]))
+    for b in range(NBANDS):
+        names.append(write_object(out, f"WFX_Deiced_Wings_{t}_{b+1}", f"WhiskeesFX Deiced Wings {t} {b+1}",
+                                  [(band(film, b), FILM, 0.08, "WFX_FluidFilm"), (band(runs, b), RUNS, 0.05, "WFX_FluidRuns"),
+                                   (band(white, b), SLUSH_WHITE, 0.8, "WFX_SlushSnow")]))
     return names
 
 def main(a319, a321, stab, out):

@@ -758,7 +758,7 @@ static double iniTimer = 0, fileTimer = 0;
 // object (title "WhiskeesFX Snow Wings A319" / "... A321", collisions off) and copies the aircraft's position and
 // attitude onto it every frame. The model is a thin sheet in the aircraft's own coordinates, so the same pose = on the wing.
 static HANDLE hSC = 0;
-enum { DEF_POSE = 1, REQ_SNOW = 100, REQ_SNOW_DEL = 101, REQ_DEICE = 102 };
+enum { DEF_POSE = 1, REQ_SNOW_DEL = 99, REQ_SNOW = 100, REQ_DEICE = 110 };   // + band index
 struct Pose { double lat, lon, alt, pitch, bank, hdg; };
 static FsAVarId vLat, vLon, vAlt, vPitch, vBank, vHdg, vTemp;
 static FsUnitId uRad, uCelsius;
@@ -768,7 +768,9 @@ static FsUnitId uRad, uCelsius;
 // snow_object_max_kt (published as L:WFX_SNOW_SHED for the blow-off spray), then they are gone for good until the
 // aircraft has been parked in falling snow for snow_object_regrow seconds.
 struct WingObj { unsigned id = 0; bool pending = false; double retry = 0; char title[64] = ""; DWORD req = 0; };
-static WingObj objSnow = {0, false, 0, "", REQ_SNOW}, objDeice = {0, false, 0, "", REQ_DEICE};
+// Each covering is 4 spanwise bands (objects "... A319 1".."4", root to tip) so the GSX de-icing spreads outwards.
+enum { NBANDS = 4 };
+static WingObj objSnow[NBANDS], objDeice[NBANDS];
 static int forceLvar = -1, gsxLvar = -1, shedLvar = -1, fluidLvar = -1;
 enum { WC_NONE, WC_SNOW, WC_DEICED };
 static int wingCover = -1;          // -1 = not decided yet (first frame after loading)
@@ -781,14 +783,16 @@ static char lastChange[96] = "-";   // why the snow last went away, for status.t
 static void CALLBACK scDispatch(SIMCONNECT_RECV* p, DWORD cb, void* ctx) {
 	if (p->dwID == SIMCONNECT_RECV_ID_ASSIGNED_OBJECT_ID) {
 		SIMCONNECT_RECV_ASSIGNED_OBJECT_ID* a = (SIMCONNECT_RECV_ASSIGNED_OBJECT_ID*)p;
-		WingObj* o = a->dwRequestID == REQ_SNOW ? &objSnow : a->dwRequestID == REQ_DEICE ? &objDeice : nullptr;
+		DWORD r = a->dwRequestID;
+		WingObj* o = (r >= REQ_SNOW && r < REQ_SNOW + NBANDS) ? &objSnow[r - REQ_SNOW] : (r >= REQ_DEICE && r < REQ_DEICE + NBANDS) ? &objDeice[r - REQ_DEICE] : nullptr;
 		if (o) { o->id = (unsigned)a->dwObjectID; o->pending = false; LOG("wing object spawned (%s), id %u", o->title, o->id); }
 	} else if (p->dwID == SIMCONNECT_RECV_ID_EXCEPTION) {
 		SIMCONNECT_RECV_EXCEPTION* e = (SIMCONNECT_RECV_EXCEPTION*)p;
 		LOG("SimConnect exception %u (send %u, index %u)", (unsigned)e->dwException, (unsigned)e->dwSendID, (unsigned)e->dwIndex);
-		WingObj* objs[2] = {&objSnow, &objDeice};
-		for (WingObj* o : objs)
+		for (int k = 0; k < 2 * NBANDS; k++) {
+			WingObj* o = k < NBANDS ? &objSnow[k] : &objDeice[k - NBANDS];
 			if (o->pending) { o->pending = false; o->retry = 15; o->title[0] = 0; scopy(snowState, "spawn refused - is whiskeesfx-aerofx-objects installed and up to date?", sizeof(snowState)); }
+		}
 	}
 }
 
@@ -832,7 +836,7 @@ static void objRemove(WingObj& o, const char* why) {
 	if (hSC && o.id) { SimConnect_AIRemoveObject(hSC, o.id, REQ_SNOW_DEL); LOG("wing object removed: %s (%s)", o.title, why); }
 	o.id = 0; o.pending = false; o.title[0] = 0;
 }
-static void snowRemove(const char* why) { objRemove(objSnow, why); objRemove(objDeice, why); }
+static void snowRemove(const char* why) { for (int b = 0; b < NBANDS; b++) { objRemove(objSnow[b], why); objRemove(objDeice[b], why); } }
 
 // keep object o on the wing, sunk by sink (m); fully sunk = removed
 static void objShow(WingObj& o, const char* title, double sink, bool want) {
@@ -856,8 +860,9 @@ static void objShow(WingObj& o, const char* title, double sink, bool want) {
 
 static void snowUpdate(double dt) {
 	if (!hSC) { scopy(snowState, "no SimConnect", sizeof(snowState)); return; }
-	if (objSnow.retry > 0) objSnow.retry -= dt;
-	if (objDeice.retry > 0) objDeice.retry -= dt;
+	static bool reqInit = false;
+	if (!reqInit) { for (int b = 0; b < NBANDS; b++) { objSnow[b].req = REQ_SNOW + b; objDeice[b].req = REQ_DEICE + b; } reqInit = true; }
+	for (int b = 0; b < NBANDS; b++) { if (objSnow[b].retry > 0) objSnow[b].retry -= dt; if (objDeice[b].retry > 0) objDeice[b].retry -= dt; }
 	const char* variant = nullptr;   // "A319" (also the A320) or "A321"
 	if (containsNoCase(title, "Fenix") || containsNoCase(title, "FNX")) {
 		if (containsNoCase(title, "A321")) variant = "A321";
@@ -919,18 +924,24 @@ static void snowUpdate(double dt) {
 	if (fluidLvar >= 0) fsVarsLVarSet(fluidLvar, uNumber, wingCover == WC_DEICED ? 1 : 0);   // de-icing fluid on the wing
 
 	bool on = variant && G.enabled > 0 && G.snowObject > 0 && wingCover != WC_NONE;
-	char tSnow[64], tDeice[64];
-	snprintf(tSnow, sizeof(tSnow), "WhiskeesFX Snow Wings %s", variant ? variant : "");
-	snprintf(tDeice, sizeof(tDeice), "WhiskeesFX Deiced Wings %s", variant ? variant : "");
 	double S = G.snowSinkM;
-	double sinkSnow = __builtin_fmin(S, S * blend + S * shed), sinkDeice = __builtin_fmin(S, S * (1 - blend) + S * shed);
-	objShow(objSnow, tSnow, sinkSnow, on && blend < 1);
-	objShow(objDeice, tDeice, sinkDeice, on && wingCover == WC_DEICED);
+	int nSnow = 0, nDeice = 0;
+	for (int b = 0; b < NBANDS; b++) {
+		// band b changes over its own slice of the blend, root first; slices overlap so it flows outwards
+		const double w = 0.4;
+		double p = __builtin_fmin(1.0, __builtin_fmax(0.0, (blend - b * (1 - w) / (NBANDS - 1)) / w));
+		char tSnow[64], tDeice[64];
+		snprintf(tSnow, sizeof(tSnow), "WhiskeesFX Snow Wings %s %d", variant ? variant : "", b + 1);
+		snprintf(tDeice, sizeof(tDeice), "WhiskeesFX Deiced Wings %s %d", variant ? variant : "", b + 1);
+		objShow(objSnow[b], tSnow, __builtin_fmin(S, S * p + S * shed), on && p < 1);
+		objShow(objDeice[b], tDeice, __builtin_fmin(S, S * (1 - p) + S * shed), on && wingCover == WC_DEICED);
+		nSnow += objSnow[b].id != 0; nDeice += objDeice[b].id != 0;
+	}
 
 	static const char* names[] = {"none", "snow", "de-iced slush"};
 	if (!variant) snprintf(snowState, sizeof(snowState), "off (aircraft not supported)");
-	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; objects %u/%u; last: %s",
-	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, objSnow.id, objDeice.id, lastChange);
+	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; objects snow %d/4 fluid %d/4; last: %s",
+	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, nSnow, nDeice, lastChange);
 }
 
 extern "C" MSFS_CALLBACK void module_init(void) {
