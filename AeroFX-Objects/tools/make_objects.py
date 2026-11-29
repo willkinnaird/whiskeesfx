@@ -32,7 +32,7 @@ def surfaces(src, stab, t, **kw):
 WING_T, STAB_T = {}, {}
 
 # GSX de-icing (29 Nov): Type I fluid soaks the snow into orange-brown slush, with only a little white left on top
-SLUSH = [0.62, 0.40, 0.16, 1.0]
+SLUSH = [0.20, 0.95, 0.10, 1.0]   # 29 Nov: super bright green (Type IV look), was orange-brown [0.62, 0.40, 0.16]
 SLUSH_WHITE = [0.88, 0.85, 0.76, 1.0]
 
 def write_object(out, name, title, parts):
