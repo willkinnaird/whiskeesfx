@@ -12,21 +12,197 @@
 	</Flags>
 	<PackageOrderHint>CUSTOM_SIMOBJECTS</PackageOrderHint>
 	<AssetGroups>
-		<AssetGroup Name="WFX_Snow_Wings_A319">
+		<AssetGroup Name="WFX_Snow_Wings_A319_1">
 			<Type Version="1">SimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A319\</AssetDir>
-			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A319\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A319_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A319_1\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_Snow_Wings_A321">
+		<AssetGroup Name="WFX_Snow_Wings_A319_2">
 			<Type Version="1">SimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A321\</AssetDir>
-			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A321\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A319_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A319_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A319_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A319_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A319_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A319_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A319_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A319_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A319_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A319_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A319_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A319_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A319_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A319_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A319_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A319_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A319_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A319_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A319_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A319_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A319_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A319_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A319_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A319_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A319_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A319_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A319_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A319_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A319_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A319_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A319_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A319_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A321_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A321_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A321_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A321_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A321_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A321_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A321_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A321_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A321_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A321_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A321_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A321_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A321_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A321_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A321_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A321_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A321_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A321_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A321_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A321_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A321_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A321_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A321_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A321_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A321_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A321_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A321_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A321_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A321_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A321_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A321_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A321_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A321_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A321_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A321_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A321_4\</OutputDir>
 		</AssetGroup>
 	</AssetGroups>
 </AssetPackage>

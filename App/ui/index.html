@@ -579,15 +579,18 @@ const WING_SLIDERS = [
   ["snow_object_shed_kt", "Take-off: starts blowing off at", 30, 120, 5, 1, "kt", 60],
   ["snow_object_max_kt", "Take-off: all gone by", 40, 140, 5, 1, "kt", 95],
   ["snow_object_regrow", "Builds up again after", 1, 30, 1, 1 / 60, "min parked in snow", 10],
+  ["frost_object_regrow", "Frost forms again after", 5, 60, 5, 1 / 60, "min parked below 0°C", 20],
 ];
 function wingCardHTML(w) {
   const num = (k, d) => (w[k] === undefined || w[k] === "" || isNaN(+w[k])) ? d : +w[k];
   const on = (k) => num(k, 1) !== 0;
   return `<div class="card grp">
-    <div class="row"><h2 class="grow" style="margin:0">Snow and de-icing on the wings</h2>
+    <div class="row"><h2 class="grow" style="margin:0">Snow, frost and de-icing on the wings</h2>
       <button class="switch ${on("snow_object") ? "on" : ""}" data-act="wing-on" data-k="snow_object" aria-label="Snow on the wings on or off"></button></div>
     <div class="small muted">Fenix A319 / A320 / A321. Snow lies on the wings and tailplane when you're parked in falling snow below +3°C, and blows off on the take-off roll.</div>
-    <div class="row" style="padding-top:6px"><span class="grow">GSX de-icing turns it into green fluid</span>
+    <div class="row" style="padding-top:6px"><span class="grow">Frost on the wings when parked below 0°C (no snow falling)</span>
+      <button class="switch ${on("frost_object") ? "on" : ""}" data-act="wing-on" data-k="frost_object" aria-label="Frost on the wings on or off"></button></div>
+    <div class="row" style="padding-top:6px"><span class="grow">GSX de-icing turns snow or frost into green fluid</span>
       <button class="switch ${on("deice_object") ? "on" : ""}" data-act="wing-on" data-k="deice_object" aria-label="GSX de-icing fluid on or off"></button></div>
     ${WING_SLIDERS.map(([k, label, lo, hi, step, mul, unit, def]) => {
       const v = Math.round(num(k, def / mul) * mul * 100) / 100;

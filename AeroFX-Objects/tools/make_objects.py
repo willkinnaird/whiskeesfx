@@ -36,6 +36,8 @@ WING_T, STAB_T = {}, {}
 FILM = [0.48, 0.86, 0.38, 0.30]   # 29 Nov: subtler (was [0.30, 1.00, 0.20, 0.42])
 RUNS = [0.32, 0.74, 0.26, 0.42]   # (was [0.15, 0.85, 0.10, 0.55])
 SLUSH_WHITE = [0.88, 0.92, 0.80, 1.0]
+FROST_HAZE = [0.86, 0.89, 0.94, 0.45]       # thin, slightly cool white, see-through
+FROST_CRYSTALS = [0.95, 0.97, 1.00, 0.75]   # brighter crystals, a little glossy so they catch the light
 
 # 29 Nov: each covering is split into spanwise bands (separate objects) so the module can change it band by band - the
 # de-icing fluid spreads from the wing root out to the tip. Band 1 also carries the tailplane.
@@ -93,6 +95,16 @@ def obj(src, stab, out, t):
         names.append(write_object(out, f"WFX_Deiced_Wings_{t}_{b+1}", f"WhiskeesFX Deiced Wings {t} {b+1}",
                                   [(band(film, b), FILM, 0.08, "WFX_FluidFilm"), (band(runs, b), RUNS, 0.05, "WFX_FluidRuns"),
                                    (band(white, b), SLUSH_WHITE, 0.8, "WFX_SlushSnow")]))
+    # frost (2 Dec): parked below freezing with no snow falling - a thin see-through white haze over nearly the whole
+    # top surface, with brighter, slightly raised crystal patches in it. Same height as the de-icing film.
+    haze = surfaces(src, stab, t, w_coverage=0.94, t_coverage=0.92, w_k=2.0, t_k=1.4, w_seed=111, t_seed=113,
+                    w_base=0.040, w_hump=0.002, t_base=0.040, t_hump=0.002)
+    crystals = surfaces(src, stab, t, w_coverage=0.50, t_coverage=0.45, w_k=0.10, t_k=0.10, w_seed=131, t_seed=133,
+                        w_base=0.041, w_hump=0.002, t_base=0.041, t_hump=0.002, w_lumps=0.002, t_lumps=0.002)
+    for b in range(NBANDS):
+        names.append(write_object(out, f"WFX_Frost_Wings_{t}_{b+1}", f"WhiskeesFX Frost Wings {t} {b+1}",
+                                  [(band(haze, b), FROST_HAZE, 0.6, "WFX_FrostHaze"),
+                                   (band(crystals, b), FROST_CRYSTALS, 0.3, "WFX_FrostCrystals")]))
     return names
 
 def main(a319, a321, stab, out):

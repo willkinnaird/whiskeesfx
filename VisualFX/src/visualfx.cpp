@@ -50,7 +50,7 @@ static bool containsNoCase(const char* hay, const char* needle) {
 	}
 	return false;
 }
-static char snowState[256] = "off";   // snow-on-the-wings object, for status.txt
+static char snowState[384] = "off";   // snow-on-the-wings object, for status.txt
 static void lastIniReset();
 static char title[256] = "";
 static bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r'; }
@@ -136,6 +136,12 @@ struct Global {
 	double deiceBlendS = 30;      // white snow -> de-iced slush over this many seconds of spraying
 	double snowTempC = 1;         // only below this temperature (C)
 	double snowDx = 0, snowDy = 0, snowDz = 0;   // fine-tune (m, aircraft axes: right, up, forward)
+	// Frost on the wings (2 Dec): parked below frost_object_temp with no snow falling. There when you load in (as if the
+	// aircraft stood overnight); after it has gone it builds up again over frost_object_regrow seconds parked in the cold.
+	double frostObject = 1;       // 1 = on, 0 = off
+	double frostTempC = 0;        // only below this temperature (C)
+	double frostRegrowS = 1200;   // parked this long below frost_object_temp before it's back
+	double frostForce = 0;        // testing: 1 = frost now while parked, whatever the weather
 	double angleScale = 1;        // multiply rotate values by this (1 = degrees passed as-is; 0.0174533 if the sim wants radians)
 	double maxDials = 16;         // the sim ignores EVERY dial of an effect sent more than this, so never send more
 };
@@ -272,6 +278,7 @@ static void setGlobal(const char* key, const char* val) {
 		{"snow_object", &G.snowObject}, {"snow_object_max_kt", &G.snowMaxKt}, {"snow_object_temp", &G.snowTempC},
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
 		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce}, {"deice_delay", &G.deiceDelayS},
+		{"frost_object", &G.frostObject}, {"frost_object_temp", &G.frostTempC}, {"frost_object_regrow", &G.frostRegrowS}, {"frost_force", &G.frostForce},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 		{"angle_scale", &G.angleScale},
 		{"max_dials", &G.maxDials},
@@ -946,7 +953,7 @@ static double iniTimer = 0, fileTimer = 0;
 // object (title "WhiskeesFX Snow Wings A319" / "... A321", collisions off) and copies the aircraft's position and
 // attitude onto it every frame. The model is a thin sheet in the aircraft's own coordinates, so the same pose = on the wing.
 static HANDLE hSC = 0;
-enum { DEF_POSE = 1, REQ_SNOW_DEL = 99, REQ_SNOW = 100, REQ_DEICE = 110 };   // + band index
+enum { DEF_POSE = 1, REQ_SNOW_DEL = 99, REQ_SNOW = 100, REQ_DEICE = 110, REQ_FROST = 120 };   // + band index
 struct Pose { double lat, lon, alt, pitch, bank, hdg; };
 static FsAVarId vLat, vLon, vAlt, vPitch, vBank, vHdg, vTemp;
 static FsUnitId uRad, uCelsius;
@@ -958,12 +965,14 @@ static FsUnitId uRad, uCelsius;
 struct WingObj { unsigned id = 0; bool pending = false; double retry = 0; char title[64] = ""; DWORD req = 0; };
 // Each covering is 4 spanwise bands (objects "... A319 1".."4", root to tip) so the GSX de-icing spreads outwards.
 enum { NBANDS = 4 };
-static WingObj objSnow[NBANDS], objDeice[NBANDS];
+static WingObj objSnow[NBANDS], objDeice[NBANDS], objFrost[NBANDS];
 static int forceLvar = -1, gsxLvar = -1, shedLvar = -1, fluidLvar = -1;
-enum { WC_NONE, WC_SNOW, WC_DEICED };
+enum { WC_NONE, WC_SNOW, WC_DEICED, WC_FROST };
 static int wingCover = -1;          // -1 = not decided yet (first frame after loading)
 static double blend = 0;            // 0 = white snow, 1 = de-iced slush
 static double regrow = 0;           // seconds parked in falling snow since it blew off
+static double frostGrow = 0;        // seconds parked in the cold (no snow) since the frost went
+static int under = WC_NONE;         // what the de-icing fluid replaced: WC_SNOW or WC_FROST
 static bool gsxWasActive = false;
 static bool movedSinceLoad = false;
 static char lastChange[96] = "-";   // why the snow last went away, for status.txt   // false until the aircraft first moves after loading
@@ -972,13 +981,14 @@ static void CALLBACK scDispatch(SIMCONNECT_RECV* p, DWORD cb, void* ctx) {
 	if (p->dwID == SIMCONNECT_RECV_ID_ASSIGNED_OBJECT_ID) {
 		SIMCONNECT_RECV_ASSIGNED_OBJECT_ID* a = (SIMCONNECT_RECV_ASSIGNED_OBJECT_ID*)p;
 		DWORD r = a->dwRequestID;
-		WingObj* o = (r >= REQ_SNOW && r < REQ_SNOW + NBANDS) ? &objSnow[r - REQ_SNOW] : (r >= REQ_DEICE && r < REQ_DEICE + NBANDS) ? &objDeice[r - REQ_DEICE] : nullptr;
+		WingObj* o = (r >= REQ_SNOW && r < REQ_SNOW + NBANDS) ? &objSnow[r - REQ_SNOW] : (r >= REQ_DEICE && r < REQ_DEICE + NBANDS) ? &objDeice[r - REQ_DEICE]
+		           : (r >= REQ_FROST && r < REQ_FROST + NBANDS) ? &objFrost[r - REQ_FROST] : nullptr;
 		if (o) { o->id = (unsigned)a->dwObjectID; o->pending = false; LOG("wing object spawned (%s), id %u", o->title, o->id); }
 	} else if (p->dwID == SIMCONNECT_RECV_ID_EXCEPTION) {
 		SIMCONNECT_RECV_EXCEPTION* e = (SIMCONNECT_RECV_EXCEPTION*)p;
 		LOG("SimConnect exception %u (send %u, index %u)", (unsigned)e->dwException, (unsigned)e->dwSendID, (unsigned)e->dwIndex);
-		for (int k = 0; k < 2 * NBANDS; k++) {
-			WingObj* o = k < NBANDS ? &objSnow[k] : &objDeice[k - NBANDS];
+		for (int k = 0; k < 3 * NBANDS; k++) {
+			WingObj* o = k < NBANDS ? &objSnow[k] : k < 2 * NBANDS ? &objDeice[k - NBANDS] : &objFrost[k - 2 * NBANDS];
 			if (o->pending) { o->pending = false; o->retry = 15; o->title[0] = 0; scopy(snowState, "spawn refused - is whiskeesfx-aerofx-objects installed and up to date?", sizeof(snowState)); }
 		}
 	}
@@ -1024,7 +1034,7 @@ static void objRemove(WingObj& o, const char* why) {
 	if (hSC && o.id) { SimConnect_AIRemoveObject(hSC, o.id, REQ_SNOW_DEL); LOG("wing object removed: %s (%s)", o.title, why); }
 	o.id = 0; o.pending = false; o.title[0] = 0;
 }
-static void snowRemove(const char* why) { for (int b = 0; b < NBANDS; b++) { objRemove(objSnow[b], why); objRemove(objDeice[b], why); } }
+static void snowRemove(const char* why) { for (int b = 0; b < NBANDS; b++) { objRemove(objSnow[b], why); objRemove(objDeice[b], why); objRemove(objFrost[b], why); } }
 
 // keep object o on the wing, sunk by sink (m); fully sunk = removed
 static void objShow(WingObj& o, const char* title, double sink, bool want) {
@@ -1049,8 +1059,12 @@ static void objShow(WingObj& o, const char* title, double sink, bool want) {
 static void snowUpdate(double dt) {
 	if (!hSC) { scopy(snowState, "no SimConnect", sizeof(snowState)); return; }
 	static bool reqInit = false;
-	if (!reqInit) { for (int b = 0; b < NBANDS; b++) { objSnow[b].req = REQ_SNOW + b; objDeice[b].req = REQ_DEICE + b; } reqInit = true; }
-	for (int b = 0; b < NBANDS; b++) { if (objSnow[b].retry > 0) objSnow[b].retry -= dt; if (objDeice[b].retry > 0) objDeice[b].retry -= dt; }
+	if (!reqInit) { for (int b = 0; b < NBANDS; b++) { objSnow[b].req = REQ_SNOW + b; objDeice[b].req = REQ_DEICE + b; objFrost[b].req = REQ_FROST + b; } reqInit = true; }
+	for (int b = 0; b < NBANDS; b++) {
+		if (objSnow[b].retry > 0) objSnow[b].retry -= dt;
+		if (objDeice[b].retry > 0) objDeice[b].retry -= dt;
+		if (objFrost[b].retry > 0) objFrost[b].retry -= dt;
+	}
 	const char* variant = nullptr;   // "A319" (also the A320) or "A321"
 	if (containsNoCase(title, "Fenix") || containsNoCase(title, "FNX")) {
 		if (containsNoCase(title, "A321")) variant = "A321";
@@ -1064,6 +1078,8 @@ static void snowUpdate(double dt) {
 	if (gsxLvar >= 0) fsVarsLVarGet(gsxLvar, uNumber, &gsx);
 	double temp = aget(vTemp, uCelsius);
 	bool snowing = (sim.precip & 8) != 0, cold = temp < G.snowTempC;
+	bool frosty = G.frostObject > 0 && ((temp < G.frostTempC && !snowing) || G.frostForce > 0);   // frost forms (no snow falling on it)
+	if (G.frostForce > 0 && wingCover == WC_NONE && sim.onGround && sim.gs < 1) { wingCover = WC_FROST; LOG("frost on the wings (frost_force)"); }
 	bool gsxActive = G.deiceObject > 0 && ((int)(gsx + 0.5) == 5 || G.deiceForce > 0);   // 5 = de-icing being performed
 
 	// what is on the wing
@@ -1075,22 +1091,29 @@ static void snowUpdate(double dt) {
 	// "moved" = really rolling or flying, after the first 30 s (while loading the sim briefly reports not on ground)
 	if (sinceLoad > 30 && (sim.gs > 5 || (!sim.onGround && sim.agl > 50))) movedSinceLoad = true;
 	if (!movedSinceLoad && wingCover == WC_NONE && sim.onGround && cold && snowing) { wingCover = WC_SNOW; LOG("snow on the wings (loaded in snow)"); }
+	if (!movedSinceLoad && wingCover == WC_NONE && sim.onGround && frosty) { wingCover = WC_FROST; LOG("frost on the wings (loaded in the cold)"); }
 	// airborne / thawed for a few seconds (not a one-frame glitch): clean wings, start again
 	static double clearFor = 0;
-	bool clearNow = (!sim.onGround && sim.agl > 50) || temp > G.snowTempC + 1;
+	bool clearNow = (!sim.onGround && sim.agl > 50) || (G.frostForce <= 0 && G.deiceForce <= 0 && temp > (wingCover == WC_FROST || (wingCover == WC_DEICED && under == WC_FROST) ? G.frostTempC : G.snowTempC) + 1);
 	clearFor = clearNow ? clearFor + dt : 0;
 	if (clearFor > 3) {
 		if (wingCover != WC_NONE) {
 			snprintf(lastChange, sizeof(lastChange), "cleared at %.0fs: %s (agl %.0f ft, %.1f C)", sinceLoad, !sim.onGround ? "airborne" : "warm", sim.agl, temp);
 			LOG("wing snow %s", lastChange);
 		}
-		wingCover = WC_NONE; regrow = 0; blend = 0;
+		wingCover = WC_NONE; regrow = 0; frostGrow = 0; blend = 0;
 	}
-	if (wingCover == WC_NONE && sim.onGround && cold && snowing && sim.gs < 1) {
+	if ((wingCover == WC_NONE || wingCover == WC_FROST) && sim.onGround && cold && snowing && sim.gs < 1) {
 		regrow += dt;
 		if (regrow >= G.snowRegrowS) { wingCover = WC_SNOW; regrow = 0; LOG("snow has built up on the wings again"); }
 	}
-	if (gsxActive && sim.onGround && cold) {             // the trucks are spraying: snow -> soaked slush
+	if (wingCover == WC_NONE && sim.onGround && frosty && sim.gs < 1) {
+		frostGrow += dt;
+		if (frostGrow >= G.frostRegrowS) { wingCover = WC_FROST; frostGrow = 0; LOG("frost has formed on the wings again"); }
+	} else if (wingCover != WC_NONE || !frosty) frostGrow = 0;
+	if (wingCover == WC_SNOW || wingCover == WC_FROST) under = wingCover;
+	else if (wingCover == WC_NONE) under = WC_NONE;
+	if (gsxActive && sim.onGround && (cold || frosty)) {          // the trucks are spraying: snow -> soaked slush
 		if (!gsxWasActive) LOG("GSX de-icing: fluid on the wings");
 		wingCover = WC_DEICED;
 		static double sprayed = 0;
@@ -1105,33 +1128,39 @@ static void snowUpdate(double dt) {
 		shed = (sim.gs - G.snowShedKt) / __builtin_fmax(1.0, G.snowMaxKt - G.snowShedKt);
 		if (shed >= 1) {
 			snprintf(lastChange, sizeof(lastChange), "blown off at %.0fs, %.0f kt", sinceLoad, sim.gs);
-			LOG("wing snow %s", lastChange); wingCover = WC_NONE; regrow = 0; blend = 0; shed = 0;
+			LOG("wing snow %s", lastChange); wingCover = WC_NONE; regrow = 0; frostGrow = 0; blend = 0; shed = 0; under = WC_NONE;
 		}
 		shed = __builtin_fmax(0.0, shed);
 	}
-	if (shedLvar >= 0) fsVarsLVarSet(shedLvar, uNumber, wingCover != WC_NONE ? shed * (2 - shed) : 0);   // eases in quickly
+	bool spray = wingCover == WC_SNOW || (wingCover == WC_DEICED && under != WC_FROST);   // frost is too thin to blow off as spray
+	if (shedLvar >= 0) fsVarsLVarSet(shedLvar, uNumber, spray ? shed * (2 - shed) : 0);   // eases in quickly
 	if (fluidLvar < 0) fluidLvar = (int)fsVarsRegisterLVar("WFX_WING_FLUID");
 	if (fluidLvar >= 0) fsVarsLVarSet(fluidLvar, uNumber, wingCover == WC_DEICED ? 1 : 0);   // de-icing fluid on the wing
 
 	bool on = variant && G.enabled > 0 && G.snowObject > 0 && wingCover != WC_NONE;
+	bool onFrost = variant && G.enabled > 0 && G.frostObject > 0 && wingCover != WC_NONE;
+	int white = wingCover == WC_DEICED ? under : wingCover;   // the white covering showing (fading out while de-icing)
 	double S = G.snowSinkM;
-	int nSnow = 0, nDeice = 0;
+	int nSnow = 0, nDeice = 0, nFrost = 0;
 	for (int b = 0; b < NBANDS; b++) {
 		// band b changes over its own slice of the blend, root first; slices overlap so it flows outwards
 		const double w = 0.4;
 		double p = __builtin_fmin(1.0, __builtin_fmax(0.0, (blend - b * (1 - w) / (NBANDS - 1)) / w));
-		char tSnow[64], tDeice[64];
+		if (wingCover != WC_DEICED) p = 0;
+		char tSnow[64], tDeice[64], tFrost[64];
 		snprintf(tSnow, sizeof(tSnow), "WhiskeesFX Snow Wings %s %d", variant ? variant : "", b + 1);
 		snprintf(tDeice, sizeof(tDeice), "WhiskeesFX Deiced Wings %s %d", variant ? variant : "", b + 1);
-		objShow(objSnow[b], tSnow, __builtin_fmin(S, S * p + S * shed), on && p < 1);
+		snprintf(tFrost, sizeof(tFrost), "WhiskeesFX Frost Wings %s %d", variant ? variant : "", b + 1);
+		objShow(objSnow[b], tSnow, __builtin_fmin(S, S * p + S * shed), on && white == WC_SNOW && p < 1);
+		objShow(objFrost[b], tFrost, __builtin_fmin(S, S * p + S * shed), onFrost && white == WC_FROST && p < 1);
 		objShow(objDeice[b], tDeice, __builtin_fmin(S, S * (1 - p) + S * shed), on && wingCover == WC_DEICED);
-		nSnow += objSnow[b].id != 0; nDeice += objDeice[b].id != 0;
+		nSnow += objSnow[b].id != 0; nDeice += objDeice[b].id != 0; nFrost += objFrost[b].id != 0;
 	}
 
-	static const char* names[] = {"none", "snow", "de-iced slush"};
+	static const char* names[] = {"none", "snow", "de-iced slush", "frost"};
 	if (!variant) snprintf(snowState, sizeof(snowState), "off (aircraft not supported)");
-	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; objects snow %d/4 fluid %d/4; last: %s",
-	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, nSnow, nDeice, lastChange);
+	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; frost %.0f/%.0f s; objects snow %d/4 frost %d/4 fluid %d/4; last: %s",
+	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, frostGrow, G.frostRegrowS, nSnow, nFrost, nDeice, lastChange);
 }
 
 
