@@ -1163,6 +1163,19 @@ static void snowUpdate(double dt) {
 
 	// what is on the wing
 	static double sinceLoad = 0; sinceLoad += dt;
+	// 3 Dec: the module starts with the sim, not the flight - restart the "just loaded" window whenever the aircraft
+	// (title) changes, so sitting in the menus doesn't count as having moved.
+	static char loadedTitle[sizeof(title)] = "";
+	static double lastLat = 0, lastLon = 0; static bool havePos = false;
+	double la = aget(vLat, uRad), lo = aget(vLon, uRad);
+	bool jumped = havePos && (__builtin_fabs(la - lastLat) + __builtin_fabs(lo - lastLon) * __builtin_cos(la)) * 6378137.0 > 1000;   // > 1 km in a frame: a flight was loaded
+	lastLat = la; lastLon = lo; havePos = true;
+	if (!streq(loadedTitle, title) || jumped) {
+		if (jumped) LOG("aircraft moved > 1 km in one frame: treating as a new flight");
+		scopy(loadedTitle, title, sizeof(loadedTitle));
+		sinceLoad = 0; movedSinceLoad = false;
+		if (wingCover > WC_NONE) { wingCover = WC_NONE; blend = 0; regrow = 0; frostGrow = 0; under = WC_NONE; }
+	}
 	if (force > 0 && wingCover != WC_DEICED) wingCover = WC_SNOW;
 	// Loading in: the sim's weather/ground state settles over the first seconds, so until the aircraft first moves
 	// (> 5 kt or airborne) snow appears as soon as it's on the ground, cold and snowing - no waiting to build up.
