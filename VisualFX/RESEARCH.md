@@ -68,7 +68,7 @@ Vortex sources: FAA wake turbulence briefing https://www.faa.gov/sites/faa.gov/f
 - Wing vapour: on short final a white sheet over most of the upper wing, flickering.
 - Wing vapour: thicker and faster than ours, and it flickers at random, each wing on its own.
   -> vapour faster (-65 m/s) and bigger; alpha x1.35 with a per-side flicker (0.1 to 1.1).
-Old values: VisualFX/visualfx_before_tube.ini.
+Old values: in git history (VisualFX/visualfx_before_tube.ini, removed 3 Dec 2026).
 
 ## Vortex close-up (user screenshot, 20 Nov late)
 - The rope looks like stacked circles: a hollow tube. Condensation forms a thin shell around the low-pressure core,

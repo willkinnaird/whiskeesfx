@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<AssetPackage Version="1.4.0">
+<AssetPackage Version="1.5.0">
 	<ItemSettings>
 		<ContentType>MISC</ContentType>
 		<Title>WhiskeesFX VisualFX Effects</Title>
@@ -17,8 +17,8 @@
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageDefinitions\whiskeesfx-visualfx-effects\ContentInfo</AssetDir>
-			<OutputDir>ContentInfo\whiskeesfx-visualfx-effects</OutputDir>
+			<AssetDir>PackageDefinitions\whiskeesfx-visualfx-effects\ContentInfo\</AssetDir>
+			<OutputDir>ContentInfo\whiskeesfx-visualfx-effects\</OutputDir>
 		</AssetGroup>
 		<AssetGroup Name="VisualFX">
 			<Type Version="0">VisualEffectLib</Type>
@@ -28,5 +28,14 @@
 			<AssetDir>PackageSources\VisualEffectLibs\whiskeesfx-visualfx\VisualFX\</AssetDir>
 			<OutputDir>VisualEffectLibs\whiskeesfx-visualfx\VisualFX\</OutputDir>
 		</AssetGroup>
+		<AssetGroup Name="WFXMaterials">
+			<Type Version="0">MaterialLib</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\MaterialLibs\whiskeesfx-materials\</AssetDir>
+			<OutputDir>MaterialLibs\whiskeesfx-materials\</OutputDir>
+		</AssetGroup>
 	</AssetGroups>
 </AssetPackage>
+
