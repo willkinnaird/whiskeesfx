@@ -8,11 +8,14 @@ usage: make_objects.py <fenix A319 wing LOD02 gltf> <fenix A321 wing LOD02 gltf>
 import json, os, shutil, sys, uuid
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "AeroFX-Fenix", "tools"))
-from make_snow import upper_triangles
+from make_snow import upper_triangles, WING_KEYS, WING_SKIP
+from wingpose import posed_triangles   # 3 Dec: full-detail wing posed with its flex bones, as the sim shows it
 from make_snow_patches import surface_patches, write_gltf   # smooth streaky patches (29 Nov)
 
 ATTACH_WINGS = (0.0, 0.625, -3.903)
-TIP_LIFT = 0.18   # the outer wing sits higher in the sim than its rest pose (flex); grows with span^2 (29 Nov)
+# 3 Dec: the sim bends the Fenix wing with its flex bones (L:A320_Wing_Flex_L/R, default 25 % of the animation); the
+# surface is measured from the full-detail (LOD00) model posed at this flex. Replaces the old +18 cm tip-lift guess.
+WING_FLEX = float(os.environ.get("WFX_WING_FLEX", "0.25"))
 # the Fenix tailplane (one part for every variant) hangs off 'Attach_Stabilizers' on each fuselage
 ATTACH_STABS = {"A319": (0.0, 1.846, -18.008), "A321": (0.0, 1.846, -22.815)}
 STAB_KEYS = ("Stabilizer_L", "Stabilizer_R", "Stabilizer_Elevator")
@@ -21,10 +24,7 @@ STAB_SKIP = ("Glass", "Light", "Vertical", "Rudder")
 def surfaces(src, stab, t, **kw):
     """snow-type patches on the wings + tailplane in the aircraft's coordinates"""
     wkw = {k[2:]: v for k, v in kw.items() if k.startswith("w_")}; tkw = {k[2:]: v for k, v in kw.items() if k.startswith("t_")}
-    wing = surface_patches(WING_T[src], **wkw)
-    # the outer wing sits higher in the sim than its rest pose (flex)
-    wing[:, :, 1] += TIP_LIFT * np.clip((np.abs(wing[:, :, 0]) - 2.0) / 14.0, 0, 1) ** 2
-    wing = wing + np.array(ATTACH_WINGS)
+    wing = surface_patches(WING_T[src], **wkw) + np.array(ATTACH_WINGS)
     tkw = {"root_x": 0.25, "xr": 7.0, "zr": (-4.0, 4.0), "sweep": np.radians(32), "k": 0.6, "root_fade": 0.4, **tkw}
     tail = surface_patches(STAB_T[stab], **tkw) + np.array(ATTACH_STABS[t])
     return np.concatenate([wing, tail])
@@ -36,8 +36,36 @@ WING_T, STAB_T = {}, {}
 FILM = [0.48, 0.86, 0.38, 0.30]   # 29 Nov: subtler (was [0.30, 1.00, 0.20, 0.42])
 RUNS = [0.32, 0.74, 0.26, 0.42]   # (was [0.15, 0.85, 0.10, 0.55])
 SLUSH_WHITE = [0.88, 0.92, 0.80, 1.0]
-FROST_HAZE = [0.86, 0.89, 0.94, 0.45]       # thin, slightly cool white, see-through
-FROST_CRYSTALS = [0.95, 0.97, 1.00, 0.75]   # brighter crystals, a little glossy so they catch the light
+FROST_HAZE = [0.86, 0.89, 0.94, 0.42]       # thin, slightly cool white, see-through
+FROST_GLITTER = [0.97, 0.98, 1.00, 1.0]     # mirror-like ice crystals: low roughness, part metallic -> bright glints
+FROST_H = 0.024          # haze height above the wing skin before the module's -2 cm (snow_object_dy): ~4 mm up
+GLITTER_PER_M2 = 260     # flecks per square metre
+
+def glitter(T, per_m2, seed, size=(0.008, 0.018), tilt_deg=35, lift=0.0015):
+    """tiny flat triangles scattered over surface T, each tilted randomly up to tilt_deg off the surface normal"""
+    rng = np.random.default_rng(seed)
+    e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+    nrm = np.cross(e1, e2); area = 0.5 * np.linalg.norm(nrm, axis=1); nrm /= (2 * area[:, None] + 1e-12)
+    nrm[nrm[:, 1] < 0] *= -1
+    n = int(area.sum() * per_m2)
+    if n == 0: return np.zeros((0, 3, 3))
+    i = rng.choice(len(T), n, p=area / area.sum())
+    u, v = rng.random(n), rng.random(n); f = u + v > 1; u[f], v[f] = 1 - u[f], 1 - v[f]
+    c = T[i, 0] + e1[i] * u[:, None] + e2[i] * v[:, None] + nrm[i] * lift
+    # tilt the normal: random direction, random angle up to tilt_deg
+    a = np.radians(tilt_deg) * np.sqrt(rng.random(n)); ph = rng.random(n) * 2 * np.pi
+    t1 = np.cross(nrm[i], [0, 0, 1]); t1 /= np.linalg.norm(t1, axis=1)[:, None] + 1e-12; t2 = np.cross(nrm[i], t1)
+    nn = nrm[i] * np.cos(a)[:, None] + (t1 * np.cos(ph)[:, None] + t2 * np.sin(ph)[:, None]) * np.sin(a)[:, None]
+    b1 = np.cross(nn, [0.3, 0.1, 0.95]); b1 /= np.linalg.norm(b1, axis=1)[:, None] + 1e-12; b2 = np.cross(nn, b1)
+    r = rng.uniform(*size, n)[:, None]; rot = rng.random(n) * 2 * np.pi
+    out = np.empty((n, 3, 3))
+    for k in range(3):
+        ang = rot + k * 2 * np.pi / 3
+        out[:, k] = c + r * (b1 * np.cos(ang)[:, None] + b2 * np.sin(ang)[:, None])
+    # wind each fleck so its face points along nn
+    fl = np.einsum("ij,ij->i", np.cross(out[:, 1] - out[:, 0], out[:, 2] - out[:, 0]), nn) < 0
+    out[fl] = out[fl][:, ::-1]
+    return out
 
 # 29 Nov: each covering is split into spanwise bands (separate objects) so the module can change it band by band - the
 # de-icing fluid spreads from the wing root out to the tip. Band 1 also carries the tailplane.
@@ -76,8 +104,8 @@ texture=""
     return name
 
 def obj(src, stab, out, t):
-    if src not in WING_T: WING_T[src] = upper_triangles(src, src[:-5] + ".bin")
-    if stab not in STAB_T: STAB_T[stab] = upper_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP)
+    if src not in WING_T: WING_T[src] = posed_triangles(src, src[:-5] + ".bin", WING_KEYS, WING_SKIP, {"Wing_Flex": WING_FLEX})
+    if stab not in STAB_T: STAB_T[stab] = posed_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP)
     snow = surfaces(src, stab, t, w_coverage=0.52, t_coverage=0.48, t_seed=21, w_lumps=0.008, t_lumps=0.006,
                     w_hump=0.070, t_hump=0.050)   # 29 Nov: 5 cm taller (and sunk 2 cm with snow_object_dy)
     print(f"{t}: snow {len(snow)} triangles")
@@ -97,14 +125,15 @@ def obj(src, stab, out, t):
                                    (band(white, b), SLUSH_WHITE, 0.8, "WFX_SlushSnow")]))
     # frost (2 Dec): parked below freezing with no snow falling - a thin see-through white haze over nearly the whole
     # top surface, with brighter, slightly raised crystal patches in it. Same height as the de-icing film.
-    haze = surfaces(src, stab, t, w_coverage=0.94, t_coverage=0.92, w_k=2.0, t_k=1.4, w_seed=111, t_seed=113,
-                    w_base=0.040, w_hump=0.002, t_base=0.040, t_hump=0.002)
-    crystals = surfaces(src, stab, t, w_coverage=0.50, t_coverage=0.45, w_k=0.10, t_k=0.10, w_seed=131, t_seed=133,
-                        w_base=0.041, w_hump=0.002, t_base=0.041, t_hump=0.002, w_lumps=0.002, t_lumps=0.002)
+    # 3 Dec: flat - a perfectly even film hugging the surface (no hump, no lumps) - and glittery: thousands of tiny
+    # mirror-like flecks just above it, each tilted a little differently so they flash as the light or view changes.
+    haze = surfaces(src, stab, t, w_coverage=0.96, t_coverage=0.94, w_k=2.5, t_k=1.6, w_seed=111, t_seed=113,
+                    w_base=FROST_H, w_hump=0.0, t_base=FROST_H, t_hump=0.0)
+    flecks = glitter(haze, per_m2=GLITTER_PER_M2, seed=7 + len(t))
     for b in range(NBANDS):
         names.append(write_object(out, f"WFX_Frost_Wings_{t}_{b+1}", f"WhiskeesFX Frost Wings {t} {b+1}",
-                                  [(band(haze, b), FROST_HAZE, 0.6, "WFX_FrostHaze"),
-                                   (band(crystals, b), FROST_CRYSTALS, 0.3, "WFX_FrostCrystals")]))
+                                  [(band(haze, b), FROST_HAZE, 0.55, "WFX_FrostHaze"),
+                                   (band(flecks, b), FROST_GLITTER, 0.04, "WFX_FrostGlitter", 0.6)]))
     return names
 
 def main(a319, a321, stab, out):

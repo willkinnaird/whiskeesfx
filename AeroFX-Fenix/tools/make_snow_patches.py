@@ -142,7 +142,8 @@ def write_gltf(parts, outdir, name):
         blob += data + b"\0" * ((4 - len(data) % 4) % 4)
         return len(views) - 1
     nv = 0
-    for Tm, col, rough, mname in parts:
+    for part in parts:
+        Tm, col, rough, mname = part[:4]; metal = part[4] if len(part) > 4 else 0.0
         if len(Tm) == 0: continue
         P, N, I = _mesh(np.asarray(Tm, np.float64))
         a0 = len(accs)
@@ -150,7 +151,7 @@ def write_gltf(parts, outdir, name):
                  {"bufferView": add(N.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC3"},
                  {"bufferView": add(I.tobytes(), 34963), "componentType": 5125, "count": len(I), "type": "SCALAR"}]
         mats.append({"name": mname, "doubleSided": False, "alphaMode": "BLEND" if col[3] < 0.999 else "OPAQUE",   # see-through = liquid
-                     "pbrMetallicRoughness": {"baseColorFactor": list(col), "metallicFactor": 0.0, "roughnessFactor": rough}})
+                     "pbrMetallicRoughness": {"baseColorFactor": list(col), "metallicFactor": metal, "roughnessFactor": rough}})
         prims.append({"attributes": {"POSITION": a0, "NORMAL": a0 + 1}, "indices": a0 + 2, "material": len(mats) - 1})
         nv += len(P)
     gltf = {"asset": {"version": "2.0", "generator": "WhiskeesFX make_snow_patches.py"},

@@ -50,7 +50,7 @@ static bool containsNoCase(const char* hay, const char* needle) {
 	}
 	return false;
 }
-static char snowState[384] = "off";   // snow-on-the-wings object, for status.txt
+static char snowState[448] = "off";   // snow-on-the-wings object, for status.txt
 static void lastIniReset();
 static char title[256] = "";
 static bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r'; }
@@ -973,7 +973,7 @@ struct WingObj { unsigned id = 0; bool pending = false; double retry = 0; char t
 // Each covering is 4 spanwise bands (objects "... A319 1".."4", root to tip) so the GSX de-icing spreads outwards.
 enum { NBANDS = 4 };
 static WingObj objSnow[NBANDS], objDeice[NBANDS], objFrost[NBANDS];
-static int forceLvar = -1, gsxLvar = -1, shedLvar = -1, fluidLvar = -1;
+static int forceLvar = -1, gsxLvar = -1, shedLvar = -1, fluidLvar = -1, flexLLvar = -1, flexRLvar = -1;
 enum { WC_NONE, WC_SNOW, WC_DEICED, WC_FROST };
 static int wingCover = -1;          // -1 = not decided yet (first frame after loading)
 static double blend = 0;            // 0 = white snow, 1 = de-iced slush
@@ -1209,10 +1209,16 @@ static void snowUpdate(double dt) {
 		nSnow += objSnow[b].id != 0; nDeice += objDeice[b].id != 0; nFrost += objFrost[b].id != 0;
 	}
 
+	// the Fenix wing flex (0..100; our objects are shaped for 25) - shown in the status to check the fit
+	if (flexLLvar < 0) flexLLvar = (int)fsVarsRegisterLVar("A320_Wing_Flex_L");
+	if (flexRLvar < 0) flexRLvar = (int)fsVarsRegisterLVar("A320_Wing_Flex_R");
+	double flexL = -1, flexR = -1;
+	if (flexLLvar >= 0) fsVarsLVarGet(flexLLvar, uNumber, &flexL);
+	if (flexRLvar >= 0) fsVarsLVarGet(flexRLvar, uNumber, &flexR);
 	static const char* names[] = {"none", "snow", "de-iced slush", "frost"};
 	if (!variant) snprintf(snowState, sizeof(snowState), "off (aircraft not supported)");
-	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; frost %.0f/%.0f s; objects snow %d/4 frost %d/4 fluid %d/4; last: %s",
-	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, frostGrow, G.frostRegrowS, nSnow, nFrost, nDeice, lastChange);
+	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; frost %.0f/%.0f s; objects snow %d/4 frost %d/4 fluid %d/4; wing flex L %.1f R %.1f; last: %s",
+	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, frostGrow, G.frostRegrowS, nSnow, nFrost, nDeice, flexL, flexR, lastChange);
 }
 
 
