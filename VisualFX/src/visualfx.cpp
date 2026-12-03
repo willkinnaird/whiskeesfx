@@ -177,6 +177,7 @@ enum Flag { F_WET, F_DRY, F_RAINING, F_GROUND, F_AIR, F_TOUCHDOWN, F_ALWAYS, F_N
 struct EffectDef {
 	char name[48];
 	char guid[48];
+	char node[64] = "";          // 3 Dec: attach to this node of the aircraft model (e.g. a Fenix wing bone); "" = the aircraft
 	Anchor anchor = A_REF;
 	double off[3] = {0, 0, 0};
 	Cond conds[8];
@@ -298,6 +299,7 @@ static void setGlobal(const char* key, const char* val) {
 
 static void setEffect(EffectDef& d, const char* key, const char* val) {
 	if (streq(key, "guid")) { scopy(d.guid, val, sizeof(d.guid)); d.setMask |= S_GUID; }
+	else if (streq(key, "node")) scopy(d.node, val, sizeof(d.node));
 	else if (streq(key, "on")) { d.on = strtod(val, nullptr) > 0; d.setMask |= S_ON; }
 	else if (streq(key, "offset")) { parseVec(val, d.off); d.setMask |= S_OFFSET; }
 	else if (streq(key, "engine_params")) { d.engineParams = strtod(val, nullptr) > 0; d.setMask |= S_EP; }
@@ -429,7 +431,7 @@ static void parseIni(const char* text) {
 		EffectDef& d = defs[i];
 		unsigned h = 2166136261u;
 		auto mix = [&](const char* t) { for (; *t; t++) h = (h ^ (unsigned char)*t) * 16777619u; h = (h ^ 0xff) * 16777619u; };
-		mix(d.guid);
+		mix(d.guid); mix(d.node);
 		for (int k = 0; k < d.nParams; k++) { mix(pNameOf(d, k)); mix(pExprOf(d, k)); }
 		h ^= d.engineParams ? 0x5bd1e995u : 0;
 		d.sig = h;
@@ -597,7 +599,7 @@ static void driveInst(int di, int k, Inst& in, const EffectDef& d, bool want, Fs
 			if (!in.warnedDials) { LOG("%s: %d dials, the sim takes %d - the last %d are not sent", d.name, np, cap, np - cap); in.warnedDials = true; }
 			np = cap;
 		}
-		in.id = fsVfxSpawnOnSimObject(d.guid, SIM_OBJECT_ID_USER, nullptr, off, pbh, -1.f, np ? params : nullptr, np);
+		in.id = fsVfxSpawnOnSimObject(d.guid, SIM_OBJECT_ID_USER, d.node[0] ? d.node : nullptr, off, pbh, -1.f, np ? params : nullptr, np);
 		if (in.id == FSVFXID_NULL) {
 			in.failures++;
 			in.retry = in.failures < 5 ? 2.0 : 30.0;
