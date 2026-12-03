@@ -37,11 +37,11 @@ FILM = [0.48, 0.86, 0.38, 0.30]   # 29 Nov: subtler (was [0.30, 1.00, 0.20, 0.42
 RUNS = [0.32, 0.74, 0.26, 0.42]   # (was [0.15, 0.85, 0.10, 0.55])
 SLUSH_WHITE = [0.88, 0.92, 0.80, 1.0]
 FROST_HAZE = [0.86, 0.89, 0.94, 0.42]       # thin, slightly cool white, see-through
-FROST_GLITTER = [0.97, 0.98, 1.00, 1.0]     # mirror-like ice crystals: low roughness, part metallic -> bright glints
+FROST_GLITTER = [0.97, 0.98, 1.00, 0.5]     # mirror-like ice crystals: low roughness, part metallic -> bright glints
 FROST_H = 0.024          # haze height above the wing skin before the module's -2 cm (snow_object_dy): ~4 mm up
-GLITTER_PER_M2 = 260     # flecks per square metre
+GLITTER_PER_M2 = 1300    # flecks per square metre (3 Dec: 5x more, 10x smaller)
 
-def glitter(T, per_m2, seed, size=(0.008, 0.018), tilt_deg=35, lift=0.0015):
+def glitter(T, per_m2, seed, size=(0.0008, 0.0018), tilt_deg=35, lift=0.0015):
     """tiny flat triangles scattered over surface T, each tilted randomly up to tilt_deg off the surface normal"""
     rng = np.random.default_rng(seed)
     e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]

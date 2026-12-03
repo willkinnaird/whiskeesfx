@@ -146,8 +146,9 @@ struct Global {
 	// frame-to-frame steps used by snow_object_lead). Live; negative moves it back.
 	double snowLeadMs = 0;   // 3 Dec: 0 looked best in testing
 	// 3 Dec: the objects can't be kept perfectly on a moving aircraft, so they sink away (fade) once it moves faster
-	// than snow_object_move_kt, over snow_object_move_fade seconds, and come back the same way once it has stopped.
-	double moveKt = 3, moveFadeS = 10;
+	// than snow_object_move_kt, over snow_object_move_fade seconds. They only come back after the aircraft has been
+	// stopped for snow_object_move_return seconds with the temperature still below frost_object_temp.
+	double moveKt = 3, moveFadeS = 10, moveReturnS = 300;
 	// Frost on the wings (2 Dec): parked below frost_object_temp with no snow falling. There when you load in (as if the
 	// aircraft stood overnight); after it has gone it builds up again over frost_object_regrow seconds parked in the cold.
 	double frostObject = 1;       // 1 = on, 0 = off
@@ -292,7 +293,7 @@ static void setGlobal(const char* key, const char* val) {
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
 		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce}, {"deice_delay", &G.deiceDelayS},
 		{"frost_object", &G.frostObject}, {"frost_object_temp", &G.frostTempC}, {"frost_object_regrow", &G.frostRegrowS}, {"frost_force", &G.frostForce},
-		{"snow_object_lead", &G.snowLead}, {"snow_object_sync", &G.snowSync}, {"snow_object_lead_ms", &G.snowLeadMs}, {"snow_object_move_kt", &G.moveKt}, {"snow_object_move_fade", &G.moveFadeS},
+		{"snow_object_lead", &G.snowLead}, {"snow_object_sync", &G.snowSync}, {"snow_object_lead_ms", &G.snowLeadMs}, {"snow_object_move_kt", &G.moveKt}, {"snow_object_move_fade", &G.moveFadeS}, {"snow_object_move_return", &G.moveReturnS},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 		{"angle_scale", &G.angleScale},
 		{"max_dials", &G.maxDials},
@@ -1235,10 +1236,13 @@ static void snowUpdate(double dt) {
 	if (fluidLvar >= 0) fsVarsLVarSet(fluidLvar, uNumber, wingCover == WC_DEICED ? 1 : 0);   // de-icing fluid on the wing
 
 	// hidden while moving (see moveKt): 0 = shown, 1 = fully sunk away
-	static double moveHide = 0;
+	static double moveHide = 0, stoppedFor = 0;
 	double mf = __builtin_fmax(0.5, G.moveFadeS);
-	if (G.moveKt > 0 && sim.gs > G.moveKt) moveHide = __builtin_fmin(1.0, moveHide + dt / mf);
-	else if (G.moveKt <= 0 || sim.gs < __builtin_fmin(1.0, G.moveKt * 0.5)) moveHide = __builtin_fmax(0.0, moveHide - dt / mf);
+	bool moving = G.moveKt > 0 && sim.gs > G.moveKt;
+	stoppedFor = (sim.onGround && sim.gs < __builtin_fmin(1.0, G.moveKt * 0.5)) ? stoppedFor + dt : 0;
+	if (moving) moveHide = __builtin_fmin(1.0, moveHide + dt / mf);
+	else if (G.moveKt <= 0 || wingCover == WC_NONE || gsxActive || (stoppedFor >= G.moveReturnS && temp < G.frostTempC))
+		moveHide = __builtin_fmax(0.0, moveHide - dt / mf);   // back after a long stop in the cold (or nothing to hide)
 	bool on = variant && G.enabled > 0 && G.snowObject > 0 && wingCover != WC_NONE;
 	bool onFrost = variant && G.enabled > 0 && G.frostObject > 0 && wingCover != WC_NONE;
 	int white = wingCover == WC_DEICED ? under : wingCover;   // the white covering showing (fading out while de-icing)
