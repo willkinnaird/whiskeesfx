@@ -101,6 +101,7 @@ func (a *App) state(full bool) map[string]any {
 			"sourceIni": a.sourcePath(), "workDir": a.cfg.WorkDir, "community": a.cfg.Community, "repo": a.cfg.Repo,
 			"pkgModule": a.pkgMod, "pkgEffects": a.pkgFx, "welcomed": a.cfg.Welcomed,
 			"workDirOK": a.workOK, "communityOK": a.commOK,
+			"compact": a.cfg.Compact, "accepted": a.cfg.AcceptedTerms == termsVersion, "edition": edition,
 		},
 	}
 	if full {
@@ -289,11 +290,18 @@ func routes() *http.ServeMux {
 		}
 		app.mu.Lock()
 		defer app.mu.Unlock()
-		if v, ok := b["view"].(string); ok && (v == "suite" || v == "camera" || v == "lighting" || v == "home" || v == "basic" || v == "advanced" || v == "profiles" || v == "settings") {
+		if v, ok := b["view"].(string); ok && (v == "fx" || v == "advanced" || v == "profiles" || v == "settings") {
 			app.cfg.View = v
 		}
 		if v, ok := b["githubToken"].(string); ok && app.cfg.DevMode {
 			app.cfg.GitHubToken = strings.TrimSpace(v)
+		}
+		if v, ok := b["compact"].(bool); ok {
+			app.cfg.Compact = v
+			go sizeWindow(v)
+		}
+		if v, ok := b["acceptTerms"].(bool); ok && v {
+			app.cfg.AcceptedTerms = termsVersion
 		}
 		if v, ok := b["theme"].(string); ok && (v == "auto" || v == "light" || v == "dark") {
 			app.cfg.Theme = v
@@ -316,7 +324,7 @@ func routes() *http.ServeMux {
 		if v, ok := b["repo"].(string); ok && strings.Count(v, "/") == 1 {
 			app.cfg.Repo = strings.TrimSpace(v)
 		}
-		if v, ok := b["sourceIni"].(string); ok {
+		if v, ok := b["sourceIni"].(string); ok && isDev() {
 			v = strings.TrimSpace(v)
 			if v == "" || v == filepath.Join(defaultsDir(), "visualfx.ini") {
 				app.cfg.SourceIni, app.cfg.DevMode = "", false
@@ -338,6 +346,9 @@ func routes() *http.ServeMux {
 		return nil
 	})
 	post("/api/update/apply", func(r *http.Request) error {
+		if isDev() {
+			return errf("This is your personal build, so it doesn't update itself to the public one. Build a new personal one instead.")
+		}
 		go func() {
 			setBusy("Updating…")
 			err := app.applyUpdate(setProgress)
@@ -666,10 +677,11 @@ func (e strErr) Error() string { return string(e) }
 func errf(s string) error      { return strErr(s) }
 
 func viewOr(v string) string {
-	if v == "" {
-		return "suite"
+	switch v {
+	case "advanced", "profiles", "settings":
+		return v
 	}
-	return v
+	return "fx" // the home screen (older names: suite, home, basic, camera, lighting)
 }
 
 func themeOr(t string) string {

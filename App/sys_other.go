@@ -32,3 +32,5 @@ func quitTray()             { close(quitCh) }
 
 func setOnTop(on bool)              {}
 func applyOnTopSoon(on func() bool) {}
+
+func sizeWindow(compact bool) {}

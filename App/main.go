@@ -116,7 +116,7 @@ func main() {
 	}
 	runTray(TrayMenu{
 		Open:     showWindow,
-		Basic:    func() { setView("basic"); showWindow() },
+		Basic:    func() { setView("fx"); showWindow() },
 		Advanced: func() { setView("advanced"); showWindow() },
 		Pause: func() {
 			app.mu.Lock()
@@ -136,7 +136,8 @@ func main() {
 	shutdown()
 }
 
-func onTopSetting() bool { app.mu.Lock(); defer app.mu.Unlock(); return app.cfg.OnTop }
+func onTopSetting() bool   { app.mu.Lock(); defer app.mu.Unlock(); return app.cfg.OnTop }
+func compactSetting() bool { app.mu.Lock(); defer app.mu.Unlock(); return app.cfg.Compact }
 
 // showWindow opens (or brings forward) the settings window and applies "always on top".
 func showWindow() { openWindow(url); applyOnTopSoon(onTopSetting) }

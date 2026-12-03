@@ -49,6 +49,8 @@ type Config struct {
 	KeepInTray    bool                     `json:"keepInTray"`
 	AutoUpdate    bool                     `json:"autoUpdate"`
 	DevMode       bool                     `json:"devMode"`
+	Compact       bool                     `json:"compact"`               // the small side window instead of the full one
+	AcceptedTerms string                   `json:"acceptedTerms"`         // version of the disclaimer accepted on first run
 	TypeDefault   map[string]string        `json:"typeDefault,omitempty"` // aircraft type -> profile used when nothing is assigned
 	FeedbackURL   string                   `json:"feedbackUrl,omitempty"` // developer override for the feedback webhook
 	GitHubToken   string                   `json:"githubToken,omitempty"` // developer only: lets Publish write official profiles to the repo
@@ -210,6 +212,15 @@ func (a *App) load() {
 	if a.cfg.SourceIni == "" && !fileExists(filepath.Join(defaultsDir(), "visualfx.ini")) && fileExists(devMaster) {
 		a.cfg.SourceIni = devMaster
 		a.cfg.DevMode = true
+	}
+	// Two builds (3 Dec): the personal one (edition "dev") always works from the master settings file when it's on
+	// this PC; the public one never has developer mode, whatever an old config says.
+	if isDev() {
+		if a.cfg.SourceIni == "" && fileExists(devMaster) {
+			a.cfg.SourceIni, a.cfg.DevMode = devMaster, true
+		}
+	} else {
+		a.cfg.SourceIni, a.cfg.DevMode = "", false // (the token is left alone: only the personal build ever uses it)
 	}
 	ensureDefaults()
 	a.saveConfig()

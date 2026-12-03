@@ -81,7 +81,7 @@ func openWindow(url string) {
 		c := exec.Command(e,
 			"--app="+url,
 			"--user-data-dir="+uiProfileDir(),
-			"--window-size=1280,860",
+			"--window-size="+windowSize(),
 			"--no-first-run", "--no-default-browser-check",
 			"--disable-gpu", // drawn by the CPU: the window never takes any graphics memory from the sim
 			"--hide-crash-restore-bubble",
@@ -473,4 +473,38 @@ func applyOnTopSoon(on func() bool) {
 			}
 		}
 	}()
+}
+
+// windowSize: the full window, or the compact side window (3 Dec).
+func windowSize() string {
+	if compactSetting() {
+		return "440,900"
+	}
+	return "1280,860"
+}
+
+var pGetDpiForWindow = user32.NewProc("GetDpiForWindow")
+
+// sizeWindow switches the open window between full and compact, keeping its top-left corner where it is.
+func sizeWindow(compact bool) {
+	h := findAppWindow()
+	if h == 0 {
+		return
+	}
+	w, ht := 1280, 860
+	if compact {
+		w, ht = 440, 900
+	}
+	dpi := uintptr(96)
+	if pGetDpiForWindow.Find() == nil {
+		if d, _, _ := pGetDpiForWindow.Call(h); d != 0 {
+			dpi = d
+		}
+	}
+	w, ht = w*int(dpi)/96, ht*int(dpi)/96
+	if r, _, _ := pIsIconic.Call(h); r != 0 {
+		pShowWindow.Call(h, 9) // SW_RESTORE
+	}
+	pShowWindow.Call(h, 9)                                                        // un-maximise, or the new size is ignored
+	pSetWindowPos.Call(h, 0, 0, 0, uintptr(w), uintptr(ht), 0x0002|0x0004|0x0010) // NOMOVE | NOZORDER | NOACTIVATE
 }

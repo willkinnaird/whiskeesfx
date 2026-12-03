@@ -11,7 +11,8 @@ VisualFX
   Live status:    ...\whiskeesfx-visualfx\work\status.txt
   VisualFX\tools\                       Python generators for the custom effect XML (make_wfx.py = all v12 effects)
   VisualFX\RESEARCH.md                  when each effect happens in real life, with sources
-  App\WhiskeesFX.exe                   the WhiskeesFX app (settings, updates, status) - the only app build to keep
+  App\WhiskeesFX.exe                   your personal build of the app (developer tools; doesn't update itself)
+  App\Public\WhiskeesFX.exe            the public build, the same as the GitHub release: give this one to testers
 
 v12 (19 Nov 2026): every effect is a WhiskeesFX custom effect (WFX_Mist, WFX_Trail, WFX_Droplets, WFX_HeatHaze,
 WingWater) with ~40 live dials each: speed, cone angles, gravity, drag, wind, corkscrew, size/growth, life, fade
