@@ -574,9 +574,7 @@ function renderSettings() {
 // Snow lying on the wings and GSX de-icing fluid (Fenix A319 / A320 / A321): module settings, global keys.
 const WING_SLIDERS = [
   ["snow_object_dy", "Height on the wing", -10, 10, 1, 100, "cm", 0],
-  ["snow_object_sync", "Testing: when it's moved (0 old, 1 after physics, 2 before, 3 after systems)", 0, 3, 1, 1, "", 1],
-  ["snow_object_lead_ms", "Testing: aim ahead (from speed and turn rate)", -50, 150, 5, 1, "ms", 30],
-  ["snow_object_lead", "Testing: extra frames ahead (old way, keep 0)", 0, 3, 0.25, 1, "frames", 0],
+  ["snow_object_move_kt", "Fades away once moving faster than (0 = never)", 0, 20, 1, 1, "kt", 3],
   ["deice_delay", "De-icing: fluid starts after", 0, 60, 1, 1, "s of spraying", 10],
   ["deice_blend", "De-icing: snow to fluid over", 10, 180, 5, 1, "s", 60],
   ["snow_object_shed_kt", "Take-off: starts blowing off at", 30, 120, 5, 1, "kt", 60],

@@ -144,7 +144,10 @@ struct Global {
 	double snowSync = 1;
 	// 3 Dec (2): aim ahead by this many milliseconds, from the aircraft's own speed and turn rate (smooth, unlike the
 	// frame-to-frame steps used by snow_object_lead). Live; negative moves it back.
-	double snowLeadMs = 30;
+	double snowLeadMs = 0;   // 3 Dec: 0 looked best in testing
+	// 3 Dec: the objects can't be kept perfectly on a moving aircraft, so they sink away (fade) once it moves faster
+	// than snow_object_move_kt, over snow_object_move_fade seconds, and come back the same way once it has stopped.
+	double moveKt = 3, moveFadeS = 10;
 	// Frost on the wings (2 Dec): parked below frost_object_temp with no snow falling. There when you load in (as if the
 	// aircraft stood overnight); after it has gone it builds up again over frost_object_regrow seconds parked in the cold.
 	double frostObject = 1;       // 1 = on, 0 = off
@@ -289,7 +292,7 @@ static void setGlobal(const char* key, const char* val) {
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
 		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce}, {"deice_delay", &G.deiceDelayS},
 		{"frost_object", &G.frostObject}, {"frost_object_temp", &G.frostTempC}, {"frost_object_regrow", &G.frostRegrowS}, {"frost_force", &G.frostForce},
-		{"snow_object_lead", &G.snowLead}, {"snow_object_sync", &G.snowSync}, {"snow_object_lead_ms", &G.snowLeadMs},
+		{"snow_object_lead", &G.snowLead}, {"snow_object_sync", &G.snowSync}, {"snow_object_lead_ms", &G.snowLeadMs}, {"snow_object_move_kt", &G.moveKt}, {"snow_object_move_fade", &G.moveFadeS},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 		{"angle_scale", &G.angleScale},
 		{"max_dials", &G.maxDials},
@@ -1231,6 +1234,11 @@ static void snowUpdate(double dt) {
 	if (fluidLvar < 0) fluidLvar = (int)fsVarsRegisterLVar("WFX_WING_FLUID");
 	if (fluidLvar >= 0) fsVarsLVarSet(fluidLvar, uNumber, wingCover == WC_DEICED ? 1 : 0);   // de-icing fluid on the wing
 
+	// hidden while moving (see moveKt): 0 = shown, 1 = fully sunk away
+	static double moveHide = 0;
+	double mf = __builtin_fmax(0.5, G.moveFadeS);
+	if (G.moveKt > 0 && sim.gs > G.moveKt) moveHide = __builtin_fmin(1.0, moveHide + dt / mf);
+	else if (G.moveKt <= 0 || sim.gs < __builtin_fmin(1.0, G.moveKt * 0.5)) moveHide = __builtin_fmax(0.0, moveHide - dt / mf);
 	bool on = variant && G.enabled > 0 && G.snowObject > 0 && wingCover != WC_NONE;
 	bool onFrost = variant && G.enabled > 0 && G.frostObject > 0 && wingCover != WC_NONE;
 	int white = wingCover == WC_DEICED ? under : wingCover;   // the white covering showing (fading out while de-icing)
@@ -1245,9 +1253,10 @@ static void snowUpdate(double dt) {
 		snprintf(tSnow, sizeof(tSnow), "WhiskeesFX Snow Wings %s %d", variant ? variant : "", b + 1);
 		snprintf(tDeice, sizeof(tDeice), "WhiskeesFX Deiced Wings %s %d", variant ? variant : "", b + 1);
 		snprintf(tFrost, sizeof(tFrost), "WhiskeesFX Frost Wings %s %d", variant ? variant : "", b + 1);
-		objShow(objSnow[b], tSnow, __builtin_fmin(S, S * p + S * shed), on && white == WC_SNOW && p < 1);
-		objShow(objFrost[b], tFrost, __builtin_fmin(S, S * p + S * shed), onFrost && white == WC_FROST && p < 1);
-		objShow(objDeice[b], tDeice, __builtin_fmin(S, S * (1 - p) + S * shed), on && wingCover == WC_DEICED);
+		double mh = S * moveHide;
+		objShow(objSnow[b], tSnow, __builtin_fmin(S, S * p + S * shed + mh), on && white == WC_SNOW && p < 1);
+		objShow(objFrost[b], tFrost, __builtin_fmin(S, S * p + S * shed + mh), onFrost && white == WC_FROST && p < 1);
+		objShow(objDeice[b], tDeice, __builtin_fmin(S, S * (1 - p) + S * shed + mh), on && wingCover == WC_DEICED);
 		nSnow += objSnow[b].id != 0; nDeice += objDeice[b].id != 0; nFrost += objFrost[b].id != 0;
 	}
 
@@ -1259,8 +1268,8 @@ static void snowUpdate(double dt) {
 	if (flexRLvar >= 0) fsVarsLVarGet(flexRLvar, uNumber, &flexR);
 	static const char* names[] = {"none", "snow", "de-iced slush", "frost"};
 	if (!variant) snprintf(snowState, sizeof(snowState), "off (aircraft not supported)");
-	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; frost %.0f/%.0f s; objects snow %d/4 frost %d/4 fluid %d/4; wing flex L %.1f R %.1f; frame %.1f ms +-%.1f; last: %s",
-	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, frostGrow, G.frostRegrowS, nSnow, nFrost, nDeice, flexL, flexR, dtAvg * 1000, dtJit * 1000, lastChange);
+	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; frost %.0f/%.0f s; objects snow %d/4 frost %d/4 fluid %d/4; wing flex L %.1f R %.1f; hidden (moving) %.0f%%; frame %.1f ms +-%.1f; last: %s",
+	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, frostGrow, G.frostRegrowS, nSnow, nFrost, nDeice, flexL, flexR, moveHide * 100, dtAvg * 1000, dtJit * 1000, lastChange);
 }
 
 
