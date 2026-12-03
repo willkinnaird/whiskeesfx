@@ -142,6 +142,9 @@ struct Global {
 	// When in the frame the objects are moved (live): 0 = end of frame (old, a frame late), 1 = after the physics update
 	// (default), 2 = before the physics update, 3 = after the systems update.
 	double snowSync = 1;
+	// 3 Dec (2): aim ahead by this many milliseconds, from the aircraft's own speed and turn rate (smooth, unlike the
+	// frame-to-frame steps used by snow_object_lead). Live; negative moves it back.
+	double snowLeadMs = 30;
 	// Frost on the wings (2 Dec): parked below frost_object_temp with no snow falling. There when you load in (as if the
 	// aircraft stood overnight); after it has gone it builds up again over frost_object_regrow seconds parked in the cold.
 	double frostObject = 1;       // 1 = on, 0 = off
@@ -285,7 +288,7 @@ static void setGlobal(const char* key, const char* val) {
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
 		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce}, {"deice_delay", &G.deiceDelayS},
 		{"frost_object", &G.frostObject}, {"frost_object_temp", &G.frostTempC}, {"frost_object_regrow", &G.frostRegrowS}, {"frost_force", &G.frostForce},
-		{"snow_object_lead", &G.snowLead}, {"snow_object_sync", &G.snowSync},
+		{"snow_object_lead", &G.snowLead}, {"snow_object_sync", &G.snowSync}, {"snow_object_lead_ms", &G.snowLeadMs},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 		{"angle_scale", &G.angleScale},
 		{"max_dials", &G.maxDials},
@@ -962,7 +965,8 @@ static double iniTimer = 0, fileTimer = 0;
 static HANDLE hSC = 0;
 enum { DEF_POSE = 1, REQ_SNOW_DEL = 99, REQ_SNOW = 100, REQ_DEICE = 110, REQ_FROST = 120 };   // + band index
 struct Pose { double lat, lon, alt, pitch, bank, hdg; };
-static FsAVarId vLat, vLon, vAlt, vPitch, vBank, vHdg, vTemp;
+static FsAVarId vLat, vLon, vAlt, vPitch, vBank, vHdg, vTemp, vVelX, vVelY, vVelZ;
+static FsUnitId uFtps;
 static FsUnitId uRad, uCelsius;
 // Two objects: the white snow ("WhiskeesFX Snow Wings A3xx") and, after GSX de-icing, fluid-soaked slush
 // ("WhiskeesFX Deiced Wings A3xx"). Neither can turn see-through, so they fade by SINKING into the wing: the patches
@@ -1011,6 +1015,10 @@ static void scInit() {
 	vBank = fsVarsGetAVarId("PLANE BANK DEGREES");
 	vHdg = fsVarsGetAVarId("PLANE HEADING DEGREES TRUE");
 	vTemp = fsVarsGetAVarId("AMBIENT TEMPERATURE");
+	vVelX = fsVarsGetAVarId("VELOCITY WORLD X");   // east (ft/s)
+	vVelY = fsVarsGetAVarId("VELOCITY WORLD Y");   // up
+	vVelZ = fsVarsGetAVarId("VELOCITY WORLD Z");   // north
+	uFtps = fsVarsGetUnitId("Feet per second");
 	if (SimConnect_Open(&hSC, "WhiskeesFX AeroFX", nullptr, 0, 0, 0) != S_OK) { hSC = 0; LOG("SimConnect open failed - no snow object"); return; }
 	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE LATITUDE", "radians", SIMCONNECT_DATATYPE_FLOAT64);
 	SimConnect_AddToDataDefinition(hSC, DEF_POSE, "PLANE LONGITUDE", "radians", SIMCONNECT_DATATYPE_FLOAT64);
@@ -1025,8 +1033,12 @@ static void scInit() {
 // how far the aircraft moved last frame (smoothed), for placing the objects ahead - see snowLead
 static Pose poseStep = {0, 0, 0, 0, 0, 0};
 static double wrapPi(double a) { while (a > 3.141592653589793) a -= 6.283185307179586; while (a < -3.141592653589793) a += 6.283185307179586; return a; }
+static double angRate[3] = {0, 0, 0};   // pitch, bank, heading rates (rad/s), smoothed
+static double dtAvg = 0.016, dtJit = 0;   // frame time and its wobble, for the status
 static void trackPose() {
 	static Pose prev; static bool have = false;
+	static double lastT = -1; double now = simTime;
+	double fdt = lastT < 0 ? 0 : now - lastT; lastT = now;
 	Pose q;
 	q.lat = aget(vLat, uRad); q.lon = aget(vLon, uRad); q.alt = aget(vAlt, uFeet);
 	q.pitch = aget(vPitch, uRad); q.bank = aget(vBank, uRad); q.hdg = aget(vHdg, uRad);
@@ -1034,8 +1046,14 @@ static void trackPose() {
 		Pose d = {q.lat - prev.lat, q.lon - prev.lon, q.alt - prev.alt, wrapPi(q.pitch - prev.pitch), wrapPi(q.bank - prev.bank), wrapPi(q.hdg - prev.hdg)};
 		// a jump (slew, teleport, pause) is not motion: forget it
 		bool jump = __builtin_fabs(d.lat) > 3e-6 || __builtin_fabs(d.lon) > 3e-6 || __builtin_fabs(d.alt) > 30 || __builtin_fabs(d.hdg) > 0.2;
-		if (jump) poseStep = Pose{0, 0, 0, 0, 0, 0};
-		else {
+		if (jump) { poseStep = Pose{0, 0, 0, 0, 0, 0}; angRate[0] = angRate[1] = angRate[2] = 0; }
+		else if (fdt > 1e-4 && fdt < 0.2) {
+			double a = 1 - __builtin_exp(-fdt / 0.12);   // ~0.12 s smoothing of the turn rate
+			double r[3] = {d.pitch / fdt, d.bank / fdt, d.hdg / fdt};
+			for (int k = 0; k < 3; k++) angRate[k] += (r[k] - angRate[k]) * a;
+			dtAvg += (fdt - dtAvg) * 0.05; dtJit += (__builtin_fabs(fdt - dtAvg) - dtJit) * 0.05;
+		}
+		if (!jump) {
 			const double k = 0.5;   // light smoothing: frame times jitter
 			poseStep.lat += (d.lat - poseStep.lat) * k; poseStep.lon += (d.lon - poseStep.lon) * k; poseStep.alt += (d.alt - poseStep.alt) * k;
 			poseStep.pitch += (d.pitch - poseStep.pitch) * k; poseStep.bank += (d.bank - poseStep.bank) * k; poseStep.hdg += (d.hdg - poseStep.hdg) * k;
@@ -1049,6 +1067,15 @@ static Pose aircraftPose(double sink) {
 	Pose q;
 	q.lat = aget(vLat, uRad); q.lon = aget(vLon, uRad); q.alt = aget(vAlt, uFeet);
 	q.pitch = aget(vPitch, uRad); q.bank = aget(vBank, uRad); q.hdg = aget(vHdg, uRad);
+	double ms = G.snowLeadMs;
+	if (ms != 0) {   // time-based: speed from the sim, turn rate smoothed
+		double t = ms / 1000.0, ft = 0.3048;
+		double vx = aget(vVelX, uFtps), vy = aget(vVelY, uFtps), vz = aget(vVelZ, uFtps);
+		q.lat += vz * ft * t / 6378137.0;
+		q.lon += vx * ft * t / (6378137.0 * __builtin_cos(q.lat));
+		q.alt += vy * t;
+		q.pitch += angRate[0] * t; q.bank += angRate[1] * t; q.hdg = wrapPi(q.hdg + angRate[2] * t);
+	}
 	double L = G.snowLead;
 	if (L != 0) {
 		q.lat += poseStep.lat * L; q.lon += poseStep.lon * L; q.alt += poseStep.alt * L;
@@ -1217,8 +1244,8 @@ static void snowUpdate(double dt) {
 	if (flexRLvar >= 0) fsVarsLVarGet(flexRLvar, uNumber, &flexR);
 	static const char* names[] = {"none", "snow", "de-iced slush", "frost"};
 	if (!variant) snprintf(snowState, sizeof(snowState), "off (aircraft not supported)");
-	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; frost %.0f/%.0f s; objects snow %d/4 frost %d/4 fluid %d/4; wing flex L %.1f R %.1f; last: %s",
-	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, frostGrow, G.frostRegrowS, nSnow, nFrost, nDeice, flexL, flexR, lastChange);
+	else snprintf(snowState, sizeof(snowState), "%s on the wings; blend %.2f shed %.2f; %.1f C snowing %d; GSX de-ice %.0f; regrow %.0f/%.0f s; frost %.0f/%.0f s; objects snow %d/4 frost %d/4 fluid %d/4; wing flex L %.1f R %.1f; frame %.1f ms +-%.1f; last: %s",
+	              names[wingCover < 0 ? 0 : wingCover], blend, shed, temp, snowing ? 1 : 0, gsx, regrow, G.snowRegrowS, frostGrow, G.frostRegrowS, nSnow, nFrost, nDeice, flexL, flexR, dtAvg * 1000, dtJit * 1000, lastChange);
 }
 
 
