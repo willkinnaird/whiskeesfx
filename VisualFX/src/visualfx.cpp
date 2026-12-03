@@ -118,9 +118,6 @@ struct Global {
 	double wetStart = 0.5;        // runway water assumed if it's already raining / wet when the flight loads
 	double engineX = 5.75, engineY = -1.6, engineZ = 1.0;   // engine position (m from reference point), x mirrored
 	double mainX = 3.8, mainZ = 0.0, noseZ = 16.9, groundY = -3.0;
-	// 3 Dec: moves effects marked tip=1 (wingtip vortices) per aircraft, e.g. from the sharklet top to the wingtip
-	// fence: set in an [aircraft.*] section. x is outboard (mirrored), y up, z forward.
-	double tipDx = 0, tipDy = 0, tipDz = 0;
 	double touchdownSeconds = 1.5;
 	// Outer engines on four-engine aircraft (A380, 747). Engines 1 and 4 use these, 2 and 3 use engine_x/y/z.
 	double outerX = 0, outerY = -999, outerZ = -999;
@@ -191,7 +188,6 @@ struct EffectDef {
 	int nConds = 0;
 	bool engineParams = false;   // pass engineIndex/engineNumber graph params
 	bool on = true;
-	bool tip = false;            // 3 Dec: tip=1 adds wingtip_dx/dy/dz (at=sides only)
 	double rot[3] = {0, 0, 0};   // pitch bank heading, mirrored on the right-hand side
 	int pOff[48];                 // extra graph params: arena offsets of "name\0expression\0"  ({e} engine, {i} inboard sign)
 	int nParams = 0;
@@ -292,7 +288,6 @@ static void setGlobal(const char* key, const char* val) {
 		{"engine_x", &G.engineX}, {"engine_y", &G.engineY}, {"engine_z", &G.engineZ},
 		{"main_gear_x", &G.mainX}, {"main_gear_z", &G.mainZ}, {"nose_gear_z", &G.noseZ}, {"ground_y", &G.groundY},
 		{"touchdown_seconds", &G.touchdownSeconds},
-		{"wingtip_dx", &G.tipDx}, {"wingtip_dy", &G.tipDy}, {"wingtip_dz", &G.tipDz},
 		{"engine_outer_x", &G.outerX}, {"engine_outer_y", &G.outerY}, {"engine_outer_z", &G.outerZ},
 		{"snow_object", &G.snowObject}, {"snow_object_max_kt", &G.snowMaxKt}, {"snow_object_temp", &G.snowTempC},
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
@@ -309,7 +304,6 @@ static void setGlobal(const char* key, const char* val) {
 static void setEffect(EffectDef& d, const char* key, const char* val) {
 	if (streq(key, "guid")) { scopy(d.guid, val, sizeof(d.guid)); d.setMask |= S_GUID; }
 	else if (streq(key, "node")) scopy(d.node, val, sizeof(d.node));
-	else if (streq(key, "tip")) d.tip = strtod(val, nullptr) > 0;
 	else if (streq(key, "on")) { d.on = strtod(val, nullptr) > 0; d.setMask |= S_ON; }
 	else if (streq(key, "offset")) { parseVec(val, d.off); d.setMask |= S_OFFSET; }
 	else if (streq(key, "engine_params")) { d.engineParams = strtod(val, nullptr) > 0; d.setMask |= S_EP; }
@@ -1389,8 +1383,7 @@ extern "C" MSFS_CALLBACK void module_late_update(float dTime) {
 		case A_SIDES:
 			for (int w = 0; w < 2; w++) {
 				double side = w == 0 ? -1 : 1;
-				double tx = d.tip ? G.tipDx : 0, ty = d.tip ? G.tipDy : 0, tz = d.tip ? G.tipDz : 0;
-				FsVec3d p = {side * (o[0] + tx), o[1] + ty, o[2] + tz};
+				FsVec3d p = {side * o[0], o[1], o[2]};
 				driveInst(i, w, inst[i][w], d, d.on && evalConds(d, -1), p, -1, dt, w != 0);
 			}
 			break;
