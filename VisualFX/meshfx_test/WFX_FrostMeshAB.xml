@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+
+<SimBase.Document Type="AceXML" version="1,0">
+    <Descr>AceXML Document</Descr>
+    <WorldBase.Flight>
+        <VisualEffect.VisualEffect InstanceId="{EFC33ABF-6783-5949-9B36-29DB151C19DD}">
+            <Name>WFX_FrostMeshAB</Name>
+            <EmitterList>
+                <ObjectReference InstanceId="{7CD5F786-C76C-5DE9-B4B5-2B699E96B20D}" id="StaticMesh"/>
+            </EmitterList>
+        </VisualEffect.VisualEffect>
+        <VisualEffect.StaticMesh InstanceId="{7CD5F786-C76C-5DE9-B4B5-2B699E96B20D}">
+            <StaticMeshPosition>{00000000-0000-0000-0000-000000000000}, 0.000000, 0.000000, 0.000000</StaticMeshPosition>
+            <StaticMeshRotation>{00000000-0000-0000-0000-000000000000}, 0.000000, 0.000000, 0.000000</StaticMeshRotation>
+            <StaticMeshScale>{00000000-0000-0000-0000-000000000000}, 1.000000</StaticMeshScale>
+            <Material>{C9B539FC-90C1-52C5-8EA1-35AC572DB837}</Material>
+            <Mesh>{0104180C-E36A-50FA-8D91-697A60760E80}</Mesh>
+            <AfterburnerPower>{00000000-0000-0000-0000-000000000000}, 1.000000</AfterburnerPower>
+            <MaterialDiffuseColor>{00000000-0000-0000-0000-000000000000}, 255, 160, 60, 255</MaterialDiffuseColor>
+            <MaterialEmissiveColor>{00000000-0000-0000-0000-000000000000}, 255, 160, 60, 255</MaterialEmissiveColor>
+        </VisualEffect.StaticMesh>
+    </WorldBase.Flight>
+</SimBase.Document>

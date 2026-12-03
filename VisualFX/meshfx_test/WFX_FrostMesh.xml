@@ -15,6 +15,8 @@
             <StaticMeshScale>{00000000-0000-0000-0000-000000000000}, 1.000000</StaticMeshScale>
             <Material>{503F7552-30C3-5C47-B378-099FE7260CB0}</Material>
             <Mesh>{0104180C-E36A-50FA-8D91-697A60760E80}</Mesh>
+            <MaterialDiffuseColor>{00000000-0000-0000-0000-000000000000}, 230, 237, 247, 140</MaterialDiffuseColor>
+            <MaterialEmissiveColor>{00000000-0000-0000-0000-000000000000}, 0, 0, 0, 0</MaterialEmissiveColor>
         </VisualEffect.StaticMesh>
     </WorldBase.Flight>
 </SimBase.Document>
