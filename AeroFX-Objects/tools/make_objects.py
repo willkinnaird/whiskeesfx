@@ -76,13 +76,22 @@ def band(T, b):
     x = np.abs(T[:, :, 0].mean(axis=1))
     return T[(x >= BAND_EDGES[b]) & (x < BAND_EDGES[b + 1])]
 
-def write_object(out, name, title, parts):
+# 3 Dec (performance): objects with fine detail get a second, far-view model. The sim draws the full one only while the
+# band fills more than LOD_MIN_SIZE % of the screen; further away the details (frost glitter flecks, fluid runs) are
+# far too small to see anyway, so dropping them changes nothing you can see and saves most of the triangles.
+LOD_MIN_SIZE = 25
+
+def write_object(out, name, title, parts, far=None):
     d = os.path.join(out, "PackageSources", "SimObjects", "Misc", name)
     m = os.path.join(d, "model"); os.makedirs(m, exist_ok=True)
     write_gltf(parts, m, name)
+    lods = f'\t\t<LOD minSize="0" ModelFile="{name}.gltf"/>\n'
+    if far is not None:
+        write_gltf(far, m, name + "_far")
+        lods = f'\t\t<LOD minSize="{LOD_MIN_SIZE}" ModelFile="{name}.gltf"/>\n\t\t<LOD minSize="0" ModelFile="{name}_far.gltf"/>\n'
     w = lambda p, txt: open(p, "w", newline="\r\n").write(txt)
     w(os.path.join(m, "model.cfg"), "[models]\nnormal=Snow.xml\n")
-    w(os.path.join(m, "Snow.xml"), f'<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo version="1.1" guid="{{{str(uuid.uuid5(uuid.NAMESPACE_URL, "whiskeesfx/"+name)).upper()}}}">\n\t<LODS>\n\t\t<LOD minSize="0" ModelFile="{name}.gltf"/>\n\t</LODS>\n</ModelInfo>\n')
+    w(os.path.join(m, "Snow.xml"), f'<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo version="1.1" guid="{{{str(uuid.uuid5(uuid.NAMESPACE_URL, "whiskeesfx/"+name)).upper()}}}">\n\t<LODS>\n{lods}\t</LODS>\n</ModelInfo>\n')
     w(os.path.join(d, "sim.cfg"), f'''[Version]
 major=1
 minor=0
@@ -122,7 +131,8 @@ def obj(src, stab, out, t):
     for b in range(NBANDS):
         names.append(write_object(out, f"WFX_Deiced_Wings_{t}_{b+1}", f"WhiskeesFX Deiced Wings {t} {b+1}",
                                   [(band(film, b), FILM, 0.08, "WFX_FluidFilm"), (band(runs, b), RUNS, 0.05, "WFX_FluidRuns"),
-                                   (band(white, b), SLUSH_WHITE, 0.8, "WFX_SlushSnow")]))
+                                   (band(white, b), SLUSH_WHITE, 0.8, "WFX_SlushSnow")],
+                                  far=[(band(film, b), FILM, 0.08, "WFX_FluidFilm"), (band(white, b), SLUSH_WHITE, 0.8, "WFX_SlushSnow")]))
     # frost (2 Dec): parked below freezing with no snow falling - a thin see-through white haze over nearly the whole
     # top surface, with brighter, slightly raised crystal patches in it. Same height as the de-icing film.
     # 3 Dec: flat - a perfectly even film hugging the surface (no hump, no lumps) - and glittery: thousands of tiny
@@ -133,7 +143,8 @@ def obj(src, stab, out, t):
     for b in range(NBANDS):
         names.append(write_object(out, f"WFX_Frost_Wings_{t}_{b+1}", f"WhiskeesFX Frost Wings {t} {b+1}",
                                   [(band(haze, b), FROST_HAZE, 0.55, "WFX_FrostHaze"),
-                                   (band(flecks, b), FROST_GLITTER, 0.04, "WFX_FrostGlitter", 0.6)]))
+                                   (band(flecks, b), FROST_GLITTER, 0.04, "WFX_FrostGlitter", 0.6)],
+                                  far=[(band(haze, b), FROST_HAZE, 0.55, "WFX_FrostHaze")]))
     return names
 
 def main(a319, a321, stab, out):
@@ -150,7 +161,7 @@ def main(a319, a321, stab, out):
 ''' for n in names)
     os.makedirs(os.path.join(out, "PackageDefinitions"), exist_ok=True)
     open(os.path.join(out, "PackageDefinitions", "whiskeesfx-aerofx-objects.xml"), "w", newline="\r\n").write(f'''<?xml version="1.0" encoding="utf-8"?>
-<AssetPackage Version="0.1.0">
+<AssetPackage Version="0.2.0">
 	<ItemSettings>
 		<ContentType>SCENERY</ContentType>
 		<Title>WhiskeesFX AeroFX objects</Title>
