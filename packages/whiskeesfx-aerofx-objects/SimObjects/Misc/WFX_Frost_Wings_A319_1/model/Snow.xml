@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModelInfo version="1.1" guid="{FABEE88B-F05B-5464-A547-7B290D990CAD}">
+	<LODS>
+		<LOD minSize="25" ModelFile="WFX_Frost_Wings_A319_1.gltf"/>
+		<LOD minSize="0" ModelFile="WFX_Frost_Wings_A319_1_far.gltf"/>
+	</LODS>
+</ModelInfo>
+
