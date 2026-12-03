@@ -136,6 +136,9 @@ struct Global {
 	double deiceBlendS = 30;      // white snow -> de-iced slush over this many seconds of spraying
 	double snowTempC = 1;         // only below this temperature (C)
 	double snowDx = 0, snowDy = 0, snowDz = 0;   // fine-tune (m, aircraft axes: right, up, forward)
+	// 3 Dec: keep up with the aircraft. The objects' position lands a frame late, so they trail the wing when it moves or
+	// turns. Place them this many frames ahead, from how far the aircraft moved last frame (0 = off).
+	double snowLead = 1.0;
 	// Frost on the wings (2 Dec): parked below frost_object_temp with no snow falling. There when you load in (as if the
 	// aircraft stood overnight); after it has gone it builds up again over frost_object_regrow seconds parked in the cold.
 	double frostObject = 1;       // 1 = on, 0 = off
@@ -279,6 +282,7 @@ static void setGlobal(const char* key, const char* val) {
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
 		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce}, {"deice_delay", &G.deiceDelayS},
 		{"frost_object", &G.frostObject}, {"frost_object_temp", &G.frostTempC}, {"frost_object_regrow", &G.frostRegrowS}, {"frost_force", &G.frostForce},
+		{"snow_object_lead", &G.snowLead},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 		{"angle_scale", &G.angleScale},
 		{"max_dials", &G.maxDials},
@@ -1015,11 +1019,38 @@ static void scInit() {
 	LOG("SimConnect open (wing snow objects)");
 }
 
+// how far the aircraft moved last frame (smoothed), for placing the objects ahead - see snowLead
+static Pose poseStep = {0, 0, 0, 0, 0, 0};
+static double wrapPi(double a) { while (a > 3.141592653589793) a -= 6.283185307179586; while (a < -3.141592653589793) a += 6.283185307179586; return a; }
+static void trackPose() {
+	static Pose prev; static bool have = false;
+	Pose q;
+	q.lat = aget(vLat, uRad); q.lon = aget(vLon, uRad); q.alt = aget(vAlt, uFeet);
+	q.pitch = aget(vPitch, uRad); q.bank = aget(vBank, uRad); q.hdg = aget(vHdg, uRad);
+	if (have) {
+		Pose d = {q.lat - prev.lat, q.lon - prev.lon, q.alt - prev.alt, wrapPi(q.pitch - prev.pitch), wrapPi(q.bank - prev.bank), wrapPi(q.hdg - prev.hdg)};
+		// a jump (slew, teleport, pause) is not motion: forget it
+		bool jump = __builtin_fabs(d.lat) > 3e-6 || __builtin_fabs(d.lon) > 3e-6 || __builtin_fabs(d.alt) > 30 || __builtin_fabs(d.hdg) > 0.2;
+		if (jump) poseStep = Pose{0, 0, 0, 0, 0, 0};
+		else {
+			const double k = 0.5;   // light smoothing: frame times jitter
+			poseStep.lat += (d.lat - poseStep.lat) * k; poseStep.lon += (d.lon - poseStep.lon) * k; poseStep.alt += (d.alt - poseStep.alt) * k;
+			poseStep.pitch += (d.pitch - poseStep.pitch) * k; poseStep.bank += (d.bank - poseStep.bank) * k; poseStep.hdg += (d.hdg - poseStep.hdg) * k;
+		}
+	}
+	prev = q; have = true;
+}
+
 // the aircraft's pose plus the fine-tune offset; sink (m) lowers it into the wing
 static Pose aircraftPose(double sink) {
 	Pose q;
 	q.lat = aget(vLat, uRad); q.lon = aget(vLon, uRad); q.alt = aget(vAlt, uFeet);
 	q.pitch = aget(vPitch, uRad); q.bank = aget(vBank, uRad); q.hdg = aget(vHdg, uRad);
+	double L = G.snowLead;
+	if (L != 0) {
+		q.lat += poseStep.lat * L; q.lon += poseStep.lon * L; q.alt += poseStep.alt * L;
+		q.pitch += poseStep.pitch * L; q.bank += poseStep.bank * L; q.hdg = wrapPi(q.hdg + poseStep.hdg * L);
+	}
 	if (G.snowDx != 0 || G.snowDz != 0) {   // along the aircraft's axes (heading only - it's a ground effect)
 		double sh = __builtin_sin(q.hdg), ch = __builtin_cos(q.hdg);
 		double north = G.snowDz * ch - G.snowDx * sh, east = G.snowDz * sh + G.snowDx * ch;
@@ -1058,6 +1089,7 @@ static void objShow(WingObj& o, const char* title, double sink, bool want) {
 
 static void snowUpdate(double dt) {
 	if (!hSC) { scopy(snowState, "no SimConnect", sizeof(snowState)); return; }
+	trackPose();
 	static bool reqInit = false;
 	if (!reqInit) { for (int b = 0; b < NBANDS; b++) { objSnow[b].req = REQ_SNOW + b; objDeice[b].req = REQ_DEICE + b; objFrost[b].req = REQ_FROST + b; } reqInit = true; }
 	for (int b = 0; b < NBANDS; b++) {
