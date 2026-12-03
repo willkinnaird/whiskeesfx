@@ -138,7 +138,10 @@ struct Global {
 	double snowDx = 0, snowDy = 0, snowDz = 0;   // fine-tune (m, aircraft axes: right, up, forward)
 	// 3 Dec: keep up with the aircraft. The objects' position lands a frame late, so they trail the wing when it moves or
 	// turns. Place them this many frames ahead, from how far the aircraft moved last frame (0 = off).
-	double snowLead = 1.0;
+	double snowLead = 0;
+	// When in the frame the objects are moved (live): 0 = end of frame (old, a frame late), 1 = after the physics update
+	// (default), 2 = before the physics update, 3 = after the systems update.
+	double snowSync = 1;
 	// Frost on the wings (2 Dec): parked below frost_object_temp with no snow falling. There when you load in (as if the
 	// aircraft stood overnight); after it has gone it builds up again over frost_object_regrow seconds parked in the cold.
 	double frostObject = 1;       // 1 = on, 0 = off
@@ -282,7 +285,7 @@ static void setGlobal(const char* key, const char* val) {
 		{"snow_object_shed_kt", &G.snowShedKt}, {"snow_object_sink", &G.snowSinkM}, {"snow_object_regrow", &G.snowRegrowS},
 		{"deice_object", &G.deiceObject}, {"deice_blend", &G.deiceBlendS}, {"deice_force", &G.deiceForce}, {"deice_delay", &G.deiceDelayS},
 		{"frost_object", &G.frostObject}, {"frost_object_temp", &G.frostTempC}, {"frost_object_regrow", &G.frostRegrowS}, {"frost_force", &G.frostForce},
-		{"snow_object_lead", &G.snowLead},
+		{"snow_object_lead", &G.snowLead}, {"snow_object_sync", &G.snowSync},
 		{"snow_object_dx", &G.snowDx}, {"snow_object_dy", &G.snowDy}, {"snow_object_dz", &G.snowDz},
 		{"angle_scale", &G.angleScale},
 		{"max_dials", &G.maxDials},
@@ -966,7 +969,7 @@ static FsUnitId uRad, uCelsius;
 // shrink from their edges as they slide under the skin. On the take-off roll they sink between snow_object_shed_kt and
 // snow_object_max_kt (published as L:WFX_SNOW_SHED for the blow-off spray), then they are gone for good until the
 // aircraft has been parked in falling snow for snow_object_regrow seconds.
-struct WingObj { unsigned id = 0; bool pending = false; double retry = 0; char title[64] = ""; DWORD req = 0; };
+struct WingObj { unsigned id = 0; bool pending = false; double retry = 0; char title[64] = ""; DWORD req = 0; double sink = 0; };
 // Each covering is 4 spanwise bands (objects "... A319 1".."4", root to tip) so the GSX de-icing spreads outwards.
 enum { NBANDS = 4 };
 static WingObj objSnow[NBANDS], objDeice[NBANDS], objFrost[NBANDS];
@@ -1084,12 +1087,29 @@ static void objShow(WingObj& o, const char* title, double sink, bool want) {
 		}
 		return;
 	}
-	SimConnect_SetDataOnSimObject(hSC, DEF_POSE, o.id, 0, 0, sizeof(Pose), &q);
+	o.sink = sink;
+	if ((int)G.snowSync == 0) SimConnect_SetDataOnSimObject(hSC, DEF_POSE, o.id, 0, 0, sizeof(Pose), &q);
 }
+
+// Move every wing object onto the aircraft. Runs once a frame from the callback chosen by snow_object_sync.
+static void poseAll() {
+	if (!hSC) return;
+	trackPose();
+	for (int k = 0; k < 3 * NBANDS; k++) {
+		WingObj* o = k < NBANDS ? &objSnow[k] : k < 2 * NBANDS ? &objDeice[k - NBANDS] : &objFrost[k - 2 * NBANDS];
+		if (!o->id) continue;
+		Pose q = aircraftPose(o->sink);
+		SimConnect_SetDataOnSimObject(hSC, DEF_POSE, o->id, 0, 0, sizeof(Pose), &q);
+	}
+}
+static void poseFrom(int slot) { int m = (int)G.snowSync; if (m < 0 || m > 3) m = 1; if (m == slot) poseAll(); }
+extern "C" MSFS_CALLBACK void module_post_sim_physics_update(float) { poseFrom(1); }
+extern "C" MSFS_CALLBACK void module_pre_sim_physics_update(float) { poseFrom(2); }
+extern "C" MSFS_CALLBACK void module_post_sim_systems_update(float) { poseFrom(3); }
 
 static void snowUpdate(double dt) {
 	if (!hSC) { scopy(snowState, "no SimConnect", sizeof(snowState)); return; }
-	trackPose();
+	if ((int)G.snowSync == 0) trackPose();
 	static bool reqInit = false;
 	if (!reqInit) { for (int b = 0; b < NBANDS; b++) { objSnow[b].req = REQ_SNOW + b; objDeice[b].req = REQ_DEICE + b; objFrost[b].req = REQ_FROST + b; } reqInit = true; }
 	for (int b = 0; b < NBANDS; b++) {

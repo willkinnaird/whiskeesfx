@@ -519,7 +519,7 @@ func (a *App) groupOf(sec string) string {
 
 // wingKeys: the module's wing snow / de-icing settings shown in the app's "Snow and de-icing on the wings" card.
 var wingKeys = []string{"snow_object", "snow_object_dy", "snow_object_shed_kt", "snow_object_max_kt", "snow_object_regrow",
-	"deice_object", "deice_delay", "deice_blend", "frost_object", "frost_object_regrow", "snow_object_lead"}
+	"deice_object", "deice_delay", "deice_blend", "frost_object", "frost_object_regrow", "snow_object_lead", "snow_object_sync"}
 
 func isMarker(sec string) bool { return strings.HasPrefix(sec, "effect.mark_") }
 
