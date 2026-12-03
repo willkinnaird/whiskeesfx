@@ -15,7 +15,7 @@ from make_snow_patches import surface_patches, write_gltf   # smooth streaky pat
 ATTACH_WINGS = (0.0, 0.625, -3.903)
 # 3 Dec: the sim bends the Fenix wing with its flex bones (L:A320_Wing_Flex_L/R, default 25 % of the animation); the
 # surface is measured from the full-detail (LOD00) model posed at this flex. Replaces the old +18 cm tip-lift guess.
-WING_FLEX = float(os.environ.get("WFX_WING_FLEX", "0.25"))
+WING_FLEX = float(os.environ.get("WFX_WING_FLEX", "0.20"))   # 3 Dec: the sim shows 20 (status: wing flex L 20 R 20)
 # the Fenix tailplane (one part for every variant) hangs off 'Attach_Stabilizers' on each fuselage
 ATTACH_STABS = {"A319": (0.0, 1.846, -18.008), "A321": (0.0, 1.846, -22.815)}
 STAB_KEYS = ("Stabilizer_L", "Stabilizer_R", "Stabilizer_Elevator")
