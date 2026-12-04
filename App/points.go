@@ -32,9 +32,9 @@ const mistGUID = "{4D2A7C10-8E35-4B61-9F02-6A1C3E5B7D81}"
 
 var pointDefs = []PointDef{
 	{ID: "engine_centre", Label: "Engine · centre", Group: "Engine", Anchor: "engines", Kind: "globals", Globals: [3]string{"engine_x", "engine_y", "engine_z"}, Axes: "xyz", OutSign: -1,
-		Hint: "Look at the engine head-on: the dot belongs in the middle of the fan (the spinner)."},
-	{ID: "engine_top", Label: "Engine · top", Group: "Engine", Anchor: "engines", Kind: "stored", Store: "engine_radius", Axes: "y",
-		Hint: "Line it up with the top edge of the nacelle. If top and bottom both fit, the centre is right."},
+		Hint: "Look at the engine head-on: the dot belongs in the middle of the fan (the spinner). The other engine dots stay where they are when you move this one."},
+	{ID: "engine_top", Label: "Engine · top", Group: "Engine", Anchor: "engines", Kind: "stored", Store: "engine_top_h", Axes: "y",
+		Hint: "Line it up with the top edge of the nacelle. Top and bottom move separately."},
 	{ID: "engine_bottom", Label: "Engine · bottom", Group: "Engine", Anchor: "engines", Kind: "stored", Store: "engine_radius", Axes: "y",
 		Hint: "Line it up with the bottom edge of the nacelle. The ground vortex into the intake starts here."},
 	{ID: "intake_lip", Label: "Engine · intake lip", Group: "Engine", Anchor: "engines", Kind: "stored", Store: "intake_z", Axes: "z",
@@ -115,6 +115,10 @@ func storeDefault(p *Profile, key string) float64 {
 }
 
 func (a *App) storeValue(p *Profile, key string) float64 {
+	// the top of the nacelle used to share one radius with the bottom: until it's moved on its own, it still does
+	if key == "engine_top_h" && !a.hasStore(p, key) {
+		return a.storeValue(p, "engine_radius")
+	}
 	id := ""
 	if p != nil {
 		id = p.ID
@@ -127,6 +131,62 @@ func (a *App) storeValue(p *Profile, key string) float64 {
 		}
 	}
 	return storeDefault(p, key)
+}
+
+// hasStore: the profile or the person has a value of its own for this stored point.
+func (a *App) hasStore(p *Profile, key string) bool {
+	id := ""
+	if p != nil {
+		id = p.ID
+		if p.ini != nil {
+			if _, ok := p.ini.Get("points", key); ok {
+				return true
+			}
+		}
+	}
+	for _, t := range a.cfg.Tweaks {
+		if t.Scope == id && t.Section == "@points" && t.Key == key {
+			return true
+		}
+	}
+	return false
+}
+
+// keepEnginePoints: the engine centre moved by `moved` along one axis. Every other engine point is measured from
+// the centre, so move each of them back by the same amount: they (and the effects hanging off them) stay where
+// they were on the aircraft. Each engine point is independent of the others.
+func (a *App) keepEnginePoints(p *Profile, f *Ini, axis int, moved float64, scope string) {
+	if moved == 0 {
+		return
+	}
+	setStore := func(key string, v float64) { a.setTweak("@points", key, fmtNum(round3(v)), scope) }
+	for _, d := range pointDefs {
+		if d.Anchor != "engines" || d.ID == "engine_centre" {
+			continue
+		}
+		switch d.Kind {
+		case "effect":
+			s, _ := effective(f, "effect."+d.Effect, "offset")
+			v := parseVec(s)
+			v[axis] -= moved
+			for _, e := range append([]string{d.Effect}, d.Followers...) {
+				a.setTweak("effect."+e, "offset", fmtVec(v), scope)
+			}
+		case "stored":
+			if strings.ContainsRune(d.Axes, rune("xyz"[axis])) {
+				switch d.ID {
+				case "engine_top": // top = centre + its height
+					setStore(d.Store, math.Max(0, a.storeValue(p, d.Store)-moved))
+				case "engine_bottom": // bottom = centre - its depth
+					setStore(d.Store, math.Max(0, a.storeValue(p, d.Store)+moved))
+				default: // intake lip, nozzle: centre + offset
+					setStore(d.Store, a.storeValue(p, d.Store)-moved)
+				}
+			} else if _, ok := extraFollow[d.ID]; ok {
+				setStore(extraKey(d.ID, axis), a.storeValue(p, extraKey(d.ID, axis))-moved)
+			}
+		}
+	}
 }
 
 // applyPointShifts moves groups of effects by how far their stored point moved from the profile's default.
@@ -343,6 +403,10 @@ func (a *App) movePoint(p *Profile, f *Ini, id string, axis int, delta float64, 
 	}
 	switch d.Kind {
 	case "globals":
+		if d.ID == "engine_centre" {
+			// pin the other engine points (before the centre changes, so their offsets are read from where they are now)
+			a.keepEnginePoints(p, f, axis, round3(nv)-round3(pv.Value[axis]), scope)
+		}
 		a.setTweak("", d.Globals[axis], fmtNum(round3(nv)), scope)
 	case "effect":
 		v := pv.Value
@@ -393,7 +457,7 @@ func (a *App) movePoint(p *Profile, f *Ini, id string, axis int, delta float64, 
 				nv = pv.Value[axis] - delta
 			}
 		}
-		if (d.Store == "engine_radius" || d.Store == "winglet_h") && nv < 0 {
+		if (d.Store == "engine_radius" || d.Store == "engine_top_h" || d.Store == "winglet_h") && nv < 0 {
 			nv = 0
 		}
 		a.setTweak("@points", store, fmtNum(round3(nv)), scope)
