@@ -366,6 +366,12 @@ func (a *App) pickActive() *Profile {
 			return p
 		}
 	}
+	return a.autoProfile()
+}
+
+// autoProfile: the app's own guess for the loaded aircraft (from its title, or the type's default), ignoring any
+// choice the person saved for this title.
+func (a *App) autoProfile() *Profile {
 	auto := pickProfile(a.profiles, a.title)
 	if auto != nil && auto.Type != "" {
 		if id := a.cfg.TypeDefault[auto.Type]; id != "" {

@@ -248,7 +248,7 @@ body.compact .gitem .switch{display:block}
       <span class="c" id="fxCond"></span>
       <div class="hidden" id="hPick" style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
         <select id="hSel" aria-label="Profile for this aircraft" style="font:inherit;padding:7px 10px;border-radius:8px"></select>
-        <label class="row small" style="gap:6px"><input type="checkbox" id="hRem" checked> Remember for this aircraft</label>
+        <span class="c" id="hHow" style="font-size:12px"></span>
       </div>
       <button class="mbtn" data-act="master-off" id="masterBtn" aria-pressed="true"><span id="masterTxt">All effects on</span><span class="switch on" id="masterSw" aria-hidden="true"></span></button>
     </section>
@@ -336,7 +336,7 @@ body.compact .gitem .switch{display:block}
       <button class="btn" data-act="preset-prof" id="presetProfBtn">Reset my changes</button>
     </div>
     <div id="pnotes"></div>
-    <div class="seg" style="max-width:540px" id="psub"><button data-act="psub" data-v="features">Features</button><button data-act="psub" data-v="positions">Positions</button><button data-act="psub" data-v="airframes">Aircraft</button></div>
+    <div class="seg" style="max-width:540px" id="psub"><button data-act="psub" data-v="features">Features</button><button data-act="psub" data-v="positions">Positions</button></div>
     <div id="pbody"></div>
   </main>
   <aside aria-label="Test mode">
@@ -483,7 +483,7 @@ function render() {
   if (updOn && !u.busy && !dis["update:" + u.latest]) b.push(`<div class="banner"><div class="grow" style="display:flex;flex-direction:column;gap:4px"><strong>WhiskeesFX ${esc(u.latest)} is ready</strong><span class="notes small">${esc(u.notes || "")}</span></div><button class="btn small ok" data-act="update">Update now</button>${x("update:" + u.latest)}</div>`);
   if (s.tests.testMode) b.push(`<div class="banner"><span class="grow"><strong>Test mode is on.</strong> Position dots are showing in the sim and every effect is paused.</span><button class="btn small" data-act="leave-test">Leave test mode</button></div>`);
   if (s.progress && !dis["p:" + s.progress]) b.push(`<div class="banner"><span class="grow">${esc(s.progress)}</span>${x("p:" + s.progress)}</div>`);
-  if (p.generic && s.title && !dis["generic:" + s.title]) b.push(`<div class="banner"><span class="grow">No profile for “${esc(s.title)}” yet: using the generic one.</span><button class="btn small" data-act="newprofile">New profile for this aircraft</button><button class="btn small" data-act="view" data-v="profiles">Assign a profile</button>${x("generic:" + s.title)}</div>`);
+  if (p.generic && s.title && !dis["generic:" + s.title]) b.push(`<div class="banner"><span class="grow">No profile for “${esc(s.title)}” yet: using the generic one.</span><button class="btn small" data-act="newprofile">New profile for this aircraft</button><button class="btn small" data-act="view" data-v="fx">Choose a profile</button>${x("generic:" + s.title)}</div>`);
   paint("banners", b.join(""));
   $("updBtn").classList.toggle("hidden", !updOn || compact);
   if (updOn) $("updBtn").textContent = u.busy ? "Updating…" : `Update to ${u.latest}`;
@@ -534,11 +534,14 @@ function renderFx() {
   const cond = !sim.fresh ? "Sim not running" : [sim.onGround ? (sim.gs > 2 ? "Taxiing" : "On the ground") : "Flying · " + Math.round(sim.agl) + " ft",
     sim.raining ? "raining" : sim.wet ? "wet runway" : "dry runway", sim.humid ? "humid air" : "clear air"].join(" · ");
   $("fxCond").textContent = s.title && !s.supported ? s.title + " isn't supported yet" : cond;
-  $("hPick").classList.toggle("hidden", !s.title || !s.supported);
-  if (s.title && s.supported) {
-    const sel = $("hSel"), opts = (s.profiles || []).filter((q) => !q.generic && (!p.type || q.type === p.type || !q.type)).map((q) => `<option value="${esc(q.id)}">${esc(q.name)}${q.official ? " (Whiskee)" : q.user ? " (yours)" : ""}</option>`).join("");
+  $("hPick").classList.toggle("hidden", !s.title);
+  if (s.title) {
+    // the app guesses the profile from the aircraft's title; picking another one saves it for this title
+    const chosen = (s.assign || {})[s.title] || "", auto = s.autoProfile || {};
+    const sel = $("hSel"), opts = `<option value="">Automatic${auto.name ? " (" + esc(auto.name) + ")" : ""}</option>` + (s.profiles || []).filter((q) => !q.generic).map((q) => `<option value="${esc(q.id)}">${esc(q.name)}${q.official ? "" : q.user ? " (yours)" : ""}</option>`).join("");
     if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }
-    if (document.activeElement !== sel) sel.value = p.id;
+    if (document.activeElement !== sel) sel.value = chosen && (s.profiles || []).some((q) => q.id === chosen) ? chosen : "";
+    $("hHow").textContent = chosen ? "Your choice for this aircraft, remembered for next time" : "Picked automatically. Wrong? Choose the right one and it's remembered.";
   }
   $("masterSw").classList.toggle("on", !s.master.off);
   $("masterBtn").setAttribute("aria-pressed", s.master.off ? "false" : "true");
@@ -855,8 +858,8 @@ document.addEventListener("input", (ev) => {
 document.addEventListener("change", (ev) => {
   const t = ev.target, a = t.dataset && t.dataset.act;
   if (t.id === "hSel") {
-    if ($("hRem").checked) post("/api/profile", {Manual: ""}).then(() => post("/api/assign", {Title: S.title, Profile: t.value})).then(() => refresh(true));
-    else post("/api/profile", {Manual: t.value}).then(() => refresh(true));
+    const v = t.value, title = S.title; // read before any refresh redraws the picker
+    api("/api/profile", {Manual: ""}).then(() => post("/api/assign", {Title: title, Profile: v}));
     return;
   }
   if (t.id === "termsChk") { $("termsOk").disabled = !t.checked; return; }
@@ -872,7 +875,7 @@ document.addEventListener("keydown", (ev) => { // Enter in a text field saves it
 });
 
 // ---- profiles ---------------------------------------------------------------------------------------
-let P = null, pSel = "", pSub = (location.hash.match(/psub=(\w+)/) || [])[1] || "features", pStep = 0.1, pFilter = "", pOnly = false, pLast = 0;
+let P = null, pSel = "", pSub = (location.hash.match(/psub=(\w+)/) || [])[1] || "features", pStep = 0.1, pLast = 0;
 const AX = ["x", "y", "z"];
 async function loadProfiles(force) {
   if (!force && Date.now() - pLast < 1800) return;
@@ -886,20 +889,16 @@ function renderProfiles() {
   if (P) drawProfiles();
 }
 function drawProfiles() {
-  const hiddenSel = pSel === "__hidden";
-  const sel = hiddenSel ? {id: "__hidden", name: "Hidden airframes", hidden: true} : (P.profiles.find((p) => p.id === pSel) || {});
-  const hiddenItem = `<button class="pitem ${pSel === "__hidden" ? "sel" : ""}" data-act="ppick" data-id="__hidden" style="margin-top:8px;border-top:1px solid var(--line);border-radius:0 0 10px 10px">
-    <span class="n">Hidden${pSel === "__hidden" ? '<span class="tag soft">FILTER</span>' : ""}</span><span class="small muted">${P.hiddenCount} airframe${P.hiddenCount === 1 ? "" : "s"} matching your ignore filters</span></button>`;
-  const nAf = (p) => `${(p.airframes || []).length} airframe${(p.airframes || []).length === 1 ? "" : "s"}`;
+  const sel = P.profiles.find((p) => p.id === pSel) || {};
   const pitem = (p) => `<button class="pitem ${p.id === pSel ? "sel" : ""} ${p.official ? "off" : ""}" data-act="ppick" data-id="${esc(p.id)}">
     <span class="n">${esc(p.name.replace(/^Fenix A3\d\d · /, ""))}${p.isDefault ? ' <span title="Default for the ' + esc(p.type || "") + '" style="color:#D9B04A">★</span>' : ""}${p.active ? '<span class="tag">IN USE</span>' : ""}${p.changed ? '<span class="tag alt">EDITED</span>' : ""}</span>
-    <span class="small muted">${p.official ? '<span title="Read-only: make your own copy to change it" aria-label="Read-only">🔒</span> Tuned by Whiskee' + (p.version ? " · v" + esc(p.version) : "") : p.user ? (p.basedOn ? "From " + esc(p.basedOn.replace(/ \(Whiskee official.*\)$/, "")) : "Yours") : p.generic ? "Fallback for anything unknown" : "Shipped (a best guess)"} · ${nAf(p)}</span></button>`;
+    <span class="small muted">${p.official ? '<span title="Read-only: make your own copy to change it" aria-label="Read-only">🔒</span> Tuned by Whiskee' + (p.version ? " · v" + esc(p.version) : "") : p.user ? (p.basedOn ? "From " + esc(p.basedOn.replace(/ \(Whiskee official.*\)$/, "")) : "Yours") : p.generic ? "Fallback for anything unknown" : "Shipped (a best guess)"}</span></button>`;
   const shown = P.profiles.filter((p) => !p.generic);
-  if (!shown.some((p) => p.id === pSel) && pSel !== "__hidden") pSel = ((shown.find((p) => p.active) || shown[0]) || {}).id || "";
+  if (!shown.some((p) => p.id === pSel)) pSel = ((shown.find((p) => p.active) || shown[0]) || {}).id || "";
   const types = [...new Set(shown.map((p) => p.type || "Other"))].sort().reverse();
   const sec = (title) => `<div class="psec"><span class="label">${esc(title)}</span><span class="grow" style="height:1px;background:var(--line)"></span></div>`;
   paint("plist", types.map((ty) => sec(ty) + shown.filter((p) => (p.type || "Other") === ty).sort((a, b) => (b.official - a.official) || a.name.localeCompare(b.name)).map(pitem).join("")).join("") +
-    hiddenItem + '<div class="small muted" style="padding:10px 6px">WhiskeesFX supports the Fenix A319, A320 and A321 for now. More aircraft to come.</div>');
+    '<div class="small muted" style="padding:10px 6px">WhiskeesFX supports the Fenix A319, A320 and A321 for now. More aircraft to come.</div>');
   $("pname").textContent = sel.name || "";
   const ro = sel.official && !(S && S.devMode);
   $("phead").classList.toggle("wkcard", !!sel.official);
@@ -914,35 +913,11 @@ function drawProfiles() {
   else $("pkind").textContent = sel.hidden ? "Not shown anywhere else. Switch a filter off or remove it to bring them back" : sel.user ? "Your profile" : sel.generic ? "Used for any aircraft without its own profile" : "Shipped profile · your changes are kept separately and survive updates";
   $("presetProfBtn").disabled = !sel.changed;
   document.querySelectorAll('[data-act="pdup"],[data-act="preset-prof"],#psub').forEach((e) => e.classList.toggle("hidden", !!sel.hidden));
-  if (sel.hidden) pSub = "airframes";
   document.querySelectorAll("#psub button").forEach((b) => b.classList.toggle("on", b.dataset.v === pSub));
   if (pSub === "test") pSub = "positions";
-  if (pSub === "airframes") drawAirframes(); else if (pSub === "positions") drawPositions(sel); else drawFeatures(sel);
+  if (pSub !== "positions") pSub = "features";
+  if (pSub === "positions") drawPositions(sel); else drawFeatures(sel);
   drawTestPanel(sel);
-}
-function drawAirframes() {
-  const q = pFilter.toLowerCase();
-  const hid = pSel === "__hidden";
-  const rows = (P.airframes || []).filter((a) => (!q || a.title.toLowerCase().includes(q)) && (hid ? a.hidden : !a.hidden && (!pOnly || a.profile === pSel)));
-  const opts = (a) => `<option value="">Automatic${a.how === "assigned" ? "" : " (" + esc(profName(a.profile)) + ")"}</option>` +
-    P.profiles.map((p) => `<option value="${esc(p.id)}" ${a.how === "assigned" && a.profile === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
-  const how = (a) => a.how === "assigned" ? '<span class="tag alt">assigned</span>' : a.how === "none" ? '<span class="tag alt">no profile</span>' : '<span class="tag soft">auto</span>';
-  const head = `<div class="row" style="flex-wrap:wrap"><div class="grow" style="display:flex;flex-direction:column"><strong style="font-size:16px">${hid ? "Hidden airframes" : pOnly ? "Airframes using " + esc(profName(pSel)) : "Your airframes"}</strong>
-      <span class="small muted">${P.scanning ? "Looking through your Community folder…" : pOnly ? `${rows.length} of ${(P.airframes || []).length} · click the profile again to see them all` : "Every aircraft in your Community folder, and the profile each one uses."}</span></div>
-      <label class="row small"><input type="checkbox" data-act="ponly" ${pOnly ? "checked" : ""}> Only this profile</label>
-      <input class="search" style="width:200px" type="search" id="pfilter" placeholder="Find an aircraft" aria-label="Find an aircraft" value="${esc(pFilter)}">
-      <button class="btn small" data-act="rescan">Rescan</button></div>
-    <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px">
-      <div class="row"><strong class="grow" style="font-size:14px">Ignore filters</strong><span class="small muted">Hide AI traffic and anything you never fly. Matches the aircraft or package name.</span></div>
-      <div class="row" style="flex-wrap:wrap;gap:8px">${(P.ignore || []).map((r) => `<span class="chip" style="padding:4px 6px 4px 10px;gap:8px"><label class="row" style="gap:6px"><input type="checkbox" data-act="ign-on" data-t="${esc(r.text)}" ${r.on ? "checked" : ""}> ${esc(r.text)}</label><button class="bx" style="width:24px;height:24px;font-size:13px" data-act="ign-del" data-t="${esc(r.text)}" aria-label="Remove the ${esc(r.text)} filter">✕</button></span>`).join("")}
-        <span class="row" style="gap:6px"><input class="search" style="width:170px;padding:5px 10px" id="ignNew" placeholder="Add a filter, e.g. AIG" aria-label="New ignore filter"><button class="btn small" data-act="ign-add">Add</button></span></div>
-    </div>`;
-  const list = rows.map((a) => `<div class="afrow ${a.loaded ? "now" : ""}"><div style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(a.title)}">${esc(a.title)}</span>
-      <span class="small muted">${a.loaded ? '<span class="play">● Loaded now</span>' : esc(a.package || "")}</span></div>
-      <select data-act="assign" data-title="${esc(a.title)}" aria-label="Profile for ${esc(a.title)}">${opts(a)}</select>${how(a)}</div>`).join("");
-  if (document.activeElement && (document.activeElement.id === "pfilter" || document.activeElement.id === "ignNew")) { paint("pafl", list); return; }
-  paint("pbody", head + `<div class="card" style="padding:0;overflow:hidden"><div id="pafl">${list || '<div class="muted" style="padding:14px">No aircraft found yet.</div>'}</div></div>`);
-  painted["pafl"] = list;
 }
 function drawFeatures(sel) {
   const ro = sel.official && !(S && S.devMode);
@@ -1041,12 +1016,7 @@ document.addEventListener("click", async (ev) => {
   const t = ev.target.closest("[data-act]");
   if (!t || view !== "profiles") return;
   const a = t.dataset.act;
-  if (a === "ppick") { // first click: this profile and only its airframes; same profile again: all airframes
-    const id = t.dataset.id;
-    if (id === "__hidden" && pSel === "__hidden") { pSel = (P.profiles.find((p) => p.active) || P.profiles[0] || {}).id || ""; pOnly = false; }
-    else if (id === pSel && pOnly && pSub === "airframes") pOnly = false; else { pSel = id; pOnly = true; }
-    await loadProfiles(true); drawProfiles();
-  }
+  if (a === "ppick") { pSel = t.dataset.id; await loadProfiles(true); drawProfiles(); }
   else if (a === "pfeature") { const r = await api("/api/feature", {Profile: pSel, ID: t.dataset.id, On: t.dataset.on === "1"}); if (r && r.ok === false && r.error) alert(r.error); await loadProfiles(true); drawProfiles(); }
   else if (a === "psub") { pSub = t.dataset.v; if (pSub === "test" && !(P.tests || {}).testMode) await setTest({testMode: true, selected: (P.points[0] || {}).id}); else drawProfiles(); }
   else if (a === "testmode") { const on = !(P.tests || {}).testMode; await setTest({testMode: on, selected: on ? ((P.tests || {}).selected || (P.points[0] || {}).id) : (P.tests || {}).selected}); if (on) { pSub = "positions"; drawProfiles(); } }
@@ -1055,12 +1025,9 @@ document.addEventListener("click", async (ev) => {
   else if (a === "pnext" || a === "pprev") { const pts = P.points, i = pts.findIndex((p) => p.id === P.tests.selected); const j = i + (a === "pnext" ? 1 : -1); if (j >= pts.length) await setTest({testMode: false}); else if (j >= 0) await setTest({selected: pts[j].id}); }
   else if (a === "nudge") nudge(+t.dataset.axis, +t.dataset.dir);
   else if (a === "pstep") { pStep = +t.dataset.v; drawProfiles(); }
-  else if (a === "ign-add") { const v = ($("ignNew").value || "").trim(); if (v) { await api("/api/ignore", {Text: v, On: true}); $("ignNew").value = ""; await loadProfiles(true); drawProfiles(); } }
-  else if (a === "ign-del") { await api("/api/ignore", {Text: t.dataset.t, Remove: true}); await loadProfiles(true); drawProfiles(); }
-  else if (a === "rescan") { await api("/api/airframes/scan", {}); setTimeout(() => loadProfiles(true).then(drawProfiles), 1500); }
   else if (a === "pdup") {
     const id = t.dataset.id || pSel, src = (P.profiles || []).find((p) => p.id === id) || {};
-    const n = prompt(src.official ? `Name for your copy of Whiskee's ${src.name}:\nIt takes over the aircraft that use the official one, and keeps your changes when Whiskee updates the original.` : "Name for the copy:", src.name + " (mine)");
+    const n = prompt(src.official ? `Name for your copy of Whiskee's ${src.name}:\nIt takes over this aircraft from the official one, and keeps your changes when Whiskee updates the original.` : "Name for the copy:", src.name + " (mine)");
     if (n) {
       const r = await api("/api/profile/duplicate", {ID: id, Name: n, Take: !!src.official});
       if (r && r.ok === false && r.error) { alert(r.error); return; }
@@ -1072,13 +1039,8 @@ document.addEventListener("click", async (ev) => {
 document.addEventListener("change", async (ev) => {
   const t = ev.target, a = t.dataset && t.dataset.act;
   if (view !== "profiles") return;
-  if (a === "assign") { await api("/api/assign", {Title: t.dataset.title, Profile: t.value}); await loadProfiles(true); drawProfiles(); refresh(false); }
-  else if (a === "pset") { await api("/api/point", {Profile: pSel, ID: t.dataset.id, Axis: +t.dataset.axis, Delta: 0, Set: parseFloat(t.value)}); await loadProfiles(true); t.blur(); drawProfiles(); }
-  else if (a === "ponly") { pOnly = t.checked; drawProfiles(); }
-  else if (a === "ign-on") { await api("/api/ignore", {Text: t.dataset.t, On: t.checked}); await loadProfiles(true); drawProfiles(); }
+  if (a === "pset") { await api("/api/point", {Profile: pSel, ID: t.dataset.id, Axis: +t.dataset.axis, Delta: 0, Set: parseFloat(t.value)}); await loadProfiles(true); t.blur(); drawProfiles(); }
 });
-document.addEventListener("keydown", (ev) => { if (ev.target.id === "ignNew" && ev.key === "Enter") { ev.preventDefault(); document.querySelector('[data-act="ign-add"]').click(); } });
-document.addEventListener("input", (ev) => { if (ev.target.id === "pfilter") { pFilter = ev.target.value; drawAirframes(); } });
 
 refresh(true).then(schedule);
 </script>

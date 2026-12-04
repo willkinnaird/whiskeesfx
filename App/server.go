@@ -95,7 +95,7 @@ func (a *App) state(full bool) map[string]any {
 		"version": version, "view": viewOr(a.cfg.View), "rev": len(a.cfg.Tweaks), "sim": sim, "states": states,
 		"title": a.title, "profile": active, "profiles": profs, "manualProfile": a.cfg.ManualProfile,
 		"groups": a.groupViews(evs), "master": master, "wing": a.wing, "tests": a.tests, "paused": a.paused, "message": a.message,
-		"progress": getProgress(), "dismissed": a.cfg.Dismissed, "update": getUpdate(), "devMode": a.cfg.DevMode, "hasToken": a.cfg.GitHubToken != "", "feedback": a.feedbackTarget() != "", "supported": a.title == "" || a.supported(), "assign": a.cfg.Assign, "tweaks": len(a.cfg.Tweaks),
+		"progress": getProgress(), "dismissed": a.cfg.Dismissed, "update": getUpdate(), "devMode": a.cfg.DevMode, "hasToken": a.cfg.GitHubToken != "", "feedback": a.feedbackTarget() != "", "supported": a.title == "" || a.supported(), "assign": a.cfg.Assign, "autoProfile": autoView(a.autoProfile()), "tweaks": len(a.cfg.Tweaks),
 		"settings": map[string]any{
 			"theme": themeOr(a.cfg.Theme), "onTop": a.cfg.OnTop, "keepInTray": a.cfg.KeepInTray, "autoUpdate": a.cfg.AutoUpdate, "startWithWindows": a.startsWin,
 			"sourceIni": a.sourcePath(), "workDir": a.cfg.WorkDir, "community": a.cfg.Community, "repo": a.cfg.Repo,
@@ -407,13 +407,6 @@ func routes() *http.ServeMux {
 	m.HandleFunc("/api/profiles", func(w http.ResponseWriter, r *http.Request) {
 		jsonOut(w, app.profilesView(r.URL.Query().Get("id")))
 	})
-	post("/api/airframes/scan", func(r *http.Request) error {
-		app.mu.Lock()
-		comm := app.cfg.Community
-		app.mu.Unlock()
-		go scanAirframes(comm)
-		return nil
-	})
 	post("/api/assign", func(r *http.Request) error {
 		var b struct{ Title, Profile string }
 		if !readBody(r, &b) || b.Title == "" {
@@ -467,10 +460,6 @@ func routes() *http.ServeMux {
 			Take     bool // the copy takes over every airframe using the original
 		}
 		readBody(r, &b)
-		var afs []Airframe
-		if b.Take {
-			afs, _, _ = airframes()
-		}
 		app.mu.Lock()
 		defer app.mu.Unlock()
 		src := app.profileByID(b.ID)
@@ -496,9 +485,6 @@ func routes() *http.ServeMux {
 				app.cfg.Assign = map[string]string{}
 			}
 			titles := []string{app.title}
-			for _, af := range afs {
-				titles = append(titles, af.Title)
-			}
 			for _, t := range titles {
 				if t == "" {
 					continue
@@ -723,13 +709,9 @@ type AirframeView struct {
 
 // profilesView: everything the Profiles tab shows; id picks the profile being edited ("" = the one in use).
 func (a *App) profilesView(id string) map[string]any {
-	afs, scanned, busy := airframes()
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.lastSeen = time.Now()
-	if scanned.IsZero() && !busy {
-		go scanAirframes(a.cfg.Community)
-	}
 	titles := map[string]bool{}
 	var list []AirframeView
 	add := func(t, pkg string) {
@@ -749,9 +731,6 @@ func (a *App) profilesView(id string) map[string]any {
 		list = append(list, av)
 	}
 	add(a.title, "")
-	for _, af := range afs {
-		add(af.Title, af.Package)
-	}
 	changed := map[string]bool{}
 	for _, t := range a.cfg.Tweaks {
 		changed[t.Scope] = true
@@ -778,7 +757,7 @@ func (a *App) profilesView(id string) map[string]any {
 			hidden++
 		}
 	}
-	out := map[string]any{"profiles": profs, "airframes": list, "ignore": a.cfg.Ignore, "hiddenCount": hidden, "scanning": busy, "scanned": !scanned.IsZero(), "title": a.title, "tests": a.tests}
+	out := map[string]any{"profiles": profs, "airframes": list, "ignore": a.cfg.Ignore, "hiddenCount": hidden, "title": a.title, "tests": a.tests}
 	if sel != nil {
 		if f := a.settingsFor(sel); f != nil {
 			out["selected"] = sel.ID
@@ -787,4 +766,12 @@ func (a *App) profilesView(id string) map[string]any {
 		}
 	}
 	return out
+}
+
+// autoView: id and name of the profile the app would pick on its own.
+func autoView(p *Profile) map[string]string {
+	if p == nil || p.Generic {
+		return nil
+	}
+	return map[string]string{"id": p.ID, "name": p.Name}
 }
