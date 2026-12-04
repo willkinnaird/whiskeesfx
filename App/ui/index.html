@@ -109,6 +109,9 @@ select{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padd
 .nud .c{width:44px;height:40px;border-radius:50%;background:var(--acc2)}
 .dg{position:relative;margin:0 auto}
 .dg svg{position:absolute;left:0;top:0}
+.dg.plane{width:100%}.dg.plane img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.dg.plane .pdot{background:#E07B52;border-color:#FFF6EC}.dg.plane .pdot.sel{background:#FFF6EC;border-color:#E07B52;box-shadow:0 0 0 5px rgba(224,123,82,.35)}
+.planes2{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}@media (max-width:760px){.planes2{grid-template-columns:1fr}}
 .pdot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--bg);background:var(--acc);padding:0}
 .pdot.sel{background:var(--acc2);box-shadow:0 0 0 5px rgba(224,123,82,.3)}
 .pdot span{position:absolute;left:18px;top:-2px;white-space:nowrap;font-size:11px;font-weight:600;color:var(--muted);pointer-events:none}
@@ -950,8 +953,40 @@ const FRONT = {engine_centre:[400,190], engine_top:[400,156], engine_bottom:[400
   // wing points are drawn on the left wing (the effects are mirrored on both) so they don't crowd the engine
   wingtip_top:[40,58], wingtip_bottom:[46,112], le_outer:[92,82], le_inner:[188,98], flap_end:[16,150], flap_2:[16,170], flap_3:[16,190], flap_4:[16,210], flap_5:[16,230]};
 const SIDE = {intake_lip:[205,150,1], engine_centre:[252,150], nozzle:[300,150], engine_top:[252,132], engine_bottom:[252,168], nose_gear:[110,200,1], main_gear:[330,200], flap_end:[386,104], flap_2:[396,110], flap_3:[406,116], flap_4:[416,122], flap_5:[426,128], le_inner:[292,112], le_outer:[352,104], strake_in:[226,136], strake_out:[232,141,1], apu:[540,62,1], pylon_top:[268,112]};
+// our own drawings of the aircraft (from published dimensions), with the dots where they really are
+let PLANES = null;
+fetch("/planes/index.json").then((r) => r.json()).then((j) => { PLANES = j; if (P) drawProfiles(); }).catch(() => {});
+function planeViewsHTML(key) {
+  const D = PLANES && PLANES[key], t = P.tests || {}, pts = P.points || [];
+  if (!D) return "";
+  const at = (id) => (pts.find((p) => p.id === id) || {}).world;
+  const gy = (at("ground") || [0, 0, 0])[1], mz = (at("main_gear") || [0, 0, 0])[2];
+  const xd = (w) => D.main_x + (mz - w[2]);
+  const proj = {
+    side: (w) => { const v = D.side; return [(v.ox + xd(w) * v.s) / v.W, (v.oy - (w[1] - gy) * v.s) / v.H]; },
+    front: (w) => { const v = D.front; return [(v.cx + w[0] * v.s) / v.W, (v.oy - (w[1] - gy) * v.s) / v.H]; },
+    top: (w) => { const v = D.top; return [(v.ox + xd(w) * v.s) / v.W, (v.cy + w[0] * v.s) / v.H]; },
+  };
+  const view = (name) => {
+    const dots = pts.filter((p) => p.world).map((p) => {
+      const [x, y] = proj[name](p.world);
+      if (x < -0.02 || x > 1.02 || y < -0.05 || y > 1.05) return "";
+      return `<button title="${esc(p.label)}" class="pdot q ${p.id === t.selected ? "sel" : ""} ${x > 0.7 ? "l" : ""}" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%" data-act="ppoint" data-id="${p.id}" aria-label="${esc(p.label)}"><span>${esc(p.label)}</span></button>`;
+    }).join("");
+    return `<div class="dg plane"><img src="/planes/${key}-${name}.svg" alt="" draggable="false">${dots}</div>`;
+  };
+  const selPt = pts.find((p) => p.id === t.selected);
+  return `<div class="card"><div class="label">Side${selPt ? " · " + esc(selPt.label) : ""} · tap a dot to pick it</div>${view("side")}</div>
+    <div class="planes2"><div class="card"><div class="label">Head-on</div>${view("front")}</div><div class="card"><div class="label">From above</div>${view("top")}</div></div>`;
+}
 function testViewHTML(sel) {
   const t = P.tests || {};
+  const shown = sel.active ? sel : (P.profiles.find((p) => p.active) || sel);
+  if (shown.drawing && PLANES && PLANES[shown.drawing]) {
+    let h = "";
+    if (sel.id && !sel.active) h += `<div class="banner" style="margin:0">Test mode shows the profile in use (${esc(profName(shown.id))}). Load an aircraft that uses “${esc(sel.name)}” to check its dots.</div>`;
+    return h + planeViewsHTML(shown.drawing);
+  }
   const dots = (map, quiet) => (P.points || []).filter((p) => map[p.id]).map((p) => {
     const [x, y, l] = map[p.id];
     return `<button title="${esc(p.label)}" class="pdot ${p.id === t.selected ? "sel" : ""} ${l ? "l" : ""} ${quiet && p.id !== t.selected ? "q" : ""}" style="left:${x}px;top:${y}px" data-act="ppoint" data-id="${p.id}" aria-label="${esc(p.label)}"><span>${esc(p.label)}</span></button>`;

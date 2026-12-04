@@ -268,6 +268,7 @@ type PointView struct {
 	Dot      [3]float64 `json:"dot"` // offset of the dot from its anchor
 	Changed  bool       `json:"changed"`
 	OutSign  float64    `json:"outSign"`
+	World    [3]float64 `json:"world"` // where the dot is on the aircraft (left side): +x left, +y up, +z forward, metres
 }
 
 // flapPoints: the flap dots in order, one per flap setting that has its own vortex.
@@ -409,9 +410,25 @@ func (a *App) pointViews(p *Profile, f *Ini) []PointView {
 			}
 		}
 		pv.Axes = "xyz"
+		pv.World = worldPos(pv.Anchor, pv.Dot, g)
 		out = append(out, pv)
 	}
 	return out
+}
+
+// worldPos: where the module puts a dot, on the left side of the aircraft (+x left, +y up, +z forward).
+func worldPos(anchor string, o [3]float64, g func(string) float64) [3]float64 {
+	switch anchor {
+	case "engines":
+		return [3]float64{-(g("engine_x") + o[0]), g("engine_y") + o[1], g("engine_z") + o[2]}
+	case "mains":
+		return [3]float64{-(g("main_gear_x") + o[0]), g("ground_y") + o[1], g("main_gear_z") + o[2]}
+	case "nose":
+		return [3]float64{o[0], g("ground_y") + o[1], g("nose_gear_z") + o[2]}
+	case "sides":
+		return [3]float64{math.Abs(o[0]), o[1], o[2]}
+	}
+	return o
 }
 
 // movePoint applies a nudge (or a typed value) to a profile.

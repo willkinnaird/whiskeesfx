@@ -31,6 +31,7 @@ type Profile struct {
 	Type     string   `json:"type"` // aircraft type, e.g. "Fenix A321" (the default-per-type key)
 	Version  string   `json:"version"`
 	Notes    []string `json:"notes"`
+	Drawing  string   `json:"drawing"` // which aircraft drawing the dot editor shows ("a320-sharklets-cfm"); empty = the simple sketch
 	ini      *Ini
 	replace  [][2]string
 }
@@ -58,6 +59,8 @@ func loadProfile(path string, user bool) (*Profile, error) {
 			p.Official = kv.Value == "1" && !user // only shipped profiles can be official
 		case "version":
 			p.Version = kv.Value
+		case "drawing":
+			p.Drawing = kv.Value
 		case "note":
 			if kv.Value != "" {
 				p.Notes = append(p.Notes, kv.Value)

@@ -14,6 +14,9 @@ import (
 //go:embed ui/index.html
 var uiHTML []byte
 
+//go:embed ui/planes
+var planesFS embed.FS
+
 //go:embed defaults/visualfx.ini
 var embeddedIni []byte
 
@@ -123,6 +126,22 @@ func guard(h http.Handler) http.Handler {
 
 func routes() *http.ServeMux {
 	m := http.NewServeMux()
+	// aircraft drawings for the dot editor (our own, from published dimensions)
+	m.HandleFunc("/planes/", func(w http.ResponseWriter, r *http.Request) {
+		name := strings.TrimPrefix(r.URL.Path, "/planes/")
+		b, err := planesFS.ReadFile("ui/planes/" + name)
+		if err != nil || strings.Contains(name, "/") {
+			http.NotFound(w, r)
+			return
+		}
+		if strings.HasSuffix(name, ".svg") {
+			w.Header().Set("Content-Type", "image/svg+xml")
+		} else {
+			w.Header().Set("Content-Type", "application/json")
+		}
+		w.Header().Set("Cache-Control", "max-age=3600")
+		w.Write(b)
+	})
 	m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)
@@ -696,6 +715,7 @@ type ProfileListItem struct {
 	Type      string   `json:"type"`
 	IsDefault bool     `json:"isDefault"`
 	Airframes []string `json:"airframes"`
+	Drawing   string   `json:"drawing"`
 }
 
 type AirframeView struct {
@@ -739,7 +759,7 @@ func (a *App) profilesView(id string) map[string]any {
 	for _, p := range a.profiles {
 		it := ProfileListItem{ID: p.ID, Name: p.Name, User: p.User, Generic: p.Generic, Active: a.active == p, Changed: changed[p.ID],
 			Official: p.Official, Version: p.Version, Notes: p.Notes, BasedOn: p.basedOn(), Type: p.Type,
-			IsDefault: p.Type != "" && a.cfg.TypeDefault[p.Type] == p.ID}
+			IsDefault: p.Type != "" && a.cfg.TypeDefault[p.Type] == p.ID, Drawing: p.Drawing}
 		for _, av := range list {
 			if av.Profile == p.ID && !av.Hidden {
 				it.Airframes = append(it.Airframes, av.Title)
