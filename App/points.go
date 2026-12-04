@@ -59,6 +59,8 @@ var pointDefs = []PointDef{
 		Hint: "The same flap end with the lever at 3. The flap 3 vortex starts here."},
 	{ID: "flap_4", Label: "Flap FULL · outer end", Group: "Wings", Anchor: "sides", Kind: "effect", Effect: "flap_vortex_4", Axes: "xyz", OutSign: 1,
 		Hint: "The same flap end with the lever at FULL (furthest back and lowest). The FULL vortex starts here."},
+	{ID: "flap_5", Label: "Flap 5th setting · outer end", Group: "Wings", Anchor: "sides", Kind: "effect", Effect: "flap_vortex_5", Axes: "xyz", OutSign: 1,
+		Hint: "The same flap end at the fifth flap setting."},
 	{ID: "strake_in", Label: "Engine strake · inboard", Group: "Engine", Anchor: "engines", Kind: "effect", Effect: "strake_vortex", Axes: "xyz", OutSign: -1,
 		Hint: "The small fin on the inboard side of the engine cowl, at its trailing tip. Only if this aircraft has strakes (Features)."},
 	{ID: "strake_out", Label: "Engine strake · outboard", Group: "Engine", Anchor: "engines", Kind: "effect", Effect: "strake_vortex_out", Axes: "xyz", OutSign: -1,
@@ -268,6 +270,53 @@ type PointView struct {
 	OutSign  float64    `json:"outSign"`
 }
 
+// flapPoints: the flap dots in order, one per flap setting that has its own vortex.
+var flapPoints = []string{"flap_end", "flap_2", "flap_3", "flap_4", "flap_5"}
+
+// flapLabels: the aircraft's flap settings that have a vortex, from its profile ("flap_labels=5,10,15,30,40");
+// the Fenix's 1, 2, 3, FULL otherwise.
+func flapLabels(p *Profile) []string {
+	if p != nil && p.ini != nil {
+		if v, ok := p.ini.Get("points", "flap_labels"); ok {
+			var out []string
+			for _, x := range strings.Split(v, ",") {
+				if x = strings.TrimSpace(x); x != "" {
+					out = append(out, x)
+				}
+			}
+			if len(out) > 0 && len(out) <= len(flapPoints) {
+				return out
+			}
+		}
+	}
+	return []string{"1", "2", "3", "FULL"}
+}
+
+// flapView: name and hint for a flap dot on this aircraft; false when the aircraft has no such setting.
+func flapView(p *Profile, id string) (label, hint string, ok bool) {
+	labels := flapLabels(p)
+	for i, f := range flapPoints {
+		if f != id {
+			continue
+		}
+		if i >= len(labels) {
+			return "", "", false
+		}
+		l := labels[i]
+		label = "Flap " + l + " · outer end"
+		switch {
+		case i == 0:
+			hint = "The outboard end of the outer flap, at its trailing edge, with the flap lever at " + l + ". The flap " + l + " vortex starts here."
+		case i == len(labels)-1:
+			hint = "The same flap end with the lever at " + l + " (furthest back and lowest). The flap " + l + " vortex starts here."
+		default:
+			hint = "The same flap end with the lever at " + l + ". The flap " + l + " vortex starts here."
+		}
+		return label, hint, true
+	}
+	return "", "", true
+}
+
 // pointViews computes every point for a profile from the settings as they'd be built for it.
 func (a *App) pointViews(p *Profile, f *Ini) []PointView {
 	g := func(k string) float64 {
@@ -292,6 +341,11 @@ func (a *App) pointViews(p *Profile, f *Ini) []PointView {
 	var out []PointView
 	for _, d := range pointDefs {
 		pv := PointView{ID: d.ID, Label: d.Label, Group: d.Group, Hint: d.Hint, Axes: d.Axes, Anchor: d.Anchor, OutSign: d.OutSign}
+		if l, h, ok := flapView(p, d.ID); !ok {
+			continue // this aircraft has fewer flap settings
+		} else if l != "" {
+			pv.Label, pv.Hint = l, h
+		}
 		for i := range pv.Editable {
 			pv.Editable[i] = true // every marker moves all six ways (extra directions are stored offsets)
 		}
