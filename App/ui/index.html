@@ -111,6 +111,7 @@ select{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padd
 .dg svg{position:absolute;left:0;top:0}
 .dg.plane{width:100%}.dg.plane img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
 .dg.plane .pdot{background:#E07B52;border-color:#FFF6EC}.dg.plane .pdot.sel{background:#FFF6EC;border-color:#E07B52;box-shadow:0 0 0 5px rgba(224,123,82,.35)}
+.dg.plane .pdot span{display:block;background:var(--panel);padding:2px 7px;border-radius:7px;top:-4px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .planes2{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}@media (max-width:760px){.planes2{grid-template-columns:1fr}}
 .pdot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--bg);background:var(--acc);padding:0}
 .pdot.sel{background:var(--acc2);box-shadow:0 0 0 5px rgba(224,123,82,.3)}
@@ -957,26 +958,30 @@ const SIDE = {intake_lip:[205,150,1], engine_centre:[252,150], nozzle:[300,150],
 let PLANES = null;
 fetch("/planes/index.json").then((r) => r.json()).then((j) => { PLANES = j; if (P) drawProfiles(); }).catch(() => {});
 function planeViewsHTML(key) {
+  // shows only the point picked in the list, where it belongs on the real aircraft (not where the profile has it now)
   const D = PLANES && PLANES[key], t = P.tests || {}, pts = P.points || [];
   if (!D) return "";
-  const at = (id) => (pts.find((p) => p.id === id) || {}).world;
-  const gy = (at("ground") || [0, 0, 0])[1], mz = (at("main_gear") || [0, 0, 0])[2];
-  const xd = (w) => D.main_x + (mz - w[2]);
+  const sel = pts.find((p) => p.id === t.selected);
+  let at = sel && D.pts[sel.id];
+  if (sel && sel.id === "ground" && sel.world) { // under the reference point, on the tarmac
+    const mz = ((pts.find((p) => p.id === "main_gear") || {}).world || [0, 0, 0])[2];
+    at = [D.main_x + (mz - sel.world[2]), 0, 0];
+  }
   const proj = {
-    side: (w) => { const v = D.side; return [(v.ox + xd(w) * v.s) / v.W, (v.oy - (w[1] - gy) * v.s) / v.H]; },
-    front: (w) => { const v = D.front; return [(v.cx + w[0] * v.s) / v.W, (v.oy - (w[1] - gy) * v.s) / v.H]; },
-    top: (w) => { const v = D.top; return [(v.ox + xd(w) * v.s) / v.W, (v.cy + w[0] * v.s) / v.H]; },
+    side: (p) => { const v = D.side; return [(v.ox + p[0] * v.s) / v.W, (v.oy - p[1] * v.s) / v.H]; },
+    front: (p) => { const v = D.front; return [(v.cx + p[2] * v.s) / v.W, (v.oy - p[1] * v.s) / v.H]; },
+    top: (p) => { const v = D.top; return [(v.ox + p[0] * v.s) / v.W, (v.cy + p[2] * v.s) / v.H]; },
   };
   const view = (name) => {
-    const dots = pts.filter((p) => p.world).map((p) => {
-      const [x, y] = proj[name](p.world);
-      if (x < -0.02 || x > 1.02 || y < -0.05 || y > 1.05) return "";
-      return `<button title="${esc(p.label)}" class="pdot q ${p.id === t.selected ? "sel" : ""} ${x > 0.7 ? "l" : ""}" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%" data-act="ppoint" data-id="${p.id}" aria-label="${esc(p.label)}"><span>${esc(p.label)}</span></button>`;
-    }).join("");
-    return `<div class="dg plane"><img src="/planes/${key}-${name}.svg" alt="" draggable="false">${dots}</div>`;
+    let dot = "";
+    if (at) {
+      const [x, y] = proj[name](at);
+      dot = `<span class="pdot sel ${x > 0.62 ? "l" : ""}" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%"><span>${esc(sel.label)}</span></span>`;
+    }
+    return `<div class="dg plane"><img src="/planes/${key}-${name}.svg" alt="" draggable="false">${dot}</div>`;
   };
-  const selPt = pts.find((p) => p.id === t.selected);
-  return `<div class="card"><div class="label">Side${selPt ? " · " + esc(selPt.label) : ""} · tap a dot to pick it</div>${view("side")}</div>
+  const head = sel ? (at ? `Where “${esc(sel.label)}” belongs` : `“${esc(sel.label)}” isn't on this aircraft`) : "Pick a point in the list to see where it belongs";
+  return `<div class="card"><div class="label">Side · ${head}</div>${view("side")}</div>
     <div class="planes2"><div class="card"><div class="label">Head-on</div>${view("front")}</div><div class="card"><div class="label">From above</div>${view("top")}</div></div>`;
 }
 function testViewHTML(sel) {

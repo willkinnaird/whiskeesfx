@@ -1,14 +1,15 @@
 """Write the Moss drawings for the app: ui/planes/<key>-<view>.svg + ui/planes/index.json (how to place dots)."""
 import sys, json, os, subprocess
-import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from render import views; from styles import STYLES; from geom import airbus, b738
+import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from render import views; from styles import STYLES; from geom import airbus, b738, ideal_airbus, ideal_b738
 out=sys.argv[1]; os.makedirs(out,exist_ok=True)
 moss=dict(STYLES[0])
-keys={}
+keys={}; ideals={}
 for m in ('a319','a320','a321'):
     for tip in ('sharklets','fences'):
         for eng in ('cfm','iae'):
-            keys[f'{m}-{tip}-{eng}']=airbus(m.upper(), tip[:-1] if tip=='sharklets' else 'fence', eng)
-for w in ('ssw','bw'): keys[f'b738-{w}']=b738(w)
+            t=tip[:-1] if tip=='sharklets' else 'fence'
+            keys[f'{m}-{tip}-{eng}']=airbus(m.upper(), t, eng); ideals[f'{m}-{tip}-{eng}']=ideal_airbus(m.upper(), t, eng)
+for w in ('ssw','bw'): keys[f'b738-{w}']=b738(w); ideals[f'b738-{w}']=ideal_b738(w)
 idx={}
 for k,g in keys.items():
     u='m'+k.replace('-','')
@@ -18,7 +19,7 @@ for k,g in keys.items():
         svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs>{defs}</defs>{body}</svg>'
         svg=svg.replace('stroke-width="0" ','')
         open(f'{out}/{k}-{name}.svg','w').write(svg)
-    TR['main_x']=g['main_x']; TR['L']=g['L']
-    idx[k]={v:{kk:round(x,2) for kk,x in d.items()} if isinstance(d,dict) else d for v,d in TR.items()}
+    TR['main_x']=g['main_x']; TR['L']=g['L']; TR['pts']={k:[round(v,2) for v in p] for k,p in ideals[k].items()}
+    idx[k]={v:({kk:round(x,2) for kk,x in d.items()} if v in ('side','front','top') else d) for v,d in TR.items()}
 json.dump(idx,open(f'{out}/index.json','w'),separators=(',',':'))
 print(len(keys),'drawings', sum(os.path.getsize(f'{out}/{f}') for f in os.listdir(out))//1024,'KB')

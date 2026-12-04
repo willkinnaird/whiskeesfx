@@ -163,3 +163,42 @@ def b738(winglet='ssw'):
     g['main_front']=[(2.55,0.57),(3.2,0.57)]; g['main_strut']=(2.87,0.57,2.1); g['nose_front']=[(0.27,0.38)]
     g['L']=L; g['span']=17.9; g['top']=12.63; g['main_x']=19.61; g['nac_r']=1.1
     return g
+
+# ---------------- where each test dot ideally belongs (x aft of nose, height above ground, lateral; left side) ----------------
+def flaps(base, steps):
+    """flap outer end at each setting: retracted trailing edge + (aft, down) per setting"""
+    x, h, lat = base
+    return {k: (x + dx, h + dh, lat) for k, (dx, dh) in zip(['flap_end', 'flap_2', 'flap_3', 'flap_4', 'flap_5'], steps)}
+
+def ideal_airbus(model, tip='sharklet', eng='cfm'):
+    fwd = {'A319': -1.60, 'A320': 0.0, 'A321': 4.27}[model]; aft = {'A319': -2.13, 'A320': 0.0, 'A321': 2.67}[model]
+    W = lambda x: x + fwd; L = 37.57 + fwd + aft
+    ex = W(11.19) - (0.3 if eng == 'iae' else 0); nlen = 5.6 if eng == 'iae' else 4.5
+    p = {
+        'engine_centre': (ex + 0.45, 1.72, 5.75), 'engine_top': (ex + 0.45, 2.84 if eng == 'cfm' else 2.8, 5.75),
+        'engine_bottom': (ex + 0.45, 0.6 if eng == 'cfm' else 0.64, 5.75), 'intake_lip': (ex, 1.72, 5.75), 'nozzle': (ex + nlen, 1.72, 5.75),
+        'pylon_top': (ex + 2.4, 3.45, 5.75),
+        'strake_in': (ex + 1.5, 2.45, 4.95), 'strake_out': (ex + 1.5, 2.45, 6.55),
+        'le_inner': (W(15.41), 3.5, 6.9), 'le_outer': (W(20.11), 4.4, 16.0),
+        'main_gear': (W(17.71), 0, 3.795), 'nose_gear': (5.07, 0, 0), 'apu': (L - 0.1, 5.02, 0),
+    }
+    if tip == 'sharklet':
+        p['wingtip_top'] = (W(23.05), 6.72, 17.92); p['wingtip_bottom'] = (W(22.0), 4.5, 17.35)
+    else:
+        p['wingtip_top'] = (W(22.55), 4.91, 17.06); p['wingtip_bottom'] = (W(22.55), 4.42, 17.06)
+    # outer flap's outboard end (lateral 13 m), trailing edge retracted, then CONF 1, 2, 3, FULL
+    p.update(flaps((W(20.94), 4.02, 13.0), [(0.25, -0.1), (0.55, -0.3), (0.8, -0.45), (1.0, -0.75)]))
+    return p
+
+def ideal_b738(winglet='ssw'):
+    ex = 13.31
+    p = {
+        'engine_centre': (ex + 0.45, 1.55, 4.85), 'engine_top': (ex + 0.45, 2.58, 4.85), 'engine_bottom': (ex + 0.45, 0.46, 4.85),
+        'intake_lip': (ex, 1.55, 4.85), 'nozzle': (ex + 4.3, 1.55, 4.85), 'pylon_top': (ex + 2.6, 2.72, 4.85),
+        'le_inner': (17.96, 2.75, 6.6), 'le_outer': (22.95, 3.4, 16.0),
+        'wingtip_top': (25.95, 6.45, 17.9), 'wingtip_bottom': (24.7, 3.45, 17.1),
+        'main_gear': (19.61, 0, 2.87), 'nose_gear': (4.05, 0, 0), 'apu': (39.4, 5.05, 0),
+    }
+    # outboard flap's outer end (lateral 12.7 m) retracted, then flaps 5, 10, 15, 30, 40
+    p.update(flaps((23.56, 2.85, 12.7), [(0.35, -0.15), (0.6, -0.3), (0.8, -0.45), (1.1, -0.85), (1.25, -1.05)]))
+    return p
