@@ -24,12 +24,16 @@ STAB_SKIP = ("Glass", "Light", "Vertical", "Rudder")
 def surfaces(src, stab, t, **kw):
     """snow-type patches on the wings + tailplane in the aircraft's coordinates"""
     wkw = {k[2:]: v for k, v in kw.items() if k.startswith("w_")}; tkw = {k[2:]: v for k, v in kw.items() if k.startswith("t_")}
+    if t in PLAIN_WINGS:   # our own wing surface, already in the aircraft's coordinates; no tailplane (not measured)
+        return surface_patches(WING_T[src], **{**PLAIN_WINGS[t], **wkw})
     wing = surface_patches(WING_T[src], **wkw) + np.array(ATTACH_WINGS)
     tkw = {"root_x": 0.25, "xr": 7.0, "zr": (-4.0, 4.0), "sweep": np.radians(32), "k": 0.6, "root_fade": 0.4, **tkw}
     tail = surface_patches(STAB_T[stab], **tkw) + np.array(ATTACH_STABS[t])
     return np.concatenate([wing, tail])
 
 WING_T, STAB_T = {}, {}
+# aircraft whose wing surface we build ourselves (no source model): surface_patches range for each
+PLAIN_WINGS = {"B738": {"root_x": 1.95, "xr": 17.3, "zr": (-9.0, 2.5)}}
 
 # GSX de-icing (29 Nov): Type IV fluid left on the wing - a see-through bright green liquid film over most of the top
 # surface, thicker green runs streaking along the span, and just a few lumps of snow left (cf. E175 taking off)
@@ -113,8 +117,9 @@ texture=""
     return name
 
 def obj(src, stab, out, t):
-    if src not in WING_T: WING_T[src] = posed_triangles(src, src[:-5] + ".bin", WING_KEYS, WING_SKIP, {"Wing_Flex": WING_FLEX})
-    if stab not in STAB_T: STAB_T[stab] = posed_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP)
+    if t in PLAIN_WINGS: pass
+    elif src not in WING_T: WING_T[src] = posed_triangles(src, src[:-5] + ".bin", WING_KEYS, WING_SKIP, {"Wing_Flex": WING_FLEX})
+    if t not in PLAIN_WINGS and stab not in STAB_T: STAB_T[stab] = posed_triangles(stab, stab[:-5] + ".bin", STAB_KEYS, STAB_SKIP)
     snow = surfaces(src, stab, t, w_coverage=0.52, t_coverage=0.48, t_seed=21, w_lumps=0.008, t_lumps=0.006,
                     w_hump=0.070, t_hump=0.050)   # 29 Nov: 5 cm taller (and sunk 2 cm with snow_object_dy)
     print(f"{t}: snow {len(snow)} triangles")
@@ -150,6 +155,18 @@ def obj(src, stab, out, t):
 def main(a319, a321, stab, out):
     shutil.rmtree(os.path.join(out, "PackageSources"), ignore_errors=True)
     names = obj(a319, stab, out, "A319") + obj(a321, stab, out, "A321")
+    write_package(out)
+
+def main_b738(out):
+    """4 Dec: add the PMDG 737-800 objects to an existing project, leaving the Fenix ones exactly as they are"""
+    from b737_wing import wing_triangles
+    WING_T["b738"] = wing_triangles()
+    obj("b738", None, out, "B738")
+    write_package(out)
+
+def write_package(out):
+    misc = os.path.join(out, "PackageSources", "SimObjects", "Misc")
+    names = sorted(d for d in os.listdir(misc) if os.path.isdir(os.path.join(misc, d)))
     groups = "".join(f'''		<AssetGroup Name="{n}">
 			<Type Version="1">SimObject</Type>
 			<Flags>
@@ -161,7 +178,7 @@ def main(a319, a321, stab, out):
 ''' for n in names)
     os.makedirs(os.path.join(out, "PackageDefinitions"), exist_ok=True)
     open(os.path.join(out, "PackageDefinitions", "whiskeesfx-aerofx-objects.xml"), "w", newline="\r\n").write(f'''<?xml version="1.0" encoding="utf-8"?>
-<AssetPackage Version="0.2.0">
+<AssetPackage Version="0.3.0">
 	<ItemSettings>
 		<ContentType>SCENERY</ContentType>
 		<Title>WhiskeesFX AeroFX objects</Title>
@@ -203,4 +220,7 @@ pause
 ''')
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if sys.argv[1] == "--b738":
+        main_b738(sys.argv[2])
+    else:
+        main(*sys.argv[1:])
