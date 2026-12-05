@@ -171,6 +171,7 @@ def build(n):
     W('note=Engines: Read from the sim\'s own N1 (the Fenix-only value is swapped out).')
     for t in n['notes']:
         W('note=' + t)
+    W('note=Wing snow and frost: Our own wing surface from the drawing (no tailplane yet) - check that it sits on the wing.')
     for m in n['match']: W('match=' + m)
     W('changes=v0.1: First version, from the drawing and the aircraft\'s config files (5 Dec 2026)')
     W('drawing=' + n['drawing']); W('')

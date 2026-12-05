@@ -34,6 +34,8 @@ def surfaces(src, stab, t, **kw):
 WING_T, STAB_T = {}, {}
 # aircraft whose wing surface we build ourselves (no source model): surface_patches range for each
 PLAIN_WINGS = {"B738": {"root_x": 1.95, "xr": 17.3, "zr": (-9.0, 2.5)}}
+# 5 Dec: iFly 737 MAX 8, PMDG 777 (300ER and F share the wing), iniBuilds A350 (-900 and -1000): surfaces from our own
+# drawings (plain_wing.py), ranges filled in by main_plain()
 
 # GSX de-icing (29 Nov): Type IV fluid left on the wing - a see-through bright green liquid film over most of the top
 # surface, thicker green runs streaking along the span, and just a few lumps of snow left (cf. E175 taking off)
@@ -144,7 +146,8 @@ def obj(src, stab, out, t):
     # mirror-like flecks just above it, each tilted a little differently so they flash as the light or view changes.
     haze = surfaces(src, stab, t, w_coverage=0.96, t_coverage=0.94, w_k=2.5, t_k=1.6, w_seed=111, t_seed=113,
                     w_base=FROST_H, w_hump=0.0, t_base=FROST_H, t_hump=0.0)
-    flecks = glitter(haze, per_m2=GLITTER_PER_M2, seed=7 + len(t))
+    # 5 Dec: the widebody wings have 3-4x the area; half the fleck density keeps them about as heavy as the A321's
+    flecks = glitter(haze, per_m2=GLITTER_PER_M2 * (0.5 if t in ('B777', 'A350') else 1.0), seed=7 + len(t))
     for b in range(NBANDS):
         names.append(write_object(out, f"WFX_Frost_Wings_{t}_{b+1}", f"WhiskeesFX Frost Wings {t} {b+1}",
                                   [(band(haze, b), FROST_HAZE, 0.55, "WFX_FrostHaze"),
@@ -164,6 +167,19 @@ def main_b738(out):
     obj("b738", None, out, "B738")
     write_package(out)
 
+def main_plain(out, variants=("B37M", "B777", "A350")):
+    """5 Dec: add the drawing-built wings to an existing project, leaving every other object exactly as it is"""
+    import plain_wing, make_snow_patches
+    step = make_snow_patches.STEP
+    for v in variants:
+        WING_T[v.lower()] = plain_wing.wing_triangles(v)
+        PLAIN_WINGS[v] = plain_wing.ranges(v)
+        # the widebody wings have 3-4x the area: a coarser grid (still finer than you can see on wings that size)
+        make_snow_patches.STEP = step * (1.8 if v in ("B777", "A350") else 1.0)
+        obj(v.lower(), None, out, v)
+    make_snow_patches.STEP = step
+    write_package(out)
+
 def write_package(out):
     misc = os.path.join(out, "PackageSources", "SimObjects", "Misc")
     names = sorted(d for d in os.listdir(misc) if os.path.isdir(os.path.join(misc, d)))
@@ -178,7 +194,7 @@ def write_package(out):
 ''' for n in names)
     os.makedirs(os.path.join(out, "PackageDefinitions"), exist_ok=True)
     open(os.path.join(out, "PackageDefinitions", "whiskeesfx-aerofx-objects.xml"), "w", newline="\r\n").write(f'''<?xml version="1.0" encoding="utf-8"?>
-<AssetPackage Version="0.3.0">
+<AssetPackage Version="0.4.0">
 	<ItemSettings>
 		<ContentType>SCENERY</ContentType>
 		<Title>WhiskeesFX AeroFX objects</Title>
@@ -222,5 +238,7 @@ pause
 if __name__ == "__main__":
     if sys.argv[1] == "--b738":
         main_b738(sys.argv[2])
+    elif sys.argv[1] == "--plain":
+        main_plain(sys.argv[2], tuple(sys.argv[3:]) or ("B37M", "B777", "A350"))
     else:
         main(*sys.argv[1:])

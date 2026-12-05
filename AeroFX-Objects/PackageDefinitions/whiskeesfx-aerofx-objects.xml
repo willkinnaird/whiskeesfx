@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<AssetPackage Version="0.3.0">
+<AssetPackage Version="0.4.0">
 	<ItemSettings>
 		<ContentType>SCENERY</ContentType>
 		<Title>WhiskeesFX AeroFX objects</Title>
@@ -76,6 +76,70 @@
 			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A321_4\</AssetDir>
 			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A321_4\</OutputDir>
 		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A350_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A350_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A350_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A350_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A350_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A350_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A350_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A350_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A350_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_A350_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_A350_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_A350_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_B37M_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_B37M_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_B37M_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_B37M_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_B37M_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_B37M_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_B37M_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_B37M_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_B37M_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_B37M_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_B37M_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_B37M_4\</OutputDir>
+		</AssetGroup>
 		<AssetGroup Name="WFX_Deiced_Wings_B738_1">
 			<Type Version="1">SimObject</Type>
 			<Flags>
@@ -107,6 +171,38 @@
 			</Flags>
 			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_B738_4\</AssetDir>
 			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_B738_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_B777_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_B777_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_B777_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_B777_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_B777_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_B777_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_B777_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_B777_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_B777_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Deiced_Wings_B777_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Deiced_Wings_B777_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Deiced_Wings_B777_4\</OutputDir>
 		</AssetGroup>
 		<AssetGroup Name="WFX_Frost_Wings_A319_1">
 			<Type Version="1">SimObject</Type>
@@ -172,6 +268,70 @@
 			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A321_4\</AssetDir>
 			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A321_4\</OutputDir>
 		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A350_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A350_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A350_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A350_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A350_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A350_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A350_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A350_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A350_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_A350_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_A350_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_A350_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_B37M_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_B37M_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_B37M_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_B37M_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_B37M_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_B37M_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_B37M_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_B37M_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_B37M_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_B37M_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_B37M_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_B37M_4\</OutputDir>
+		</AssetGroup>
 		<AssetGroup Name="WFX_Frost_Wings_B738_1">
 			<Type Version="1">SimObject</Type>
 			<Flags>
@@ -203,6 +363,38 @@
 			</Flags>
 			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_B738_4\</AssetDir>
 			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_B738_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_B777_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_B777_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_B777_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_B777_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_B777_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_B777_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_B777_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_B777_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_B777_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Frost_Wings_B777_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Frost_Wings_B777_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Frost_Wings_B777_4\</OutputDir>
 		</AssetGroup>
 		<AssetGroup Name="WFX_Snow_Wings_A319_1">
 			<Type Version="1">SimObject</Type>
@@ -268,6 +460,70 @@
 			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A321_4\</AssetDir>
 			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A321_4\</OutputDir>
 		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A350_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A350_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A350_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A350_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A350_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A350_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A350_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A350_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A350_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_A350_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_A350_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_A350_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_B37M_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_B37M_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_B37M_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_B37M_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_B37M_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_B37M_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_B37M_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_B37M_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_B37M_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_B37M_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_B37M_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_B37M_4\</OutputDir>
+		</AssetGroup>
 		<AssetGroup Name="WFX_Snow_Wings_B738_1">
 			<Type Version="1">SimObject</Type>
 			<Flags>
@@ -299,6 +555,38 @@
 			</Flags>
 			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_B738_4\</AssetDir>
 			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_B738_4\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_B777_1">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_B777_1\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_B777_1\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_B777_2">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_B777_2\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_B777_2\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_B777_3">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_B777_3\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_B777_3\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Snow_Wings_B777_4">
+			<Type Version="1">SimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\Misc\WFX_Snow_Wings_B777_4\</AssetDir>
+			<OutputDir>SimObjects\Misc\WFX_Snow_Wings_B777_4\</OutputDir>
 		</AssetGroup>
 	</AssetGroups>
 </AssetPackage>

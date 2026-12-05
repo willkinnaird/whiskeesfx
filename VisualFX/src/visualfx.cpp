@@ -1150,12 +1150,18 @@ static void snowUpdate(double dt) {
 		if (objDeice[b].retry > 0) objDeice[b].retry -= dt;
 		if (objFrost[b].retry > 0) objFrost[b].retry -= dt;
 	}
-	const char* variant = nullptr;   // "A319" (also the A320), "A321" or "B738"
+	const char* variant = nullptr;   // "A319" (also the A320), "A321", "B738", "B37M", "B777" or "A350"
 	if (containsNoCase(title, "Fenix") || containsNoCase(title, "FNX")) {
 		if (containsNoCase(title, "A321")) variant = "A321";
 		else if (containsNoCase(title, "A319") || containsNoCase(title, "A320")) variant = "A319";
 	} else if (containsNoCase(title, "737-800")) {
 		variant = "B738";   // 4 Dec: PMDG 737-800, every version (same wing; our own surface, no tailplane)
+	} else if (containsNoCase(title, "737-MAX8") || containsNoCase(title, "737 MAX")) {
+		variant = "B37M";   // 5 Dec: iFly 737 MAX 8 (and the 8200); surface from our own drawing
+	} else if (containsNoCase(title, "777-300ER") || containsNoCase(title, "777F")) {
+		variant = "B777";   // 5 Dec: PMDG 777-300ER and 777F - the same wing in the same place on both models
+	} else if (containsNoCase(title, "A350-900") || containsNoCase(title, "A350-1000") || containsNoCase(title, "A359") || containsNoCase(title, "A35K")) {
+		variant = "A350";   // 5 Dec: iniBuilds A350-900 and -1000 - the same wing in the same place on both models
 	}
 	if (forceLvar < 0) forceLvar = (int)fsVarsRegisterLVar("WFX_SNOW_FORCE");
 	if (gsxLvar < 0) gsxLvar = (int)fsVarsRegisterLVar("FSDT_GSX_DEICING_STATE");
