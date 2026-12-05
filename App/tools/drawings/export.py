@@ -1,6 +1,6 @@
 """Write the Moss drawings for the app: ui/planes/<key>-<view>.svg + ui/planes/index.json (how to place dots)."""
 import sys, json, os, subprocess
-import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from render import views; from styles import STYLES; from geom import airbus, b738, ideal_airbus, ideal_b738
+import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from render import views; from styles import STYLES; from geom import airbus, b738, ideal_airbus, ideal_b738, b777, ideal_b777, a350, ideal_a350
 out=sys.argv[1]; os.makedirs(out,exist_ok=True)
 moss=dict(STYLES[0])
 keys={}; ideals={}
@@ -10,6 +10,8 @@ for m in ('a319','a320','a321'):
             t=tip[:-1] if tip=='sharklets' else 'fence'
             keys[f'{m}-{tip}-{eng}']=airbus(m.upper(), t, eng); ideals[f'{m}-{tip}-{eng}']=ideal_airbus(m.upper(), t, eng)
 for w in ('ssw','bw'): keys[f'b738-{w}']=b738(w); ideals[f'b738-{w}']=ideal_b738(w)
+for k,m in (('b777-300er','300er'),('b777-f','f')): keys[k]=b777(m); ideals[k]=ideal_b777(m)
+for k,m in (('a350-900','900'),('a350-1000','1000')): keys[k]=a350(m); ideals[k]=ideal_a350(m)
 idx={}
 for k,g in keys.items():
     u='m'+k.replace('-','')

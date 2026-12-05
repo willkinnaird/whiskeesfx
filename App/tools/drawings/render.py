@@ -3,10 +3,15 @@ import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from g
 
 def gear_side(g,T,s,c):
     o=''
-    for x,r,_,top in g['gear_side'].values():
-        a=T((x-0.1,top)); b=T((x,r))
+    for name,(x,r,_,top) in g['gear_side'].items():
+        a=T((x-0.1,top)); axl=g.get('axles',{}).get(name,[0])
         o+=f'<rect x="{a[0]:.1f}" y="{a[1]:.1f}" width="{0.2*s:.1f}" height="{(top-r)*s:.1f}" fill="{c["strut"]}" stroke="{c.get("gstroke","none")}" stroke-width="{c.get("sw",0)}"/>'
-        o+=f'<circle cx="{b[0]:.1f}" cy="{b[1]:.1f}" r="{r*s:.1f}" fill="{c["tyre"]}" stroke="{c.get("gstroke","none")}" stroke-width="{c.get("sw",0)}"/><circle cx="{b[0]:.1f}" cy="{b[1]:.1f}" r="{r*s*0.45:.1f}" fill="{c["hub"]}"/>'
+        if len(axl)>1:
+            p0=T((x+min(axl),r)); p1=T((x+max(axl),r))
+            o+=f'<rect x="{p0[0]:.1f}" y="{p0[1]-0.09*s:.1f}" width="{p1[0]-p0[0]:.1f}" height="{0.18*s:.1f}" fill="{c["strut"]}"/>'
+        for dxa in axl:
+            b=T((x+dxa,r))
+            o+=f'<circle cx="{b[0]:.1f}" cy="{b[1]:.1f}" r="{r*s:.1f}" fill="{c["tyre"]}" stroke="{c.get("gstroke","none")}" stroke-width="{c.get("sw",0)}"/><circle cx="{b[0]:.1f}" cy="{b[1]:.1f}" r="{r*s*0.45:.1f}" fill="{c["hub"]}"/>'
     return o
 
 def points_for(pid):
@@ -21,7 +26,7 @@ def views(g, st, pts, uid):
         return f'<path d="{path(runs,T)}" fill="{fill}" stroke="{stroke}" stroke-width="{sw if w is None else w}" stroke-linejoin="round"/>'
     L=g['L']
     # ---------- side
-    s=24.5; ox=18; oy=(g['top']+0.5)*s; W=int(L*s+2*ox); H=int(oy+16)
+    XM=max(L, max(p[0] for r in g['ht_top'] for p in r)); s=920/XM; ox=18; oy=(g['top']+0.5)*s; W=int(XM*s+2*ox); H=int(oy+16)
     T=lambda p:(ox+p[0]*s, oy-p[1]*s)
     o=''
     if st.get('shadow'): o+=f'<ellipse cx="{ox+L*0.5*s}" cy="{oy}" rx="{L*0.47*s}" ry="5" fill="{st["shadow"]}" filter="url(#{uid}blur)"/>'
@@ -32,15 +37,18 @@ def views(g, st, pts, uid):
     o+=P(g['belly_side'],T,F('belly'))
     if st.get('details'):
         dc=c['detail']
-        x0,x1,h=g['windows']; xx=x0
+        x0,x1,h=g['windows'] or (0,0,0); xx=x0
         while xx<x1:
             if all(abs(xx-d)>0.6 for d,_ in g['doors']):
-                a=T((xx,h)); o+=f'<rect x="{a[0]-2.2:.1f}" y="{a[1]-3.4:.1f}" width="4.4" height="6.8" rx="2.2" fill="{dc}"/>'
+                a=T((xx,h)); o+=f'<rect x="{a[0]-0.09*s:.1f}" y="{a[1]-0.14*s:.1f}" width="{0.18*s:.1f}" height="{0.28*s:.1f}" rx="{0.09*s:.1f}" fill="{dc}"/>'
             xx+=0.53
         for d,k in g['doors']:
-            hh=(1.85 if k=='d' else 1.0); a=T((d-0.4 if k=='d' else d-0.25, 3.6+hh))
+            hh=(1.85 if k=='d' else 1.0); dh=(g['windows'] or (0,0,g.get('door_h',4.55)))[2]-0.95; a=T((d-0.4 if k=='d' else d-0.25, dh+hh))
             o+=f'<rect x="{a[0]:.1f}" y="{a[1]:.1f}" width="{(0.8 if k=="d" else 0.5)*s:.1f}" height="{hh*s:.1f}" rx="3" fill="none" stroke="{dc}" stroke-width="1"/>'
         o+=P(g['cockpit'],T,c.get('glass',dc),0)
+        if g.get('cargo_door'):
+            a0,a1,h0,h1=g['cargo_door']; p=T((a0,h1))
+            o+=f'<rect x="{p[0]:.1f}" y="{p[1]:.1f}" width="{(a1-a0)*s:.1f}" height="{(h1-h0)*s:.1f}" rx="3" fill="none" stroke="{dc}" stroke-width="1"/>'
     if st.get('hilite'):  # specular line along the crown
         o+=f'<path d="{path([g["fus_side"][0][3:12]],lambda p:T((p[0],p[1]-0.32)),False)}" fill="none" stroke="{st["hilite"]}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>'
     o+=P(g['wing_side'],T,F('wing'))
@@ -60,7 +68,7 @@ def views(g, st, pts, uid):
     side=o+''.join(dot(T(dx(v))) for v in pts.values())
     side=(side,W,H)
     # ---------- front
-    s=17; cx=36.6*s/2+6; oy=(g['top']+0.4)*s; Wf=int(36.6*s+12); Hf=int(oy+14)
+    SP=g['span']+0.4; s=620/(2*SP); cx=SP*s+6; oy=(g['top']+0.4)*s; Wf=int(2*SP*s+12); Hf=int(oy+14)
     T=lambda p:(cx+p[0]*s, oy-p[1]*s); Tm=lambda p:(cx-p[0]*s, oy-p[1]*s)
     o=''
     if st.get('shadow'): o+=f'<ellipse cx="{cx}" cy="{oy}" rx="{8*s}" ry="5" fill="{st["shadow"]}" filter="url(#{uid}blur)"/>'
@@ -90,7 +98,7 @@ def views(g, st, pts, uid):
     front=o+''.join(dot(T((v[0],v[1]+2.9))) for v in pts.values())
     front=(front,Wf,Hf); TR['front']=dict(s=s,cx=cx,oy=oy,W=Wf,H=Hf)
     # ---------- top
-    s=11.2; ox=10; cy=18.2*s; Wt=int(L*s+20); Ht=int(36.6*s+4)
+    SP=g['span']+0.3; s=420/max(XM+0.5, 2*SP); ox=10; cy=SP*s; Wt=int(XM*s+20); Ht=int(2*SP*s+4)
     T=lambda p:(ox+p[0]*s, cy-p[1]*s)
     o=''
     for k,fk in [('nac_top','nact'),('wing_top','wingt'),('ht_top','ht'),('fus_top','fust'),('fin_top','fin')]:
