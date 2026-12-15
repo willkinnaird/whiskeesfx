@@ -112,6 +112,9 @@ type App struct {
 	lastSeen  time.Time // last UI request
 	views     []EffectView
 	wing      map[string]string // wing snow / de-icing settings (global keys), refreshed with the views
+	watch     simWatch
+	sentAt    time.Time // when the live settings were last written
+	lastMsg   string    // last problem put in the log
 	slowAt    time.Time
 	startsWin bool
 	pkgMod    string
@@ -313,7 +316,9 @@ func (a *App) tick() {
 		if a.status.Title != "" && a.status.Title != a.title {
 			a.title = a.status.Title
 			changed = true
+			logf("sim", false, "Aircraft: %s", a.title)
 		}
+		a.watch.heardFromSim(a.status, a.statusMod, time.Now())
 	} else if err == nil {
 		a.status.Age = time.Since(fi.ModTime()).Seconds()
 		fresh := a.status.Age < 5
@@ -321,8 +326,12 @@ func (a *App) tick() {
 			a.viewsOK = false
 		}
 		a.status.Fresh = fresh
+		a.watch.quiet(time.Now(), askSim)
 	}
 	if p := a.pickActive(); p != a.active {
+		if p != nil && (a.active == nil || a.active.ID != p.ID) {
+			logf("app", false, "Profile in use: %s", p.Name)
+		}
 		a.active = p
 		changed = true
 	}
@@ -348,6 +357,11 @@ func (a *App) tick() {
 		a.suite = findSuite(a.cfg.Community)
 		a.workOK = dirExists(a.cfg.WorkDir) || dirExists(filepath.Dir(a.cfg.WorkDir))
 		a.commOK = dirExists(a.cfg.Community)
+	}
+	if a.message != a.lastMsg {
+		if a.lastMsg = a.message; a.message != "" {
+			logf("app", true, "%s", a.message)
+		}
 	}
 	tip := "WhiskeesFX"
 	if a.active != nil {
@@ -509,7 +523,8 @@ func (a *App) composeLocked() {
 	}
 	out := []byte(f.String())
 	h := sha1.Sum(out)
-	if cur, err := os.ReadFile(a.livePath()); err == nil && sha1.Sum(cur) == h {
+	cur, err := os.ReadFile(a.livePath())
+	if err == nil && sha1.Sum(cur) == h {
 		a.lastHash = h
 		if fi, err := os.Stat(a.livePath()); err == nil {
 			a.lastLive = fi.ModTime()
@@ -522,6 +537,8 @@ func (a *App) composeLocked() {
 		return
 	}
 	a.lastHash = h
+	a.sentAt = time.Now()
+	logSame("sent", "Sent settings to the sim: lines changed %d (%s)", changedLines(string(cur), string(out)), orDash(a.title))
 	if fi, err := os.Stat(a.livePath()); err == nil {
 		a.lastLive = fi.ModTime()
 	}

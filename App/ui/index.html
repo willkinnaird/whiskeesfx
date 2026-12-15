@@ -46,6 +46,11 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px
 #aeroTabs button:hover{color:var(--text)}
 #aeroTabs button.on{background:transparent;color:var(--text);border-bottom-color:var(--acc)}
 .wip{font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;background:var(--wetbg);color:var(--wettext);margin-left:6px;letter-spacing:.3px}
+#dbgv{padding:26px 30px;display:flex;flex-direction:column;gap:16px;max-width:1100px}#dbgv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+#dbgv.hidden{display:none}#dbgSeg button{padding:6px 12px}
+#dbgNow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#dbgNow .stat .v{font-size:17px;overflow-wrap:anywhere}#dbgNow .bad .v{color:var(--bad)}
+#dbgList{padding:6px 0;max-height:calc(100vh - var(--top,60px) - 290px);min-height:200px;overflow:auto;font-size:13px}
+.lg{display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:10px;padding:5px 16px;overflow-wrap:anywhere}.lg>:nth-child(-n+2){color:var(--muted)}.lg.w{background:var(--warnbg);color:var(--warntext)}.lg.w>*{color:inherit!important}
 .partv{padding:26px 30px;display:flex;flex-direction:column;gap:16px;max-width:820px}
 .partv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
 .banner{margin:12px 20px 0;padding:10px 14px;border-radius:8px;background:var(--warnbg);color:var(--warntext);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -234,6 +239,7 @@ body.compact .gitem .switch{display:block}
     <button role="tab" data-act="view" data-v="audiofx" id="tabAudio">AudioFX</button>
     <button role="tab" data-act="view" data-v="lightingfx" id="tabLight">LightingFX<span class="wip">WIP</span></button>
     <button role="tab" data-act="view" data-v="settings" id="tabSet">Settings</button>
+    <button role="tab" data-act="view" data-v="debug" id="tabDbg">Debug</button>
   </div>
   <span class="grow"></span>
   <span class="small muted" id="verMini"></span>
@@ -294,6 +300,15 @@ body.compact .gitem .switch{display:block}
 
 <section id="audiov" class="partv hidden" aria-label="AudioFX"></section>
 <section id="lightv" class="partv hidden" aria-label="LightingFX"></section>
+
+<section id="dbgv" class="hidden" aria-label="Debug">
+  <div class="row" style="flex-wrap:wrap"><div class="grow" style="display:flex;flex-direction:column;gap:2px"><h1>Debug</h1><span class="muted">What the app and the effects are doing, for tracking down freezes and other problems.</span></div>
+    <button class="btn" data-act="master-off" id="dbgOff"></button><button class="btn ok" data-act="dbgsave">Save report</button></div>
+  <div id="dbgNow" aria-live="polite"></div>
+  <div class="row" style="flex-wrap:wrap"><h2 class="grow" style="margin:0">Log</h2><div class="seg" id="dbgSeg"><button data-act="dbgf" data-v="">Everything</button><button data-act="dbgf" data-v="warn">Problems</button><button data-act="dbgf" data-v="sim">Sim</button><button data-act="dbgf" data-v="effects">Effects</button><button data-act="dbgf" data-v="app">App</button></div></div>
+  <div class="card" id="dbgList"></div>
+  <span class="small muted" id="dbgFile"></span>
+</section>
 
 <section id="setv" class="hidden" aria-label="Settings">
   <div class="row" style="margin-bottom:4px"><button class="btn" data-act="back" id="backBtn">← Back</button></div>
@@ -492,7 +507,7 @@ function render() {
   const s = S;
   applyTheme();
   view = s.view || "fx";
-  if (!["fx", "advanced", "profiles", "settings", "audiofx", "lightingfx"].includes(view)) view = "fx";
+  if (!["fx", "advanced", "profiles", "settings", "audiofx", "lightingfx", "debug"].includes(view)) view = "fx";
   const aero = view === "fx" || view === "advanced" || view === "profiles";
   const compact = !!s.settings.compact;
   if (compact) view = "fx"; // the compact window only shows the effects
@@ -505,6 +520,8 @@ function render() {
   $("profv").classList.toggle("hidden", view !== "profiles");
   $("audiov").classList.toggle("hidden", view !== "audiofx");
   $("lightv").classList.toggle("hidden", view !== "lightingfx");
+  $("dbgv").classList.toggle("hidden", view !== "debug");
+  $("tabDbg").classList.toggle("on", view === "debug");
   $("aeroTabs").classList.toggle("hidden", !aero);
   $("tabAero").classList.toggle("on", aero);
   $("tabAudio").classList.toggle("on", view === "audiofx");
@@ -542,9 +559,33 @@ function render() {
   renderWelcome();
   renderSettings();
   if (view === "fx") renderFx(); else if (view === "advanced") renderAdv(); else if (view === "profiles") renderProfiles();
+  else if (view === "debug") renderDebug();
   else if (view === "audiofx") renderPart("audiov", "audiofx", "AudioFX", "In testing", "A 10-band equaliser for the sim's sound.", "The equaliser is still being tested as a separate program. Its controls will appear here, and its profiles will use the same import and export as AeroFX's.");
   else if (view === "lightingfx") renderPart("lightv", "lightingfx", "LightingFX", "Work in progress", "Night lighting for MSFS 2024.", "LightingFX is still being built, so there's nothing to set up yet. Lights in rain, snow, fog and cloud are already part of AeroFX.");
 }
+// ---- Debug: how the sim is doing, and the log (newest first). Only new lines are asked for each second.
+let dbgLog = [], dbgN = 0, dbgFilter = "", dbgBusy = false;
+async function renderDebug() {
+  if (dbgBusy) return;
+  dbgBusy = true;
+  let d; try { d = await api("/api/debug?after=" + dbgN); } catch (e) { return; } finally { dbgBusy = false; }
+  if (d.entries.length) { dbgLog = dbgLog.concat(d.entries).slice(-1500); dbgN = d.entries[d.entries.length - 1].n; }
+  drawDebug(d);
+}
+function drawDebug(d) {
+  const s = d.sim, st = (k, v, u, bad) => `<div class="stat ${bad ? "bad" : ""}"><span class="k">${k}</span><span class="v">${esc(v)}${u ? `<small> ${esc(u)}</small>` : ""}</span></div>`;
+  const state = {ok: "Running", quiet: "Not responding", closed: "Closed", none: "Not started"}[s.state];
+  paint("dbgNow", st("Sim", state, "", s.state === "quiet") + st("Last heard from", s.heard ? s.heard + " ago" : "—") + st("Frames", s.state === "ok" && s.fps ? Math.round(s.fps) : "—", s.state === "ok" && s.fps ? "a second" : "") +
+    st("Effects playing", s.state === "ok" ? s.playing : "—") + st("Dropped by the sim", s.module ? `${s.refused} of ${s.starts}` : "—", s.module ? "starts" : "needs module v15", s.module && s.refused > 200) + st("Settings last sent", d.sent || "Not yet"));
+  $("dbgOff").textContent = S.master.off ? "Turn all effects back on" : "Turn all effects off";
+  $("dbgFile").textContent = "Also saved in " + d.file;
+  document.querySelectorAll("#dbgSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === dbgFilter));
+  const day = new Date().toDateString(), name = {app: "App", sim: "Sim", effects: "Effects"};
+  const rows = dbgLog.filter((e) => !dbgFilter || (dbgFilter === "warn" ? e.warn : e.kind === dbgFilter)).slice(-400).reverse();
+  paint("dbgList", rows.map((e) => { const t = new Date(e.t); return `<div class="lg ${e.warn ? "w" : ""}"><span class="mono" title="${esc(t.toLocaleString())}">${t.toDateString() === day ? t.toLocaleTimeString("en-GB") : t.toLocaleDateString("en-GB", {day: "numeric", month: "short"})}</span><span>${name[e.kind] || ""}</span><span>${esc(e.text)}</span></div>`; }).join("") || '<div class="muted" style="padding:10px 16px">Nothing here yet.</div>');
+  dbgLast = d;
+}
+let dbgLast = null;
 // the page for a part of the suite that has no controls in the app yet: what it is, and whether it's installed
 function renderPart(id, key, name, tag, what, next) {
   const pk = (S.suite || {})[key] || [];
@@ -894,6 +935,8 @@ document.addEventListener("click", (ev) => {
     case "resume": post("/api/resume"); break;
     case "newprofile": post("/api/profile/new"); break;
     case "bake": if (confirm("Write all your tweaks into the defaults file and clear them from the app?")) post("/api/bake"); break;
+    case "dbgf": dbgFilter = t.dataset.v; if (dbgLast) drawDebug(dbgLast); break;
+    case "dbgsave": api("/api/debug/report", {}).then((r) => { if (r.ok) saveFile(r.file, r.text); else alert(r.error); }); break;
     case "master-off": post("/api/group", {Name: "*", Off: !S.master.off}); break;
     case "wing-on": { const w = S.wing || {}; const cur = w[t.dataset.k] === undefined ? 1 : +w[t.dataset.k]; post("/api/set", {Section: "", Key: t.dataset.k, Value: cur !== 0 ? "0" : "1"}); break; }
     case "group-off": { const g = S.groups.find((x) => x.name === t.dataset.g); post("/api/group", {Name: t.dataset.g, Off: !(g && g.off)}); break; }

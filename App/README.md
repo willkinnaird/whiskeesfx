@@ -53,6 +53,15 @@ for this aircraft" saves the current positions under the aircraft's title.
 **Sharing:** "Copy to another aircraft" starts another aircraft's profile from an existing one, and "Export" and "Import"
 turn a profile into one file and back. The format, shared with AudioFX, is described in [PROFILES.md](PROFILES.md).
 
+## Debug page and log
+
+The Debug tab shows whether the sim is drawing frames, how many effects are playing and how many the sim dropped, and a
+log of what the app did and what the module reported. "Save report" puts all of it, with your changes, in one text file
+(never the GitHub token). The log is also kept in `%APPDATA%\WhiskeesFX\log\log.txt`, so it survives a freeze.
+
+The app spots a freeze because the module rewrites `status.txt` every second while the sim draws frames. The counts of
+dropped effects need module v15 or later.
+
 ## Releasing
 
 1. Build the two Community packages with the SDK as usual.

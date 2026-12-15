@@ -31,6 +31,11 @@ type SimStatus struct {
 	IAS      float64                 `json:"ias"`
 	N1       float64                 `json:"n1"`
 	Reverser float64                 `json:"reverser"`
+	Frames   float64                 `json:"frames"`
+	SimTime  float64                 `json:"-"`
+	Module   string                  `json:"-"` // "v15" onwards
+	Starts   float64                 `json:"-"` // effects started since the module loaded, and how many the sim dropped at once
+	Refused  float64                 `json:"-"`
 	Effects  map[string]EffectStatus `json:"effects"`
 	Events   []string                `json:"events"`
 	Vars     []string                `json:"vars"`
@@ -41,6 +46,11 @@ var reNum = func(key string) *regexp.Regexp {
 }
 
 var (
+	reFrames   = reNum("frames=")
+	reTime     = reNum("time=")
+	reStarts   = reNum("effect starts=")
+	reRefused  = reNum("refused=")
+	reModule   = regexp.MustCompile(`(?m)^module (v\d+)`)
 	reWet      = reNum("wet=")
 	reWater    = reNum("runway water=")
 	reSpray    = reNum("spray strength=")
@@ -128,6 +138,11 @@ func readStatus(path string) SimStatus {
 		}
 	}
 	h := strings.Join(head, "\n")
+	st.Frames, st.SimTime = numOf(reFrames, h), numOf(reTime, h)
+	st.Starts, st.Refused = numOf(reStarts, h), numOf(reRefused, h)
+	if m := reModule.FindStringSubmatch(h); m != nil {
+		st.Module = m[1]
+	}
 	st.Wet = numOf(reWet, h) > 0
 	st.Water = numOf(reWater, h)
 	st.Spray = -1

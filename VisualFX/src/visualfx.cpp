@@ -6,6 +6,9 @@
 // effect to spawn, where on the aircraft, and under which conditions.
 // Status (what it sees, what's playing, recent events) goes to \work\status.txt.
 //
+// v15 (15 Dec 2026): an effect the sim drops straight after starting (as it does while a flight loads) waits 2 s before
+// the next try instead of restarting every frame; no new effects for 5 s after the aircraft changes; at most 8 new
+// effects a frame; status.txt counts starts and refusals (for the app's Debug page).
 // v14 (28 Nov 2026): live light dimmers from \work\lights.ini (LightingFX brightness without a restart).
 // v13 (20 Nov 2026): spray scales with runway water (L:WFX_WET_CUT), seeded at wet_start when loading into rain.
 // v12 (19 Nov 2026): up to 256 effects, 48 dials per effect, a 512 KB settings file, and
@@ -78,6 +81,7 @@ static FsUnitId uBool, uFeet, uEnum, uKnots, uPercent, uNumber, uMmh, uMeters;
 static FsUnitId uString;
 static FsAVarId vTitle;
 static double titleTimer = 0;
+static double holdUntil = 5;   // no new effects before this time: the sim is still setting the aircraft up
 static void readTitle() {
 	char buf[256] = {0};
 	FsVarParamArray arr;
@@ -87,6 +91,7 @@ static void readTitle() {
 	if (!streq(buf, title)) {
 		scopy(title, buf, sizeof(title));
 		lastIniReset();
+		holdUntil = simTime + 5;
 		LOG("aircraft: %s", title);
 	}
 }
@@ -496,11 +501,16 @@ struct Inst {
 	unsigned sig = 0;
 	FsVec3d rot = {0, 0, 0};
 	double retry = 0;
+	double born = 0;      // when it was last started
 	double kill = 0;      // restart countdown after switching off
 	int failures = 0;
 	bool warnedDials = false;
 };
 static Inst inst[MAX_DEFS][4];
+static unsigned long starts = 0, refused = 0;   // since the module loaded
+static int startBudget = 0;                      // new effects still allowed this frame
+static const int STARTS_PER_FRAME = 8;
+static const double MIN_LIFE = 2.0;              // gone sooner than this = the sim didn't want it
 static char instName[MAX_DEFS][48];   // which definition each row was last used for
 
 static void stopInst(Inst& in, bool destroy) {
@@ -554,7 +564,10 @@ static bool evalConds(const EffectDef& d, int engine) {
 }
 
 static void driveInst(int di, int k, Inst& in, const EffectDef& d, bool want, FsVec3d off, int engine, double dt, bool mirror) {
-	if (in.id != FSVFXID_NULL && !fsVfxIsValid(in.id)) { in.id = FSVFXID_NULL; in.playing = false; }
+	if (in.id != FSVFXID_NULL && !fsVfxIsValid(in.id)) {
+		in.id = FSVFXID_NULL; in.playing = false;
+		if (simTime - in.born < MIN_LIFE) { in.retry = 2.0; refused++; }   // never restart it every frame
+	}
 	if (in.id != FSVFXID_NULL && in.sig != d.sig) stopInst(in, true); // effect/params changed in settings
 	double sc = G.angleScale;
 	FsVec3d pbh = {d.rot[0] * sc, d.rot[1] * sc * (mirror ? -1 : 1), d.rot[2] * sc * (mirror ? -1 : 1)};
@@ -572,6 +585,8 @@ static void driveInst(int di, int k, Inst& in, const EffectDef& d, bool want, Fs
 	if (in.kill > 0 && !in.playing && in.id != FSVFXID_NULL) { stopInst(in, true); in.kill = 0; }   // start fresh
 	if (in.id == FSVFXID_NULL) {
 		if (in.retry > 0) { in.retry -= dt; return; }
+		if (simTime < holdUntil || startBudget <= 0) return;
+		startBudget--; starts++;
 		FsVfxGraphParam params[MAX_PARAMS + 2];
 		static char exprs[MAX_PARAMS][PEXPR_MAX + 64];
 		char idx[4] = {(char)('1' + (engine < 0 ? 0 : engine)), 0};
@@ -611,6 +626,7 @@ static void driveInst(int di, int k, Inst& in, const EffectDef& d, bool want, Fs
 			return;
 		}
 		in.failures = 0;
+		in.born = simTime;
 		scopy(in.guid, d.guid, sizeof(in.guid));
 		in.sig = d.sig;
 		in.rot = pbh;
@@ -900,12 +916,13 @@ static void writeStatus() {
 	int n = snprintf(buf, sizeof(buf),
 		"WhiskeesFX VisualFX status (rewritten every second)\n"
 		"frames=%lu  time=%.1fs  enabled=%.0f\n"
+		"module v15  effect starts=%lu  refused=%lu\n"
 		"wet=%d  runway water=%.0f%%  spray strength=%.0f%%  sim says wet=%d (surface condition %.0f)  raining=%d (precip %d, rate %.1f)  surface type %d (hard=%d)\n"
 		"humid=%d  (in cloud=%d, visibility %.0f m, humid_force %.0f)\n"
 		"on ground=%d  agl=%.1f ft  gs=%.1f kt  ias=%.1f kt  touchdown=%d  engines=%d\n"
 		"N1 %.1f / %.1f / %.1f / %.1f %%   reverser %.1f / %.1f / %.1f / %.1f %%\n"
 		"aircraft title: %s\nprofile in use: %s\nsnow on the wings (object): %s\n",
-		frames, simTime, G.enabled, sim.wet, sim.wetness * 100, sim.wetScale * 100, sim.simWet, sim.surfCond, sim.raining, sim.precip, sim.precipRate,
+		frames, simTime, G.enabled, starts, refused, sim.wet, sim.wetness * 100, sim.wetScale * 100, sim.simWet, sim.surfCond, sim.raining, sim.precip, sim.precipRate,
 		sim.surfType, sim.hardSurface, sim.humid, sim.inCloud, sim.visibility, G.humidForce, sim.onGround, sim.agl, sim.gs, sim.ias, sim.touchdown, sim.nEng,
 		sim.n1[0], sim.n1[1], sim.n1[2], sim.n1[3], sim.rev[0], sim.rev[1], sim.rev[2], sim.rev[3],
 		title[0] ? title : "(not read)", profileName[0] ? profileName : "(none - using the general settings)", snowState);
@@ -1355,6 +1372,7 @@ extern "C" MSFS_CALLBACK void module_late_update(float dTime) {
 	}
 	if (G.enabled <= 0) { stopAll(false); return; }
 
+	startBudget = STARTS_PER_FRAME;
 	for (int i = 0; i < nDefs; i++) {
 		const EffectDef& d = defs[i];
 		const double* o = d.off;

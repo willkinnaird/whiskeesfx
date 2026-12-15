@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -169,6 +170,7 @@ func routes() *http.ServeMux {
 			}
 			out, err := h(func(v any) bool { return readBody(r, v) })
 			if err != nil {
+				logf("app", true, "%s: %s", strings.TrimPrefix(path, "/api/"), err.Error())
 				jsonOut(w, map[string]any{"ok": false, "error": err.Error()})
 				return
 			}
@@ -185,6 +187,7 @@ func routes() *http.ServeMux {
 				return
 			}
 			if err := h(r); err != nil {
+				logf("app", true, "%s: %s", strings.TrimPrefix(path, "/api/"), err.Error())
 				jsonOut(w, map[string]any{"ok": false, "error": err.Error()})
 				return
 			}
@@ -192,6 +195,14 @@ func routes() *http.ServeMux {
 		})
 	}
 	shareRoutes(postOut)
+	m.HandleFunc("/api/debug", func(w http.ResponseWriter, r *http.Request) {
+		after, _ := strconv.Atoi(r.URL.Query().Get("after"))
+		jsonOut(w, app.debugView(after))
+	})
+	postOut("/api/debug/report", func(func(v any) bool) (map[string]any, error) {
+		f := app.debugReport()
+		return map[string]any{"file": f.File, "text": f.Text}, nil
+	})
 	post("/api/feedback", func(r *http.Request) error {
 		var b struct{ Kind, Message, Contact string }
 		if !readBody(r, &b) {
@@ -207,6 +218,7 @@ func routes() *http.ServeMux {
 		sec := b.Section
 		app.mu.Lock()
 		app.setTweak(sec, b.Key, strings.TrimSpace(b.Value), b.Scope)
+		logSame("set "+sec+b.Key, "Changed %s = %s", strings.TrimSpace(strings.TrimPrefix(sec, "effect.")+" "+strings.TrimPrefix(b.Key, "param:")), clip(b.Value, 80))
 		app.saveConfig()
 		app.composeLocked()
 		app.mu.Unlock()
@@ -259,6 +271,7 @@ func routes() *http.ServeMux {
 			}
 			g.Strength = s
 		}
+		logSame("group "+b.Name, "Group %s: %s, strength %.0f%%", map[bool]string{true: "all effects", false: b.Name}[b.Name == "*"], map[bool]string{true: "off", false: "on"}[g.Off], g.Strength*100)
 		app.saveConfig()
 		app.composeLocked()
 		app.mu.Unlock()
@@ -273,6 +286,7 @@ func routes() *http.ServeMux {
 		}
 		app.mu.Lock()
 		app.tests = t
+		logf("app", false, "Test switches: humid air %s, runway %s, all effects off %v, only %s, dots in the sim %v", map[int]string{-1: "auto", 0: "never", 1: "always"}[t.Humid], t.Runway, t.AllOff, orDash(t.Solo), t.TestMode)
 		app.composeLocked()
 		app.mu.Unlock()
 		return nil
@@ -703,7 +717,7 @@ func errf(s string) error      { return strErr(s) }
 
 func viewOr(v string) string {
 	switch v {
-	case "advanced", "profiles", "settings", "audiofx", "lightingfx":
+	case "advanced", "profiles", "settings", "audiofx", "lightingfx", "debug":
 		return v
 	}
 	return "fx" // the home screen (older names: suite, home, basic, camera, lighting)

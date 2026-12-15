@@ -54,6 +54,7 @@ func main() {
 		}
 		return
 	}
+	startLog()
 	app.load()
 	app.tick()
 
@@ -151,6 +152,7 @@ func setView(v string) {
 
 func shutdown() {
 	shutOnce.Do(func() {
+		logf("app", false, "WhiskeesFX closed")
 		close(stopTicker)
 		closeWindow()
 		if server != nil {
