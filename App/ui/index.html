@@ -497,7 +497,7 @@ function render() {
   $("onTopBtn").classList.toggle("hidden", !compact);
   $("onTopBtn").setAttribute("aria-pressed", s.settings.onTop ? "true" : "false");
   $("onTopBtn").classList.toggle("ok", !!s.settings.onTop);
-  $("verMini").textContent = "v" + s.version + (s.settings.edition === "dev" ? " · personal build" : "");
+  $("verMini").textContent = "v" + s.version.replace(/^v/, "") + (s.settings.edition === "dev" ? " · personal build" : "");
   const p = s.profile || {};
   const dev = s.settings.edition === "dev";
   const b = [];
@@ -590,7 +590,7 @@ function renderFx() {
       <button class="go" data-act="fxgroup" data-g="${esc(g.name)}"><span class="gdot ${g.off ? "off" : g.playing ? "on" : ""}"></span><strong style="font-weight:600">${esc(nice(g.name))}</strong></button>
       <span class="st">${esc(groupStatus(g))}</span>
       <button class="switch ${g.off ? "" : "on"}" data-act="group-off" data-g="${esc(g.name)}" aria-label="${esc(nice(g.name))} on or off" aria-pressed="${g.off ? "false" : "true"}"></button></div>`).join(""));
-  $("fxFoot").textContent = `v${s.version} · ${s.settings.pkgModule && s.settings.pkgEffects ? "everything installed and working" : "effects not installed yet"}`;
+  $("fxFoot").textContent = `v${s.version.replace(/^v/, "")} · ${s.settings.pkgModule && s.settings.pkgEffects ? "everything installed and working" : "effects not installed yet"}`;
   if (s.settings.compact) return;
   const g = (s.groups || []).find((x) => x.name === fxSel);
   paint("fxMain", g ? groupHTML(g) : overviewHTML());
