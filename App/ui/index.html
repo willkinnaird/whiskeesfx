@@ -52,7 +52,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px
 #dbgList{padding:6px 0;max-height:calc(100vh - var(--top,60px) - 290px);min-height:200px;overflow:auto;font-size:13px}
 .lg{display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:10px;padding:5px 16px;overflow-wrap:anywhere}.lg>:nth-child(-n+2){color:var(--muted)}.lg.w{background:var(--warnbg);color:var(--warntext)}.lg.w>*{color:inherit!important}
 .partv{padding:26px 30px;display:flex;flex-direction:column;gap:16px;max-width:820px}
-.partv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+.lcard{display:flex;flex-direction:column;gap:10px}.partv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
 .banner{margin:12px 20px 0;padding:10px 14px;border-radius:8px;background:var(--warnbg);color:var(--warntext);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 h2{margin:0 0 10px;font-size:15px;font-weight:700}
@@ -561,7 +561,7 @@ function render() {
   if (view === "fx") renderFx(); else if (view === "advanced") renderAdv(); else if (view === "profiles") renderProfiles();
   else if (view === "debug") renderDebug();
   else if (view === "audiofx") renderPart("audiov", "audiofx", "AudioFX", "In testing", "A 10-band equaliser for the sim's sound.", "The equaliser is still being tested as a separate program. Its controls will appear here, and its profiles will use the same import and export as AeroFX's.");
-  else if (view === "lightingfx") renderPart("lightv", "lightingfx", "LightingFX", "Work in progress", "Night lighting for MSFS 2024.", "LightingFX is still being built, so there's nothing to set up yet. Lights in rain, snow, fog and cloud are already part of AeroFX.");
+  else if (view === "lightingfx") renderLighting();
 }
 // ---- Debug: how the sim is doing, and the log (newest first). Only new lines are asked for each second.
 let dbgLog = [], dbgN = 0, dbgFilter = "", dbgBusy = false;
@@ -586,6 +586,16 @@ function drawDebug(d) {
   dbgLast = d;
 }
 let dbgLast = null;
+// LightingFX: what there is of it so far. Each part gets its controls here as it's finished.
+function renderLighting() {
+  const pk = (S.suite || {}).lightingfx || [], has = (w) => pk.filter((p) => p.name.toLowerCase().includes(w));
+  const card = (title, tag, text, list, btn) => `<div class="card lcard"><div class="row"><h2 class="grow" style="margin:0">${title}</h2><span class="tagp">${tag}</span></div><span class="muted">${text}</span>
+    ${list.map((p) => `<div class="row small"><span class="gdot on"></span><span class="grow" style="overflow-wrap:anywhere">${esc(p.name)}</span><span class="muted">${esc(p.version ? "v" + p.version.replace(/^v/, "") : "installed")}</span></div>`).join("")}${btn || ""}</div>`;
+  paint("lightv", `<div style="display:flex;flex-direction:column;gap:2px"><h1>LightingFX</h1><span class="muted">Better lights at night for MSFS 2024.</span></div>
+    ${card("Emergency vehicles", "Being built", "Flashing blue lights on police cars and ambulances. They're being tested in the sim now, and their controls will appear here when they're ready.", has("police"))}
+    ${card("Aircraft light brightness", "On hold", "Brighter landing lights, strobes and beacons on the Fenix A320 family. Paused for now, so the aircraft's own brightness is used unless a package below changes it.", has("lightingfx"))}
+    ${card("Lights in rain, snow, fog and cloud", "In AeroFX", "Rain in the landing lights, strobes lighting up the cloud and beams in fog are part of AeroFX.", [], '<div><button class="btn" data-act="view" data-v="advanced">Open in Advanced</button></div>')}`);
+}
 // the page for a part of the suite that has no controls in the app yet: what it is, and whether it's installed
 function renderPart(id, key, name, tag, what, next) {
   const pk = (S.suite || {})[key] || [];

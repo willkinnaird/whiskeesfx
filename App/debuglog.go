@@ -127,6 +127,11 @@ func newEvents(prev, cur []string) []string {
 }
 
 var reEventTime = regexp.MustCompile(`^\s*[0-9.]+s\s+`)
+
+// saidOnce: warnings about the settings themselves come back each time they load, so they go in the log once.
+var saidOnce = map[string]bool{}
+var reSettingsEvent = regexp.MustCompile(`longer than \d+ characters|more than \d+ params|didn't understand|preset '.*' not found`)
+
 var reBadEvent = regexp.MustCompile(`(?i)fail|exception|refused|too (big|many)|longer than|more than|not found|didn't understand|keeps resetting`)
 
 // logEvents adds the module's new events, counting repeats instead of listing them.
@@ -143,6 +148,12 @@ func logEvents(evs []string) {
 		}
 	}
 	for _, t := range order {
+		if reSettingsEvent.MatchString(t) {
+			if saidOnce[t] {
+				continue
+			}
+			saidOnce[t] = true
+		}
 		switch n := count[t]; {
 		case n >= 4 && strings.Contains(t, " on"):
 			logf("effects", true, "%s: started %d times in a moment, so the sim keeps dropping it", t, n)
@@ -222,7 +233,9 @@ func (w *simWatch) quiet(now time.Time, running func() (up, known bool)) {
 		if n := len(w.events); n > 0 {
 			last = strings.TrimSpace(reEventTime.ReplaceAllString(w.events[n-1], ""))
 		}
-		if w.simUp {
+		if w.simUp && strings.Contains(last, "treating as a new flight") {
+			logf("sim", false, "The flight ended or a new one is loading (no frames for %s)", short(now.Sub(w.heard)))
+		} else if w.simUp {
 			logf("sim", true, "No frames from the sim for %s, but it's still open: it's frozen, loading or in a menu. Last effect event: %s", short(now.Sub(w.heard)), last)
 		} else {
 			logf("sim", false, "The sim has closed. Last effect event: %s", last)
@@ -237,7 +250,7 @@ func (w *simWatch) quiet(now time.Time, running func() (up, known bool)) {
 		w.checked, w.simUp = now, up
 		if !w.simUp {
 			w.wasUp = false
-			logf("sim", true, "The sim closed without drawing another frame (last one %s ago)", short(now.Sub(w.heard)))
+			logf("sim", false, "The sim closed without drawing another frame (last one %s ago)", short(now.Sub(w.heard)))
 		}
 	}
 }

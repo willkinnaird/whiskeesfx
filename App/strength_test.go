@@ -58,11 +58,11 @@ func TestOldZeroStrengthTidiedOnce(t *testing.T) {
 
 func TestFindSuite(t *testing.T) {
 	d := t.TempDir()
-	for _, n := range []string{"whiskeesfx-audiofx", "z-whiskeesfx-lightingfx-fenix", "whiskeesfx-visualfx"} {
+	for _, n := range []string{"whiskeesfx-audiofx", "z-whiskeesfx-lightingfx-fenix", "z-whiskeesfx-police-test", "whiskeesfx-visualfx"} {
 		os.MkdirAll(filepath.Join(d, n), 0755)
 	}
 	s := findSuite(d)
-	if len(s["audiofx"]) != 1 || len(s["lightingfx"]) != 1 {
+	if len(s["audiofx"]) != 1 || len(s["lightingfx"]) != 2 {
 		t.Errorf("%+v", s)
 	}
 }
