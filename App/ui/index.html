@@ -209,6 +209,17 @@ body.compact .gitem .switch{display:block}
 .fbdlg textarea,.fbdlg input{width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit}
 .fbl{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
 .fbbtns{justify-content:flex-end;gap:8px;margin-top:10px}
+.fbdlg select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit}
+#shDlg h2{margin:0 0 4px}
+#shDlg .fbbtns{margin-top:18px;flex-wrap:wrap}
+.popt{display:flex;gap:10px;padding:12px;border:1px solid var(--line2);border-radius:10px;margin-top:8px;cursor:pointer}
+.fbdlg .popt input,.fbdlg .tick1 input{width:auto;accent-color:var(--acc);margin:3px 0 0;flex-shrink:0}
+.popt:has(input:checked){border-color:var(--acc);background:var(--sel)}
+.tick1{display:flex;gap:10px;align-items:flex-start;margin-top:16px}
+.shkv{display:grid;grid-template-columns:130px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+.shkv>*{padding:9px 14px;border-top:1px solid var(--line);overflow-wrap:anywhere}.shkv>:nth-child(-n+2){border-top:0}.shkv>:nth-child(odd){color:var(--muted)}
+#impBtn{position:sticky;top:0;z-index:2;flex-shrink:0;margin-bottom:8px;font-weight:700;box-shadow:0 0 0 14px var(--side)}
+#pacts{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
 #fbKind button[aria-pressed="true"]{background:var(--acc);color:var(--onacc);font-weight:700}
 #fbKind{margin-bottom:4px}
 </style>
@@ -252,6 +263,8 @@ body.compact .gitem .switch{display:block}
     <div class="row fbbtns"><button type="button" class="btn" data-act="fb-cancel">Cancel</button><button type="button" class="btn acc" data-act="fb-send" id="fbSend">Send</button></div>
   </form>
 </dialog>
+<dialog id="shDlg" class="fbdlg" aria-labelledby="shT"></dialog>
+<input type="file" id="impFile" accept=".ini" class="hidden" aria-label="Profile file">
 <div id="uiErr" class="banner hidden" role="alert"></div>
 <div id="banners"></div>
 
@@ -345,15 +358,23 @@ body.compact .gitem .switch{display:block}
 <!-- PROFILES -->
 <section id="profv" class="hidden" aria-label="Aircraft profiles">
   <nav aria-label="Profiles">
+    <button class="btn" id="impBtn" data-act="pimport">Import a profile…</button>
     <div id="plist"></div>
   </nav>
   <main>
     <div class="row" style="flex-wrap:wrap;align-items:flex-end" id="phead">
       <div class="grow" style="display:flex;flex-direction:column;gap:3px"><span class="small muted" id="pkind"></span><h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px" id="pname"></h1></div>
+      <div id="pacts">
       <button class="btn" data-act="pdup">Duplicate</button>
+      <button class="btn" data-act="pcopy">Copy to another aircraft…</button>
+      <button class="btn" data-act="pexport">Export…</button>
+      <button class="btn own" data-act="prename">Rename</button>
+      <button class="btn own" data-act="pdelete">Delete</button>
       <button class="btn" data-act="pdefault" id="pDefBtn">★ Default</button>
       <button class="btn" data-act="preset-prof" id="presetProfBtn">Reset my changes</button>
+      </div>
     </div>
+    <div id="pcheck"></div>
     <div id="pnotes"></div>
     <div class="seg" style="max-width:540px" id="psub"><button data-act="psub" data-v="features">Features</button><button data-act="psub" data-v="positions">Positions</button></div>
     <div id="pbody"></div>
@@ -521,7 +542,7 @@ function render() {
   renderWelcome();
   renderSettings();
   if (view === "fx") renderFx(); else if (view === "advanced") renderAdv(); else if (view === "profiles") renderProfiles();
-  else if (view === "audiofx") renderPart("audiov", "audiofx", "AudioFX", "", "The sound side of WhiskeesFX.", "AudioFX's controls will appear here.");
+  else if (view === "audiofx") renderPart("audiov", "audiofx", "AudioFX", "In testing", "A 10-band equaliser for the sim's sound.", "The equaliser is still being tested as a separate program. Its controls will appear here, and its profiles will use the same import and export as AeroFX's.");
   else if (view === "lightingfx") renderPart("lightv", "lightingfx", "LightingFX", "Work in progress", "Night lighting for MSFS 2024.", "LightingFX is still being built, so there's nothing to set up yet. Lights in rain, snow, fog and cloud are already part of AeroFX.");
 }
 // the page for a part of the suite that has no controls in the app yet: what it is, and whether it's installed
@@ -908,16 +929,18 @@ document.addEventListener("change", (ev) => {
 });
 document.addEventListener("keydown", (ev) => { // Enter in a text field saves it
   const t = ev.target;
-  if (ev.key === "Enter" && t.tagName === "INPUT" && t.type === "text") t.blur();
+  if (ev.key === "Enter" && t.tagName === "INPUT" && t.type === "text" && !t.closest("dialog")) t.blur();
 });
 
 // ---- profiles ---------------------------------------------------------------------------------------
-let P = null, pSel = "", pSub = (location.hash.match(/psub=(\w+)/) || [])[1] || "features", pStep = 0.1, pLast = 0;
+let P = null, pSel = "", pSub = (location.hash.match(/psub=(\w+)/) || [])[1] || "features", pStep = 0.1, pLast = 0, pAsk = 0;
 const AX = ["x", "y", "z"];
 async function loadProfiles(force) {
   if (!force && Date.now() - pLast < 1800) return;
   pLast = Date.now();
-  P = await api("/api/profiles" + (pSel ? "?id=" + encodeURIComponent(pSel) : ""));
+  const n = ++pAsk, got = await api("/api/profiles" + (pSel ? "?id=" + encodeURIComponent(pSel) : ""));
+  if (n !== pAsk) return; // a newer request is on its way: this answer is already out of date
+  P = got;
   if (!pSel && P.selected) pSel = P.selected;
 }
 // the points the test panel shows and moves: always those of the profile in use, as its dots are the ones in the sim
@@ -931,8 +954,8 @@ function renderProfiles() {
 function drawProfiles() {
   const sel = P.profiles.find((p) => p.id === pSel) || {};
   const pitem = (p) => `<button class="pitem ${p.id === pSel ? "sel" : ""} ${p.official ? "off" : ""}" data-act="ppick" data-id="${esc(p.id)}">
-    <span class="n">${esc(p.name.replace(/^Fenix A3\d\d · /, ""))}${p.isDefault ? ' <span title="Default for the ' + esc(p.type || "") + '" style="color:#D9B04A">★</span>' : ""}${p.active ? '<span class="tag">IN USE</span>' : ""}${p.changed ? '<span class="tag alt">EDITED</span>' : ""}</span>
-    <span class="small muted">${p.official ? '<span title="Read-only: make your own copy to change it" aria-label="Read-only">🔒</span> Tuned by Whiskee' + (p.version ? " · v" + esc(p.version) : "") : p.user ? (p.basedOn ? "From " + esc(p.basedOn.replace(/ \(Whiskee official.*\)$/, "")) : "Yours") : p.generic ? "Fallback for anything unknown" : "Shipped (a best guess)"}</span></button>`;
+    <span class="n">${esc(p.name.replace(/^Fenix A3\d\d · /, ""))}${p.isDefault ? ' <span title="Default for the ' + esc(p.type || "") + '" style="color:#D9B04A">★</span>' : ""}${p.active ? '<span class="tag">IN USE</span>' : ""}${p.changed ? '<span class="tag alt">EDITED</span>' : ""}${p.check ? '<span class="tag alt">CHECK POSITIONS</span>' : ""}</span>
+    <span class="small muted">${p.official ? '<span title="Read-only: make your own copy to change it" aria-label="Read-only">🔒</span> Tuned by Whiskee' + (p.version ? " · v" + esc(p.version) : "") : p.user ? (p.importedFrom ? "Imported from " + esc(p.importedFrom) : p.basedOn ? "From " + esc(p.basedOn.replace(/ \(Whiskee official.*\)$/, "")) : "Yours") : p.generic ? "Fallback for anything unknown" : "Shipped (a best guess)"}</span></button>`;
   const shown = P.profiles.filter((p) => !p.generic);
   if (!shown.some((p) => p.id === pSel)) pSel = ((shown.find((p) => p.active) || shown[0]) || {}).id || "";
   const types = [...new Set(shown.map((p) => p.type || "Other"))].sort().reverse();
@@ -947,10 +970,12 @@ function drawProfiles() {
   const db = $("pDefBtn"); db.classList.toggle("hidden", !sel.type || !!sel.hidden);
   db.textContent = sel.isDefault ? "★ Default for " + (sel.type || "").replace("Fenix ", "") : "☆ Make default for " + (sel.type || "").replace("Fenix ", "");
   db.classList.toggle("ok", !!sel.isDefault); db.title = "Use this profile for every " + (sel.type || "") + " you haven't chosen one for";
-  paint("pnotes", sel.official && (sel.notes || []).length ? `<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px"><strong style="font-size:14px">Whiskee's notes</strong>
+  document.querySelectorAll("#pacts .own").forEach((e) => e.classList.toggle("hidden", !sel.user));
+  paint("pcheck", sel.check ? `<div class="banner" style="margin:0"><span class="grow"><strong>Positions not checked yet.</strong> ${sel.active ? "Go through them with the test dots before relying on them." : "Load an aircraft that uses this profile, then go through them with the test dots."}</span>${sel.active ? '<button class="btn small ok" data-act="pcheckdots">Check with test dots</button>' : ""}<button class="btn small" data-act="pchecked">Mark as checked</button></div>` : "");
+  paint("pnotes", (sel.official || sel.importedFrom) && (sel.notes || []).length ? `<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px"><strong style="font-size:14px">${sel.official ? "Whiskee's notes" : "Notes"}</strong>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">${sel.notes.map((n) => { const k = n.indexOf(":"); return `<div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:3px">${k > 0 ? `<strong style="font-size:13px">${esc(n.slice(0, k))}</strong><span class="small muted" style="line-height:1.45">${esc(n.slice(k + 1).trim())}</span>` : `<span class="small" style="line-height:1.45">${esc(n)}</span>`}</div>`; }).join("")}</div></div>` : "");
   if (sel.official) $("pkind").innerHTML = `<span class="row" style="gap:6px"><span class="seal" aria-hidden="true">✓</span><span class="wk" style="font-size:13px">Whiskee official</span><span class="muted">${sel.version ? "· v" + esc(sel.version) + " " : ""}· ${ro ? "read-only: make your own copy to move anything. Updates arrive with the app." : "developer mode: you can edit it"}</span></span>`;
-  else $("pkind").textContent = sel.hidden ? "Not shown anywhere else. Switch a filter off or remove it to bring them back" : sel.user ? "Your profile" : sel.generic ? "Used for any aircraft without its own profile" : "Shipped profile · your changes are kept separately and survive updates";
+  else $("pkind").textContent = sel.hidden ? "Not shown anywhere else. Switch a filter off or remove it to bring them back" : sel.user ? "Your profile" + (sel.importedFrom ? " · imported from " + sel.importedFrom : sel.basedOn ? " · from " + sel.basedOn : "") : sel.generic ? "Used for any aircraft without its own profile" : "Shipped profile · your changes are kept separately and survive updates";
   $("presetProfBtn").disabled = !sel.changed;
   document.querySelectorAll('[data-act="pdup"],[data-act="preset-prof"],#psub').forEach((e) => e.classList.toggle("hidden", !!sel.hidden));
   document.querySelectorAll("#psub button").forEach((b) => b.classList.toggle("on", b.dataset.v === pSub));
@@ -1110,6 +1135,13 @@ document.addEventListener("click", async (ev) => {
       setTimeout(async () => { await loadProfiles(true); const c = (P.profiles || []).find((p) => p.user && p.name === n); if (c) pSel = c.id; drawProfiles(); refresh(true); }, 2500);
     }
   }
+  else if (a === "pcopy") copyDialog();
+  else if (a === "pexport") exportDialog();
+  else if (a === "pimport") { $("impFile").value = ""; $("impFile").click(); }
+  else if (a === "prename") renameDialog();
+  else if (a === "pdelete") deleteDialog();
+  else if (a === "pchecked") { const r = await api("/api/profile/checked", {ID: pSel}); if (!r.ok) alert(r.error); await showProfile(pSel); }
+  else if (a === "pcheckdots") { pSub = "positions"; await setTest({testMode: true, selected: (testPoints()[0] || {}).id}); }
   else if (a === "preset-prof") { if (confirm("Undo every change you've made to this profile?")) { await api("/api/profile/reset", {ID: pSel}); await loadProfiles(true); drawProfiles(); } }
 });
 document.addEventListener("change", async (ev) => {
@@ -1117,6 +1149,124 @@ document.addEventListener("change", async (ev) => {
   if (view !== "profiles") return;
   if (a === "pset") { await api("/api/point", {Profile: pSel, ID: t.dataset.id, Axis: +t.dataset.axis, Delta: 0, Set: parseFloat(t.value)}); await loadProfiles(true); t.blur(); drawProfiles(); }
 });
+
+// ---- sharing profiles: copy to another aircraft, export, import, rename, delete --------------------------------
+const selProfile = () => (P.profiles || []).find((p) => p.id === pSel) || {};
+async function showProfile(id) { pSel = id; await loadProfiles(true); await refresh(true); if (view === "profiles") drawProfiles(); }
+// one dialog for all of them. go() runs the main button: it returns an error to show, or nothing when it's finished
+function shDialog(title, body, buttons) {
+  const d = $("shDlg");
+  d.innerHTML = `<form method="dialog"><h2 id="shT">${esc(title)}</h2>${body}<div class="small warnline" id="shErr" role="alert" style="margin-top:12px"></div>
+    <div class="row fbbtns">${buttons.map((b, i) => `<button type="${b.main ? "submit" : "button"}" class="btn ${b.cls || ""}" data-i="${i}">${esc(b.text)}</button>`).join("")}</div></form>`;
+  const run = async (b) => {
+    if (!b.go) { d.close(); return; }
+    const all = d.querySelectorAll(".fbbtns button"); all.forEach((x) => { x.disabled = true; });
+    let err; try { err = await b.go(); } catch (e) { err = "That didn't work. Is the app still running?"; }
+    if (err) { $("shErr").textContent = err; all.forEach((x) => { x.disabled = false; }); }
+    else if (err === undefined) d.close();
+  };
+  d.querySelectorAll(".fbbtns button").forEach((x) => { if (x.type === "button") x.onclick = () => run(buttons[+x.dataset.i]); });
+  d.querySelector("form").onsubmit = (e) => { e.preventDefault(); const b = buttons.find((x) => x.main); if (b && !d.querySelector("button[type=submit]").disabled) run(b); };
+  if (!d.open) d.showModal();
+}
+const CANCEL = {text: "Cancel"};
+const KEEP_OPEN = null; // go() returns this when it has put another dialog in this one's place
+const shKV = (rows) => `<div class="shkv">${rows.filter((r) => r[1]).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div>`;
+
+function copyDialog() {
+  const src = selProfile(), loaded = S.title || "";
+  const known = [...new Set([loaded, ...Object.keys(S.assign || {})])].filter(Boolean);
+  const from = P.profiles.filter((p) => !p.generic).map((p) => `<option value="${esc(p.id)}" ${p.id === src.id ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  let target = {}, named = false, ask = 0;
+  shDialog("Copy to another aircraft", `<span class="muted">Keeps every effect setting and matches the copy to the aircraft you choose.</span>
+    <label class="fbl" for="cpFrom">Copy from</label><select id="cpFrom">${from}</select>
+    <label class="fbl" for="cpTo">For this aircraft</label><select id="cpTo">${known.map((t) => `<option value="${esc(t)}">${esc(t)}${t === loaded ? " (loaded in the sim)" : ""}</option>`).join("")}<option value="">Another aircraft (type its title)</option></select>
+    <label class="fbl" for="cpMatch">Use it when the aircraft's title contains</label><input id="cpMatch" maxlength="120" autocomplete="off" required><span class="small muted">Shorten this to cover every livery.</span>
+    <label class="fbl" for="cpName">Name</label><input id="cpName" maxlength="80" autocomplete="off" required>
+    <div class="fbl">Positions</div><div id="cpPos"></div>
+    <div class="banner" style="margin:14px 0 0"><span><strong>Check the positions before you fly.</strong> Every aircraft model puts its centre point somewhere different, so the effects can start in the wrong place. The test dots show you where they are.</span></div>`,
+  [CANCEL, {text: "Create copy", cls: "ok", main: true, go: async () => {
+    await look();
+    const mv = document.querySelector('input[name="cpMove"]:checked');
+    const r = await api("/api/profile/copy", {ID: $("cpFrom").value, Title: $("cpTo").value, Match: $("cpMatch").value, Name: $("cpName").value, Move: !!mv && mv.value === "1"});
+    if (!r.ok) return r.error;
+    await showProfile(r.id);
+  }}]);
+  const srcName = () => ((P.profiles.find((p) => p.id === $("cpFrom").value)) || {}).type || "original";
+  const look = async () => { // what the app already knows about that aircraft decides what can be offered for the positions
+    const n = ++ask, title = $("cpTo").value || $("cpMatch").value.trim();
+    const t = title ? await api("/api/profile/target", {Title: title}) : {};
+    if (n !== ask) return;
+    target = t;
+    if (!named) $("cpName").value = (t.type || $("cpTo").value || $("cpMatch").value.trim()) ? (t.type || $("cpTo").value || $("cpMatch").value.trim()).slice(0, 70) + " (mine)" : "";
+    const s = P.profiles.find((p) => p.id === $("cpFrom").value) || {}, was = (document.querySelector('input[name="cpMove"]:checked') || {}).value || "1";
+    const opt = (v, h, x) => `<label class="popt"><input type="radio" name="cpMove" value="${v}" ${was === v ? "checked" : ""}><span><strong>${esc(h)}</strong><br><span class="small muted">${esc(x)}</span></span></label>`;
+    $("cpPos").innerHTML = t.id === s.id ? `<span class="muted">That aircraft already uses this profile, so its positions stay as they are.</span>`
+      : s.drawing && t.drawing ? opt("1", `Move them onto the ${t.type}`, `Each point goes to its own place on that aircraft's wing, engines and fuselage, as in “${t.name}”.`) + opt("0", `Keep the ${srcName()} positions`, "Copied exactly as they are.")
+      : `<span class="muted">There's no drawing of this aircraft, so the copy starts with the ${esc(srcName())}'s positions.</span>`;
+  };
+  $("cpTo").onchange = () => { $("cpMatch").value = $("cpTo").value; look(); if (!$("cpTo").value) $("cpMatch").focus(); };
+  $("cpFrom").onchange = look;
+  let wait; $("cpMatch").oninput = () => { if ($("cpTo").value) return; clearTimeout(wait); wait = setTimeout(look, 250); };
+  $("cpName").oninput = () => { named = $("cpName").value !== ""; };
+  $("cpMatch").value = $("cpTo").value; look();
+}
+
+function saveFile(name, text) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type: "text/plain"})); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+function exportDialog() {
+  const p = selProfile();
+  shDialog("Export profile", `<span class="muted">Saves one file you can share, with your position moves and the effect changes you've made in Advanced.</span>
+    ${shKV([["Part", "AeroFX"], ["Profile", p.name], ["For", p.type], ["App version", S.version.replace(/^v/, "")]])}
+    <label class="fbl" for="exNote">Note for whoever uses it <span class="small">(optional)</span></label><input id="exNote" maxlength="300" autocomplete="off">`,
+  [CANCEL, {text: "Save file", cls: "ok", main: true, go: async () => {
+    const r = await api("/api/profile/export", {ID: p.id, Note: $("exNote").value});
+    if (!r.ok) return r.error;
+    saveFile(r.file, r.text);
+    shDialog("Profile saved", `<span class="muted">“${esc(r.file)}” is in your Downloads folder, unless you chose somewhere else.</span>`, [{text: "Done", cls: "ok", main: true}]);
+    return KEEP_OPEN;
+  }}]);
+}
+
+const importFailed = (msg) => shDialog("Nothing was imported", `<span class="muted">${esc(msg)}</span>`, [CANCEL, {text: "Choose another file", cls: "ok", main: true, go: async () => { $("impFile").value = ""; $("impFile").click(); }}]);
+$("impFile").addEventListener("change", async () => {
+  const f = $("impFile").files[0];
+  if (!f) return;
+  if (f.size > 512 * 1024) { importFailed(`“${f.name}” is too big to be a profile.`); return; }
+  const text = await f.text(); $("impFile").value = ""; // so the same file can be picked again
+  const r = await api("/api/profile/import", {Text: text, File: f.name, Mode: "check"});
+  if (!r.ok) { importFailed(r.error); return; }
+  const s = r.shared, n = (k, w) => k ? `${k} ${w}${k === 1 ? "" : "s"}` : "";
+  const add = async (mode, use) => {
+    const x = await api("/api/profile/import", {Text: text, File: f.name, Mode: mode, Use: use});
+    if (!x.ok) return x.error;
+    await showProfile(x.id);
+  };
+  shDialog("Import this profile?", `<span class="muted">${esc(f.name)}</span>
+    ${shKV([["Part", s.part], ["Profile", s.name], ["For", s.for], ["Made with", s.app && "WhiskeesFX " + s.app], ["Based on", s.from], ["Changes", [n(s.effects, "effect"), n(s.placed, "position")].filter(Boolean).join(", ")], ["Note", s.note]])}
+    ${S.title ? `<label class="tick1"><input type="checkbox" id="imUse"><span>Use it now for the aircraft that's loaded<br><span class="small muted">${esc(S.title)}. Otherwise it's added to your list and you can choose it later.</span></span></label>` : ""}`,
+  [CANCEL, {text: "Import", cls: "ok", main: true, go: async () => {
+    const use = !!($("imUse") && $("imUse").checked);
+    if (!r.exists) return add("new", use);
+    shDialog(`You already have “${s.name}”`, `<span class="muted">Replacing it removes your current version and any changes you've made to it.</span>`,
+      [CANCEL, {text: "Replace mine", go: () => add("replace", use)}, {text: "Keep both", cls: "ok", main: true, go: () => add("new", use)}]);
+    return KEEP_OPEN;
+  }}]);
+});
+
+function renameDialog() {
+  const p = selProfile();
+  shDialog("Rename profile", `<label class="fbl" for="rnName">Name</label><input id="rnName" maxlength="80" autocomplete="off" required value="${esc(p.name)}">`,
+    [CANCEL, {text: "Rename", cls: "ok", main: true, go: async () => { const r = await api("/api/profile/rename", {ID: p.id, Name: $("rnName").value}); if (!r.ok) return r.error; await showProfile(p.id); }}]);
+  $("rnName").select();
+}
+function deleteDialog() {
+  const p = selProfile();
+  shDialog(`Delete “${p.name}”?`, `<span class="muted">This can't be undone. Aircraft using it go back to automatic. Export it first if you want to keep a copy.</span>`,
+    [Object.assign({main: true}, CANCEL), {text: "Delete", cls: "acc", go: async () => { const r = await api("/api/profile/delete", {ID: p.id}); if (!r.ok) return r.error; await showProfile(""); }}]);
+}
 
 refresh(true).then(schedule);
 </script>

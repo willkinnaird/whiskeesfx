@@ -12,7 +12,6 @@ package main
 //   [effect.NAME]              per-effect changes for this aircraft (on=0, param=..., offset=...)
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -32,6 +31,9 @@ type Profile struct {
 	Version  string   `json:"version"`
 	Notes    []string `json:"notes"`
 	Drawing  string   `json:"drawing"` // which aircraft drawing the dot editor shows ("a320-sharklets-cfm"); empty = the simple sketch
+	// Imported: the file it came from, if somebody shared it. Check: copied to another aircraft, positions not checked.
+	Imported string `json:"importedFrom"`
+	Check    bool   `json:"check"`
 	ini      *Ini
 	replace  [][2]string
 }
@@ -42,6 +44,7 @@ func loadProfile(path string, user bool) (*Profile, error) {
 		return nil, err
 	}
 	ini := ParseIni(string(b))
+	ini.mergeSections()
 	p := &Profile{ID: strings.TrimSuffix(filepath.Base(path), ".ini"), User: user, File: path, ini: ini}
 	for _, kv := range ini.Keys("profile") {
 		switch kv.Key {
@@ -57,6 +60,10 @@ func loadProfile(path string, user bool) (*Profile, error) {
 			p.Type = kv.Value
 		case "official":
 			p.Official = kv.Value == "1" && !user // only shipped profiles can be official
+		case "imported_from":
+			p.Imported = kv.Value
+		case "check_positions":
+			p.Check = kv.Value == "1"
 		case "version":
 			p.Version = kv.Value
 		case "drawing":
@@ -115,6 +122,18 @@ func loadProfiles(dirs ...string) []*Profile {
 	return out
 }
 
+// rank: whose match counts first. A profile you made for an aircraft beats the shipped one; one you imported only
+// steps in where nothing else fits, so importing a file never changes what an aircraft uses by itself.
+func (p *Profile) rank() int {
+	switch {
+	case p.User && p.Imported == "":
+		return 3
+	case !p.User:
+		return 2
+	}
+	return 1
+}
+
 // pickProfile: the profile whose longest match text the title contains; else the generic one.
 func pickProfile(profiles []*Profile, title string) *Profile {
 	t := strings.ToLower(title)
@@ -126,7 +145,7 @@ func pickProfile(profiles []*Profile, title string) *Profile {
 			generic = p
 		}
 		for _, m := range p.Match {
-			if n := matchScore(t, m); n > bestLen {
+			if n := matchScore(t, m); n > 0 && (best == nil || p.rank() > best.rank() || p.rank() == best.rank() && n > bestLen) {
 				best, bestLen = p, n
 			}
 		}
@@ -267,12 +286,8 @@ func (p *Profile) basedOn() string {
 }
 
 func duplicateProfile(src *Profile, name, dir string) (*Profile, error) {
-	os.MkdirAll(dir, 0755)
-	id := "my-" + slug(name)
-	path := filepath.Join(dir, id+".ini")
-	for i := 2; fileExists(path); i++ {
-		path = filepath.Join(dir, fmt.Sprintf("%s-%d.ini", id, i))
-	}
+	name = oneLine(name, 80)
+	path := freeProfilePath(dir, name)
 	f := src.ini.Clone()
 	f.Set("profile", "name", name)
 	for {
@@ -281,12 +296,12 @@ func duplicateProfile(src *Profile, name, dir string) (*Profile, error) {
 		}
 	}
 	f.Delete("profile", "generic")
-	for _, k := range []string{"official", "version", "note"} {
+	for _, k := range []string{"official", "version", "note", "imported_from"} {
 		for f.Delete("profile", k) {
 		}
 	}
 	if src.Official {
-		f.Set("profile", "based_on", src.Name+" (Whiskee official v"+src.Version+")")
+		f.Set("profile", "based_on", src.source())
 	}
 	if err := writeFileAtomic(path, []byte("# Copy of "+src.Name+", made in the WhiskeesFX app\n"+f.String())); err != nil {
 		return nil, err

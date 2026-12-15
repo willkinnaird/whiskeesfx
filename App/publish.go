@@ -23,26 +23,8 @@ func (a *App) bakeOfficial(p *Profile, version, note string) (id, file string, e
 	if p.Generic {
 		return "", "", fmt.Errorf("the generic fallback can't be an official profile")
 	}
-	f := p.ini.Clone()
-	set := func(sec, k, v string) {
-		if !f.Set(sec, k, v) { // a section the profile doesn't have yet
-			f.Lines = append(f.Lines, "", "["+sec+"]")
-			f.Set(sec, k, v)
-		}
-	}
-	for _, t := range a.cfg.Tweaks {
-		if t.Scope != p.ID {
-			continue
-		}
-		switch t.Section {
-		case "@points":
-			set("points", t.Key, t.Value)
-		case "":
-			set("globals", t.Key, t.Value)
-		default:
-			set(t.Section, t.Key, t.Value)
-		}
-	}
+	f := a.baked(p, false)
+	f.deleteAll("profile", "imported_from", "check_positions")
 	for f.Delete("profile", "based_on") {
 	}
 	f.Set("profile", "official", "1")

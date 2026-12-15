@@ -119,6 +119,19 @@ func guard(h http.Handler) http.Handler {
 	})
 }
 
+// ownPost: only our own page may change things (blocks other web pages poking the local port)
+func ownPost(w http.ResponseWriter, r *http.Request) bool {
+	if r.Method != "POST" {
+		http.Error(w, "POST only", 405)
+		return false
+	}
+	if o := r.Header.Get("Origin"); o != "" && !strings.HasPrefix(o, "http://127.0.0.1:") {
+		http.Error(w, "forbidden", 403)
+		return false
+	}
+	return true
+}
+
 func routes() *http.ServeMux {
 	m := http.NewServeMux()
 	// aircraft drawings for the dot editor (our own, from published dimensions)
@@ -149,15 +162,26 @@ func routes() *http.ServeMux {
 	m.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
 		jsonOut(w, app.state(r.URL.Query().Get("full") == "1"))
 	})
-	post := func(path string, h func(r *http.Request) error) {
+	postOut := func(path string, h func(body func(v any) bool) (map[string]any, error)) {
 		m.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
-			if r.Method != "POST" {
-				http.Error(w, "POST only", 405)
+			if !ownPost(w, r) {
 				return
 			}
-			// only our own page may change things (blocks other web pages poking the local port)
-			if o := r.Header.Get("Origin"); o != "" && !strings.HasPrefix(o, "http://127.0.0.1:") {
-				http.Error(w, "forbidden", 403)
+			out, err := h(func(v any) bool { return readBody(r, v) })
+			if err != nil {
+				jsonOut(w, map[string]any{"ok": false, "error": err.Error()})
+				return
+			}
+			if out == nil {
+				out = map[string]any{}
+			}
+			out["ok"] = true
+			jsonOut(w, out)
+		})
+	}
+	post := func(path string, h func(r *http.Request) error) {
+		m.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+			if !ownPost(w, r) {
 				return
 			}
 			if err := h(r); err != nil {
@@ -167,6 +191,7 @@ func routes() *http.ServeMux {
 			jsonOut(w, map[string]any{"ok": true})
 		})
 	}
+	shareRoutes(postOut)
 	post("/api/feedback", func(r *http.Request) error {
 		var b struct{ Kind, Message, Contact string }
 		if !readBody(r, &b) {
@@ -707,6 +732,8 @@ type ProfileListItem struct {
 	Version   string   `json:"version"`
 	Notes     []string `json:"notes"`
 	BasedOn   string   `json:"basedOn"`
+	Imported  string   `json:"importedFrom"`
+	Check     bool     `json:"check"`
 	Type      string   `json:"type"`
 	IsDefault bool     `json:"isDefault"`
 	Airframes []string `json:"airframes"`
@@ -753,7 +780,7 @@ func (a *App) profilesView(id string) map[string]any {
 	var profs []ProfileListItem
 	for _, p := range a.profiles {
 		it := ProfileListItem{ID: p.ID, Name: p.Name, User: p.User, Generic: p.Generic, Active: a.active == p, Changed: changed[p.ID],
-			Official: p.Official, Version: p.Version, Notes: p.Notes, BasedOn: p.basedOn(), Type: p.Type,
+			Official: p.Official, Version: p.Version, Notes: p.Notes, BasedOn: p.basedOn(), Imported: p.Imported, Check: p.Check, Type: p.Type,
 			IsDefault: p.Type != "" && a.cfg.TypeDefault[p.Type] == p.ID, Drawing: p.Drawing}
 		for _, av := range list {
 			if av.Profile == p.ID && !av.Hidden {

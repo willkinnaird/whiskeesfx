@@ -50,6 +50,9 @@ These are in `profiles/*.ini`, and the app picks one from the loaded aircraft's 
 Without a match it uses `generic.ini`, with the effects switched off until the aircraft has a profile. "New profile
 for this aircraft" saves the current positions under the aircraft's title.
 
+**Sharing:** "Copy to another aircraft" starts another aircraft's profile from an existing one, and "Export" and "Import"
+turn a profile into one file and back. The format, shared with AudioFX, is described in [PROFILES.md](PROFILES.md).
+
 ## Releasing
 
 1. Build the two Community packages with the SDK as usual.

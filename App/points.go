@@ -191,8 +191,14 @@ func (a *App) keepEnginePoints(p *Profile, f *Ini, axis int, moved float64, scop
 	}
 }
 
-// applyPointShifts moves groups of effects by how far their stored point moved from the profile's default.
+// applyPointShifts moves the effects that hang off a stored point along with it.
 func (a *App) applyPointShifts(f *Ini, p *Profile) {
+	a.applyStoredShifts(f, p)
+	a.applyExtraShifts(f, p)
+}
+
+// applyStoredShifts moves groups of effects by how far their stored point moved from the profile's default.
+func (a *App) applyStoredShifts(f *Ini, p *Profile) {
 	shift := func(key string, axis int, names func(string) bool, sign float64) {
 		d := (a.storeValue(p, key) - storeDefault(p, key)) * sign
 		if d == 0 {
@@ -216,7 +222,10 @@ func (a *App) applyPointShifts(f *Ini, p *Profile) {
 	shift("nozzle_z", 2, func(n string) bool { return nozzle[n] }, 1)
 	// a bigger engine: the ground vortex starts lower
 	shift("engine_radius", 1, func(n string) bool { return n == "intake_swirl" || n == "snow_intake_vortex" }, -1)
-	// extra directions on markers that natively move one way only: shift the effects that hang off them
+}
+
+// applyExtraShifts: extra directions on markers that natively move one way only: shift the effects that hang off them
+func (a *App) applyExtraShifts(f *Ini, p *Profile) {
 	at := func(n string) string { v, _ := effective(f, "effect."+n, "at"); return strings.TrimSpace(v) }
 	for id, follows := range extraFollow {
 		for ax := 0; ax < 3; ax++ {
