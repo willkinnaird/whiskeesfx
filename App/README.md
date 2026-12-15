@@ -47,7 +47,7 @@ defaults file" bakes your app tweaks into the master copy.
 ## Aircraft profiles
 
 These are in `profiles/*.ini`, and the app picks one from the loaded aircraft's title (the longest `match=` wins).
-Without a match it uses `generic.ini`, which reads the sim's standard N1 instead of the Fenix's own. "New profile
+Without a match it uses `generic.ini`, with the effects switched off until the aircraft has a profile. "New profile
 for this aircraft" saves the current positions under the aircraft's title.
 
 ## Releasing

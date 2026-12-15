@@ -2,3 +2,4 @@ dist/
 *.wfxtmp
 App/defaults/visualfx.ini
 __pycache__/
+App/whiskeesfx

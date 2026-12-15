@@ -28,6 +28,14 @@ type GroupSetting struct {
 	Strength float64 `json:"strength"` // 1 = as shipped
 }
 
+// strength: 1 for a group nobody has touched.
+func (g *GroupSetting) strength() float64 {
+	if g == nil {
+		return 1
+	}
+	return g.Strength
+}
+
 type Config struct {
 	SourceIni     string                   `json:"sourceIni"` // defaults file ("" = the app's own copy)
 	WorkDir       string                   `json:"workDir"`
@@ -42,6 +50,7 @@ type Config struct {
 	Dismissed     map[string]bool          `json:"dismissed"`     // notices closed with their X
 	Ignore        []IgnoreRule             `json:"ignore"`        // airframes to hide from the Profiles tab (AI traffic etc.)
 	IgnoreSeeded  bool                     `json:"ignoreSeeded"`
+	ZeroIsZero    bool                     `json:"zeroIsZero"` // strengths saved before 0% really meant 0% have been tidied
 	View          string                   `json:"view"`
 	Theme         string                   `json:"theme"` // auto, light, dark
 	Welcomed      bool                     `json:"welcomed"`
@@ -107,6 +116,7 @@ type App struct {
 	startsWin bool
 	pkgMod    string
 	pkgFx     string
+	suite     map[string][]SuitePkg // AudioFX / LightingFX packages found in Community
 	workOK    bool
 	commOK    bool
 	viewsOK   bool
@@ -198,6 +208,14 @@ func (a *App) load() {
 	if !a.cfg.IgnoreSeeded { // AI traffic packages are full of aircraft titles nobody flies
 		a.cfg.Ignore = append(a.cfg.Ignore, IgnoreRule{"FSLTL", true}, IgnoreRule{"FSTraffic", true})
 		a.cfg.IgnoreSeeded = true
+	}
+	if !a.cfg.ZeroIsZero { // a saved 0 used to play at 100%: keep what people have been seeing
+		for _, g := range a.cfg.Groups {
+			if g != nil && g.Strength <= 0 {
+				g.Strength = 1
+			}
+		}
+		a.cfg.ZeroIsZero = true
 	}
 	if a.cfg.Repo == "" {
 		a.cfg.Repo = defaultRepo
@@ -327,6 +345,7 @@ func (a *App) tick() {
 		a.startsWin = queryStartsWithWindows()
 		a.pkgMod = installedPackageVersion(a.cfg.Community, "whiskeesfx-visualfx")
 		a.pkgFx = installedPackageVersion(a.cfg.Community, "whiskeesfx-visualfx-effects")
+		a.suite = findSuite(a.cfg.Community)
 		a.workOK = dirExists(a.cfg.WorkDir) || dirExists(filepath.Dir(a.cfg.WorkDir))
 		a.commOK = dirExists(a.cfg.Community)
 	}
@@ -383,7 +402,7 @@ func (a *App) autoProfile() *Profile {
 	return auto
 }
 
-// supported: only the Fenix A319/A320/A321 for now; anything else gets no effects.
+// supported: the aircraft has a profile of its own (shipped or made by you); anything else gets no effects.
 func (a *App) supported() bool { return a.active != nil && !a.active.Generic }
 
 // ---- compose ----------------------------------------------------------------------------------------
@@ -586,14 +605,10 @@ func (a *App) applyGroups(f *Ini) {
 			f.Set(sec, "on", "0")
 			continue
 		}
-		k := 1.0
-		if all != nil && all.Strength > 0 {
-			k *= all.Strength
-		}
-		if g != nil && g.Strength > 0 {
-			k *= g.Strength
-		}
-		if k != 1 {
+		k := all.strength() * g.strength()
+		if k <= 0 { // 0% is off (scaling can't be relied on: scaleAlpha skips effects that are full of dials)
+			f.Set(sec, "on", "0")
+		} else if k != 1 {
 			scaleAlpha(f, sec, k)
 		}
 	}

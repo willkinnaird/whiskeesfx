@@ -54,9 +54,7 @@ func (a *App) groupViews(evs []EffectView) []GroupView {
 			g := GroupView{Name: e.Group, Strength: 1}
 			if s := a.cfg.Groups[e.Group]; s != nil {
 				g.Off = s.Off
-				if s.Strength > 0 {
-					g.Strength = s.Strength
-				}
+				g.Strength = s.strength()
 			}
 			out = append(out, g)
 			i = len(out) - 1
@@ -88,16 +86,13 @@ func (a *App) state(full bool) map[string]any {
 		active = map[string]any{"id": a.active.ID, "name": a.active.Name, "generic": a.active.Generic, "user": a.active.User, "official": a.active.Official, "version": a.active.Version, "type": a.active.Type}
 	}
 	all := a.cfg.Groups["*"]
-	master := map[string]any{"off": all != nil && all.Off, "strength": 1.0}
-	if all != nil && all.Strength > 0 {
-		master["strength"] = all.Strength
-	}
+	master := map[string]any{"off": all != nil && all.Off, "strength": all.strength()}
 	sim := a.status
 	sim.Effects = nil
 	out := map[string]any{
 		"version": version, "view": viewOr(a.cfg.View), "rev": len(a.cfg.Tweaks), "sim": sim, "states": states,
 		"title": a.title, "profile": active, "profiles": profs, "manualProfile": a.cfg.ManualProfile,
-		"groups": a.groupViews(evs), "master": master, "wing": a.wing, "tests": a.tests, "paused": a.paused, "message": a.message,
+		"groups": a.groupViews(evs), "master": master, "wing": a.wing, "suite": a.suite, "tests": a.tests, "paused": a.paused, "message": a.message,
 		"progress": getProgress(), "dismissed": a.cfg.Dismissed, "update": getUpdate(), "devMode": a.cfg.DevMode, "hasToken": a.cfg.GitHubToken != "", "feedback": a.feedbackTarget() != "", "supported": a.title == "" || a.supported(), "assign": a.cfg.Assign, "autoProfile": autoView(a.autoProfile()), "tweaks": len(a.cfg.Tweaks),
 		"settings": map[string]any{
 			"theme": themeOr(a.cfg.Theme), "onTop": a.cfg.OnTop, "keepInTray": a.cfg.KeepInTray, "autoUpdate": a.cfg.AutoUpdate, "startWithWindows": a.startsWin,
@@ -309,7 +304,7 @@ func routes() *http.ServeMux {
 		}
 		app.mu.Lock()
 		defer app.mu.Unlock()
-		if v, ok := b["view"].(string); ok && (v == "fx" || v == "advanced" || v == "profiles" || v == "settings") {
+		if v, ok := b["view"].(string); ok && v == viewOr(v) {
 			app.cfg.View = v
 		}
 		if v, ok := b["githubToken"].(string); ok && app.cfg.DevMode {
@@ -683,7 +678,7 @@ func errf(s string) error      { return strErr(s) }
 
 func viewOr(v string) string {
 	switch v {
-	case "advanced", "profiles", "settings":
+	case "advanced", "profiles", "settings", "audiofx", "lightingfx":
 		return v
 	}
 	return "fx" // the home screen (older names: suite, home, basic, camera, lighting)
@@ -783,6 +778,12 @@ func (a *App) profilesView(id string) map[string]any {
 			out["selected"] = sel.ID
 			out["points"] = a.pointViews(sel, f)
 			out["features"] = a.featureViews(f)
+		}
+	}
+	// the test panel always works on the profile in use (its dots are the ones in the sim), whichever one is open
+	if a.active != nil && a.active != sel {
+		if f := a.settingsFor(a.active); f != nil {
+			out["testPoints"] = a.pointViews(a.active, f)
 		}
 	}
 	return out
