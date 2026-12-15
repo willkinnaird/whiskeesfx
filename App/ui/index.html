@@ -41,10 +41,10 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px
 .tabs{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .tabs button{border:0;background:transparent;border-radius:8px;padding:6px 14px;min-height:32px;color:var(--muted)}
 .tabs button.on{background:var(--acc);color:var(--onacc);font-weight:700}
-#aeroTabs{flex-basis:100%;border:0;background:transparent;padding:0;gap:18px}
-#aeroTabs button{border-radius:0;padding:2px 2px 6px;min-height:30px;border-bottom:2px solid transparent}
-#aeroTabs button:hover{color:var(--text)}
-#aeroTabs button.on{background:transparent;color:var(--text);border-bottom-color:var(--acc)}
+#aeroTabs,#lightTabs{flex-basis:100%;border:0;background:transparent;padding:0;gap:18px}
+#aeroTabs button,#lightTabs button{border-radius:0;padding:2px 2px 6px;min-height:30px;border-bottom:2px solid transparent}
+#aeroTabs button:hover,#lightTabs button:hover{color:var(--text)}
+#aeroTabs button.on,#lightTabs button.on{background:transparent;color:var(--text);border-bottom-color:var(--acc)}
 .wip{font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;background:var(--wetbg);color:var(--wettext);margin-left:6px;letter-spacing:.3px}
 #dbgv{padding:26px 30px;display:flex;flex-direction:column;gap:16px;max-width:1100px}#dbgv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
 #dbgv.hidden{display:none}#dbgSeg button{padding:6px 12px}
@@ -52,7 +52,15 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px
 #dbgList{padding:6px 0;max-height:calc(100vh - var(--top,60px) - 290px);min-height:200px;overflow:auto;font-size:13px}
 .lg{display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:10px;padding:5px 16px;overflow-wrap:anywhere}.lg>:nth-child(-n+2){color:var(--muted)}.lg.w{background:var(--warnbg);color:var(--warntext)}.lg.w>*{color:inherit!important}
 .partv{padding:26px 30px;display:flex;flex-direction:column;gap:16px;max-width:820px}
-.lcard{display:flex;flex-direction:column;gap:10px}.partv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+#lightTabs i,.lxopen i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin:0 0 1px 6px}#lightTabs i[hidden]{display:none}.lxopen i{margin:0 6px 1px 0}
+.lxbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:10px 14px}.lxbar.wait{border-color:var(--acc);background:var(--sel)}
+.lxrow{padding:10px 0;border-top:1px solid var(--line)}.lxrow:first-child{border-top:0}
+.lxs{display:grid;grid-template-columns:270px minmax(90px,1fr) 48px;gap:14px;align-items:center;flex:1;min-width:0}.lxs>span{font-weight:600}.lxs small{display:block;font-weight:400;font-size:12px;color:var(--muted)}.lxs input[type=range]{width:100%}.lxs output{text-align:right;font-variant-numeric:tabular-nums}
+.lxopen,.linkbtn{border:0;background:none;padding:0}.lxopen{min-width:66px;min-height:32px;color:var(--muted);font-size:13px;text-align:right}.lxopen:hover{color:var(--text)}
+.lxmore{display:flex;flex-direction:column;gap:14px;padding:14px 76px 8px 16px}.lxmore .lxs{grid-template-columns:254px minmax(90px,1fr) 48px}.lxmore input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line2);border-radius:6px;background:none}
+.linkbtn{color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:28px}.linkbtn:hover{color:var(--text)}
+.lxtext{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit}
+@media(max-width:700px){.lxs,.lxmore .lxs{grid-template-columns:1fr 48px}.lxs>input,.lxs>div{grid-row:2;grid-column:1/3!important}.lxmore{padding-right:0}}.partv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
 .banner{margin:12px 20px 0;padding:10px 14px;border-radius:8px;background:var(--warnbg);color:var(--warntext);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 h2{margin:0 0 10px;font-size:15px;font-weight:700}
@@ -252,6 +260,11 @@ body.compact .gitem .switch{display:block}
     <button role="tab" data-act="view" data-v="fx" id="tabFx">Effects</button>
     <button role="tab" data-act="view" data-v="advanced" id="tabAdv">Advanced</button>
     <button role="tab" data-act="view" data-v="profiles" id="tabProf">Aircraft profiles</button>
+  </div>
+  <div class="tabs hidden" role="tablist" aria-label="LightingFX" id="lightTabs">
+    <button role="tab" data-lx="tab-aircraft">Aircraft lights<i hidden></i></button>
+    <button role="tab" data-lx="tab-traffic">Roads and airports<i hidden></i></button>
+    <button role="tab" data-lx="tab-police">Police car<i hidden></i></button>
   </div>
 </header>
 <dialog id="fbDlg" class="fbdlg" aria-labelledby="fbT">
@@ -521,6 +534,7 @@ function render() {
   $("audiov").classList.toggle("hidden", view !== "audiofx");
   $("lightv").classList.toggle("hidden", view !== "lightingfx");
   $("dbgv").classList.toggle("hidden", view !== "debug");
+  if (view !== "lightingfx") $("lightTabs").classList.add("hidden");
   $("tabDbg").classList.toggle("on", view === "debug");
   $("aeroTabs").classList.toggle("hidden", !aero);
   $("tabAero").classList.toggle("on", aero);
@@ -586,16 +600,122 @@ function drawDebug(d) {
   dbgLast = d;
 }
 let dbgLast = null;
-// LightingFX: what there is of it so far. Each part gets its controls here as it's finished.
-function renderLighting() {
-  const pk = (S.suite || {}).lightingfx || [], has = (w) => pk.filter((p) => p.name.toLowerCase().includes(w));
-  const card = (title, tag, text, list, btn) => `<div class="card lcard"><div class="row"><h2 class="grow" style="margin:0">${title}</h2><span class="tagp">${tag}</span></div><span class="muted">${text}</span>
-    ${list.map((p) => `<div class="row small"><span class="gdot on"></span><span class="grow" style="overflow-wrap:anywhere">${esc(p.name)}</span><span class="muted">${esc(p.version ? "v" + p.version.replace(/^v/, "") : "installed")}</span></div>`).join("")}${btn || ""}</div>`;
-  paint("lightv", `<div style="display:flex;flex-direction:column;gap:2px"><h1>LightingFX</h1><span class="muted">Better lights at night for MSFS 2024.</span></div>
-    ${card("Emergency vehicles", "Being built", "Flashing blue lights on police cars and ambulances. They're being tested in the sim now, and their controls will appear here when they're ready.", has("police"))}
-    ${card("Aircraft light brightness", "On hold", "Brighter landing lights, strobes and beacons on the Fenix A320 family. Paused for now, so the aircraft's own brightness is used unless a package below changes it.", has("lightingfx"))}
-    ${card("Lights in rain, snow, fog and cloud", "In AeroFX", "Rain in the landing lights, strobes lighting up the cloud and beams in fog are part of AeroFX.", [], '<div><button class="btn" data-act="view" data-v="advanced">Open in Advanced</button></div>')}`);
+// ---- LightingFX: aircraft lights (lighting.go), traffic lights (world.go) and the police car (police.go) -----------
+// Its packages are built from the person's own sim files and read when the sim starts. Everything that needs a restart
+// waits for one Apply button; dimming an aircraft light works straight away.
+let LFX = null, WLD = null, lfxAt = 0, lfxBusy = false, lfxMissing = false, lfxTab = "aircraft", lfxOpen = "", lfxHold = false, lfxBuilt = false, lfxWork = "", lfxErr = "";
+const pct = (v) => Math.round(+v * 100) + "%";
+async function lfxLoad(force) {
+  if (lfxBusy || (!force && Date.now() - lfxAt < 3000)) return;
+  lfxBusy = true;
+  try { const l = await api("/api/lighting"), w = await api("/api/world"); if (!lfxHold) { LFX = l; WLD = w; } lfxMissing = false; } catch (e) { lfxMissing = !LFX; }
+  lfxAt = Date.now(); lfxBusy = false;
+  if (view === "lightingfx") renderLighting(true);
 }
+const lfxOver = () => (LFX.groups || []).some((g) => g.live && g.value > g.max + 1e-6);
+const lfxWaits = {aircraft: () => !!LFX.installed && (LFX.needsBuild || lfxOver()), traffic: () => !!WLD.installed && WLD.needsBuild, police: () => false};
+const lfxSlider = (label, val, attr, hint) => `<label class="lxs"><span>${label}${hint ? `<small>${hint}</small>` : ""}</span><input type="range" min="0" max="2" step="0.05" value="${val}" ${attr} aria-label="${label}"><output>${pct(val)}</output></label>`;
+
+function renderLighting(loaded) {
+  if (!loaded) lfxLoad(false);
+  $("lightTabs").classList.toggle("hidden", view !== "lightingfx" || !LFX);
+  if (lfxHold || (document.activeElement && document.activeElement.closest("#lightv select, #lightv input[type=text], #lightv input[type=color]"))) return;
+  if (!LFX) {
+    paint("lightv", `<h1>LightingFX</h1><div class="card muted">${lfxMissing ? "LightingFX's controls aren't in this version of the app yet." : "Loading…"}</div>`);
+    return;
+  }
+  document.querySelectorAll("#lightTabs button").forEach((b) => { const k = b.dataset.lx.slice(4); b.classList.toggle("on", k === lfxTab); b.querySelector("i").hidden = !lfxWaits[k](); });
+  paint("lightv", {aircraft: lfxAircraft, traffic: lfxTraffic, police: lfxPolice}[lfxTab]());
+}
+// one line that says where things stand, with the one button that moves them on
+function lfxBar(installed, canBuild, what) {
+  const busy = (t) => lfxWork ? "Working…" : t, dis = lfxWork ? "disabled" : "";
+  const err = lfxErr ? `<div class="small warnline" role="alert">${esc(lfxErr)}</div>` : "";
+  if (!canBuild) return err;
+  if (!installed) return `<div class="lxbar"><span class="grow">Not installed yet. You'll need to restart the sim once afterwards.</span><button class="btn ok" data-lx="install-${what}" ${dis}>${busy("Install")}</button></div>${err}`;
+  if (what !== "police" && (lfxWaits.aircraft() || lfxWaits.traffic())) return `<div class="lxbar wait"><span class="grow">You have changes that need a sim restart.</span><button class="btn ok" data-lx="apply" ${dis}>${busy("Apply changes")}</button></div>${err}`;
+  if (lfxBuilt) return `<div class="lxbar"><span class="gdot on"></span><span class="grow">Saved. Restart the sim to see it.</span></div>${err}`;
+  return err;
+}
+const lfxHead = (t, sub, reset) => `<div class="row"><div class="grow" style="display:flex;flex-direction:column;gap:2px"><h1>${t}</h1><span class="muted">${sub}</span></div>${reset ? `<button class="btn" data-lx="reset-${reset}">Reset all</button>` : ""}</div>`;
+const lfxGone = (what) => `<div><button class="linkbtn" data-lx="remove-${what}">Uninstall</button></div>`;
+
+const lfxTemps = [[0, "Fenix colour"], [2700, "Warm (2700 K)"], [3200, "Halogen (3200 K)"], [4000, "Neutral (4000 K)"], [5000, "LED (5000 K)"], [5600, "Daylight (5600 K)"], [6500, "Cold (6500 K)"]];
+const lfxChanged = (g) => +g.value !== 1 || +g.glow !== 1 || !!+g.kelvin || (g.slots || []).some((s) => s.custom);
+function lfxAircraft() {
+  const L = LFX;
+  if (!L.fenixFound) return lfxHead("Aircraft lights", "For the Fenix A319, A320 and A321.") + `<div class="card muted">The Fenix A320 family isn't in your Community folder. LightingFX only works with it for now.</div>`;
+  const rows = (L.groups || []).map((g) => {
+    const open = lfxOpen === g.id, sl = g.slots || [], custom = sl.some((x) => x.custom);
+    const more = !open ? "" : `<div class="lxmore">${lfxSlider("Glow", g.glow, `data-lg="${esc(g.id)}"`, "The bright spot on the light itself")}
+      ${g.colourable || sl.length ? `<div class="lxs"><span>Colour</span><div class="row" style="flex-wrap:wrap;grid-column:2/4">${g.colourable ? `<select data-lk="${esc(g.id)}" aria-label="${esc(g.label)} colour">${lfxTemps.map(([k, n]) => `<option value="${k}" ${!custom && (+g.kelvin || 0) === k ? "selected" : ""}>${n}</option>`).join("")}${custom ? '<option value="x" selected>Your own colour</option>' : ""}</select>` : ""}
+        ${sl.map((x) => `<label class="row small"><input type="color" value="${esc(x.colour)}" data-lc="${esc(x.id)}" aria-label="${esc(g.label)} ${esc(x.label || "")} colour">${esc(x.label || "Pick a colour")}</label>`).join("")}</div></div>` : ""}
+      ${lfxChanged(g) ? `<div><button class="linkbtn" data-lx="reset1-${esc(g.id)}">Back to the Fenix's own</button></div>` : ""}</div>`;
+    return `<div class="lxrow"><div class="row">${lfxSlider(esc(g.label), g.value, `data-lb="${esc(g.id)}"`)}<button class="lxopen" data-lx="open-${esc(g.id)}" aria-expanded="${open}" aria-label="More for ${esc(g.label)}">${lfxChanged(g) && !open ? '<i></i>' : ""}${open ? "Less" : "More"}</button></div>${more}</div>`;
+  }).join("");
+  return lfxHead("Aircraft lights", "For the Fenix A319, A320 and A321. 100% is the Fenix's own brightness.", (L.groups || []).some(lfxChanged) ? "aircraft" : "") + lfxBar(L.installed, true, "aircraft") +
+    `<div class="card" style="padding:4px 16px">${rows}</div><span class="small muted">${L.installed ? "Dimming most lights works straight away in the sim. Going above 100%, glow and colour need a restart." : ""}</span>` + (L.installed ? lfxGone("aircraft") : "");
+}
+function lfxTraffic() {
+  const W = WLD, w = W.settings, all = ["headlights", "roadLight", "tailLights", "beacons"];
+  const folder = `<label class="fbl" for="lxSim">MSFS 2024 Packages folder</label><input type="text" id="lxSim" class="lxtext" data-ls="1" value="${esc(w.simPackages || "")}" placeholder="${esc(W.simPackages || "The folder with fs-base-effects-legacy in it")}">`;
+  return lfxHead("Roads and airports", "Cars on the roads and vehicles at airports, at night. 100% is the WhiskeesFX setting.", all.some((k) => +w[k] !== 1) ? "traffic" : "") + lfxBar(W.installed, !!W.simPackages, "traffic") +
+    (W.simPackages ? "" : `<div class="card"><strong>The sim's files weren't found</strong><span class="muted" style="display:block">LightingFX makes these lights from your own copy of the sim, so it needs to know where that is.</span>${folder}</div>`) +
+    `<div class="card" style="padding:4px 16px">${[["headlights", "Headlights", "The white points you see from the air"], ["roadLight", "Light on the road", "How much the headlights light it up"], ["tailLights", "Tail lights", "The red points"], ["beacons", "Rotating beacons", "Airport, emergency and police vehicles"]].map(([k, l, t]) => `<div class="lxrow">${lfxSlider(l, w[k], `data-lw="${k}"`, t)}</div>`).join("")}</div>` +
+    (W.installed ? `<span class="small muted">These all need a sim restart.</span>${lfxGone("traffic")}` : "");
+}
+function lfxPolice() {
+  const W = WLD, out = !!W.policeStatus;
+  return lfxHead("Police car", "A test of blue lights on one of the sim's own cars.") + lfxBar(W.police, true, "police") +
+    (W.police ? `<div class="card" style="display:flex;flex-direction:column;gap:12px"><span>Park one 35 m in front of your aircraft. It's best at night, on the ground.</span><div class="row"><button class="btn ok" data-lx="spawn" ${lfxWork ? "disabled" : ""}>Park a police car</button><button class="btn" data-lx="clear" ${out && !lfxWork ? "" : "disabled"}>Take it away</button></div>${out ? `<span class="small muted" role="status">${esc(W.policeStatus)}</span>` : ""}<span class="small muted">Its brightness follows Rotating beacons, under Roads and airports.</span></div>${lfxGone("police")}` : "");
+}
+
+let lfxT = {};
+function lfxSend(part) { // at most one save every 150 ms while a slider moves
+  clearTimeout(lfxT[part]);
+  return new Promise((ok) => { lfxT[part] = setTimeout(async () => { const r = await api("/api/" + part + "/settings", (part === "world" ? WLD : LFX).settings).catch(() => null); if (r && !r.ok) lfxErr = r.error; ok(); }, 150); });
+}
+const lfxSet = (k, id, v) => { const m = Object.assign({}, LFX.settings[k] || {}); if (v === null) delete m[id]; else m[id] = v; LFX.settings[k] = m; };
+async function lfxDo(steps) {
+  lfxWork = "1"; lfxErr = ""; renderLighting(true);
+  await Promise.all([lfxSend("lighting"), lfxSend("world")]);
+  for (const s of steps) { const r = await api("/api/" + s, s === "police/spawn" ? {dist: 35} : {}).catch(() => ({ok: false, error: "That didn't work. Is the app still running?"})); if (!r.ok) { lfxErr = r.error; break; } if (/build|install/.test(s)) lfxBuilt = true; }
+  lfxWork = ""; await lfxLoad(true);
+}
+$("lightTabs").addEventListener("click", (ev) => { const b = ev.target.closest("[data-lx]"); if (b) { lfxTab = b.dataset.lx.slice(4); lfxErr = ""; renderLighting(true); } });
+$("lightv").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-lx]"); if (!b) return;
+  const i = b.dataset.lx.indexOf("-"), a = i < 0 ? b.dataset.lx : b.dataset.lx.slice(0, i), id = i < 0 ? "" : b.dataset.lx.slice(i + 1);
+  const build = {aircraft: "lighting/build", traffic: "world/build", police: "police/install"}, gone = {aircraft: "lighting/remove", traffic: "world/remove", police: "police/remove"};
+  if (a === "open") { lfxOpen = lfxOpen === id ? "" : id; renderLighting(true); }
+  else if (a === "install") lfxDo([build[id]]);
+  else if (a === "apply") lfxDo(["aircraft", "traffic"].filter((k) => lfxWaits[k]()).map((k) => build[k]));
+  else if (a === "spawn") { await lfxDo(["police/spawn"]); setTimeout(() => lfxLoad(true), 1500); }
+  else if (a === "clear") lfxDo(["police/clear"]);
+  else if (a === "remove") shDialog("Uninstall " + {aircraft: "the aircraft lights", traffic: "the road and airport lights", police: "the police car"}[id] + "?", `<span class="muted">The sim goes back to its own lights after a restart. ${id === "police" ? "" : "Your settings are kept."}</span>`, [CANCEL, {text: "Uninstall", cls: "ok", main: true, go: async () => { const r = await api("/api/" + gone[id], {}); if (!r.ok) return r.error; lfxBuilt = false; await lfxLoad(true); }}]);
+  else if (a === "reset1" || (a === "reset" && id === "aircraft")) {
+    for (const g of LFX.groups) if (a === "reset" || g.id === id) { lfxSet("groups", g.id, 1); lfxSet("glow", g.id, null); lfxSet("kelvin", g.id, null); lfxSet("rgb", g.id, null); for (const x of g.slots || []) lfxSet("rgb", x.id, null); }
+    await lfxSend("lighting"); lfxLoad(true);
+  } else if (a === "reset") { Object.assign(WLD.settings, {headlights: 1, roadLight: 1, tailLights: 1, beacons: 1}); await lfxSend("world"); lfxLoad(true); }
+});
+$("lightv").addEventListener("pointerdown", (ev) => { if (ev.target.type === "range") lfxHold = true; });
+document.addEventListener("pointerup", () => { if (lfxHold) { lfxHold = false; setTimeout(() => lfxLoad(true), 350); } });
+$("lightv").addEventListener("input", (ev) => {
+  const t = ev.target, d = t.dataset; if (t.type !== "range") return;
+  if (Math.abs(+t.value - 1) < 0.06 && lfxHold) t.value = 1; // easy to land on 100%
+  t.nextElementSibling.textContent = pct(t.value);
+  const g = (LFX.groups || []).find((x) => x.id === (d.lb || d.lg));
+  if (d.lb) { g.value = +t.value; lfxSet("groups", d.lb, +t.value); lfxSend("lighting"); }
+  else if (d.lg) { g.glow = +t.value; lfxSet("glow", d.lg, +t.value); lfxSend("lighting"); }
+  else if (d.lw) { WLD.settings[d.lw] = +t.value; lfxSend("world"); }
+});
+$("lightv").addEventListener("change", async (ev) => {
+  const t = ev.target, d = t.dataset;
+  if (d.lk) { if (t.value === "x") return; lfxSet("kelvin", d.lk, +t.value || 0); for (const x of ((LFX.groups.find((g) => g.id === d.lk) || {}).slots || [])) lfxSet("rgb", x.id, null); lfxSet("rgb", d.lk, null); t.blur(); await lfxSend("lighting"); lfxLoad(true); }
+  else if (d.lc) { lfxSet("rgb", d.lc, t.value); t.blur(); await lfxSend("lighting"); lfxLoad(true); }
+  else if (d.ls) { WLD.settings.simPackages = t.value.trim(); t.blur(); await lfxSend("world"); lfxLoad(true); }
+  else if (t.type === "range" && !lfxHold) setTimeout(() => lfxLoad(true), 350); // moved with the keyboard
+});
 // the page for a part of the suite that has no controls in the app yet: what it is, and whether it's installed
 function renderPart(id, key, name, tag, what, next) {
   const pk = (S.suite || {})[key] || [];
