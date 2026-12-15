@@ -12,7 +12,7 @@ DRAW = os.path.normpath(os.path.join(HERE, '..', '..', 'App', 'tools', 'drawings
 PROFILES = os.path.normpath(os.path.join(HERE, '..', '..', 'App', 'profiles'))
 sys.path.insert(0, DRAW)
 import geom
-from b737_wing import S, YC   # the same section shape as the 737's surface
+from b737_wing import S, YC, section   # A320-type section; the 737 MAX uses Boeing's own 737 sections
 
 def poly(runs):
     pts = []
@@ -74,7 +74,13 @@ def wing_triangles(variant, dx=None, ds=None):
     for i, lat in enumerate(xs):
         le_x, te_x, h0 = at(lat); c = te_x - le_x
         P[i, :, 0] = lat
-        P[i, :, 1] = to_y(h0 + c * np.interp(ss, S, YC))
+        if variant == 'B37M':   # 15 Dec: Boeing's 737 sections (much more curved), from the leading-edge point
+            frac = (lat - root) / (tip - root)
+            top = h0 + YC_MAX * c                       # top of the wing seen head-on (the drawing)
+            sec = section(frac, ss)
+            P[i, :, 1] = to_y(top - c * float(np.max(section(frac, np.linspace(0, 1, 101)))) + c * sec)
+        else:
+            P[i, :, 1] = to_y(h0 + c * np.interp(ss, S, YC))
         P[i, :, 2] = to_z(le_x + c * ss)
     a, b, c_, d = P[:-1, :-1], P[1:, :-1], P[1:, 1:], P[:-1, 1:]
     T = np.concatenate([np.stack([a, b, c_], 2).reshape(-1, 3, 3), np.stack([a, c_, d], 2).reshape(-1, 3, 3)])
