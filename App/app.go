@@ -514,6 +514,9 @@ func (a *App) activeID() string {
 
 func (a *App) composeLocked() {
 	a.viewsOK = false
+	if cam != nil {
+		cam.SetAircraft(a.wheelbaseOf())
+	}
 	if a.paused {
 		return
 	}

@@ -1,6 +1,6 @@
 //go:build windows
 
-package main
+package camera
 
 import (
 	"fmt"
@@ -27,10 +27,16 @@ type SimConnect struct {
 	h                                     uintptr
 }
 
-func LoadSimConnect(path string) (*SimConnect, error) {
-	dll, err := syscall.LoadDLL(path)
+func LoadSimConnect(paths []string) (*SimConnect, error) {
+	var dll *syscall.DLL
+	err := error(errMissing("SimConnect.dll"))
+	for _, p := range paths {
+		if dll, err = syscall.LoadDLL(p); err == nil {
+			break
+		}
+	}
 	if err != nil {
-		return nil, fmt.Errorf("loading %s: %w", path, err)
+		return nil, err
 	}
 	s := &SimConnect{}
 	for name, p := range map[string]**syscall.Proc{
@@ -90,7 +96,7 @@ func (s *SimConnect) Poll(onData func(Telemetry)) (quit bool) {
 		if int32(hr) < 0 || p == 0 {
 			return false
 		}
-		buf := unsafe.Slice((*byte)(unsafe.Pointer(p)), size)
+		buf := unsafe.Slice((*byte)(*(*unsafe.Pointer)(unsafe.Pointer(&p))), size)
 		id := *(*uint32)(unsafe.Pointer(&buf[8]))
 		switch id {
 		case recvIDQuit:

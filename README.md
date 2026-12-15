@@ -93,6 +93,6 @@ from your Community folder, and the `%APPDATA%\WhiskeesFX` folder.
 | `VisualFX/` | WASM module source, `visualfx.ini` (every effect and its dials), effect builder, research notes |
 | `App/` | Tray app (Go, no dependencies), aircraft profiles, release notes in [App/README.md](App/README.md) |
 | `packages/` | Built Community packages shipped in each release |
-| `CameraFX/` | Camera shake companion |
+| `App/camera/` | CameraFX: cockpit motion and head tracking, part of the app |
 
 A release is built by GitHub Actions: push a `v*` tag, or run **Actions → release → Run workflow**.

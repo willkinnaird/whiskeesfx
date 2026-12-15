@@ -41,10 +41,10 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px
 .tabs{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .tabs button{border:0;background:transparent;border-radius:8px;padding:6px 14px;min-height:32px;color:var(--muted)}
 .tabs button.on{background:var(--acc);color:var(--onacc);font-weight:700}
-#aeroTabs,#lightTabs{flex-basis:100%;border:0;background:transparent;padding:0;gap:18px}
-#aeroTabs button,#lightTabs button{border-radius:0;padding:2px 2px 6px;min-height:30px;border-bottom:2px solid transparent}
-#aeroTabs button:hover,#lightTabs button:hover{color:var(--text)}
-#aeroTabs button.on,#lightTabs button.on{background:transparent;color:var(--text);border-bottom-color:var(--acc)}
+#aeroTabs,#lightTabs,#camTabs{flex-basis:100%;border:0;background:transparent;padding:0;gap:18px}
+#aeroTabs button,#lightTabs button,#camTabs button{border-radius:0;padding:2px 2px 6px;min-height:30px;border-bottom:2px solid transparent}
+#aeroTabs button:hover,#lightTabs button:hover,#camTabs button:hover{color:var(--text)}
+#aeroTabs button.on,#lightTabs button.on,#camTabs button.on{background:transparent;color:var(--text);border-bottom-color:var(--acc)}
 .wip{font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;background:var(--wetbg);color:var(--wettext);margin-left:6px;letter-spacing:.3px}
 #dbgv{padding:26px 30px;display:flex;flex-direction:column;gap:16px;max-width:1100px}#dbgv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
 #dbgv.hidden{display:none}#dbgSeg button{padding:6px 12px}
@@ -52,7 +52,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px
 #dbgList{padding:6px 0;max-height:calc(100vh - var(--top,60px) - 290px);min-height:200px;overflow:auto;font-size:13px}
 .lg{display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:10px;padding:5px 16px;overflow-wrap:anywhere}.lg>:nth-child(-n+2){color:var(--muted)}.lg.w{background:var(--warnbg);color:var(--warntext)}.lg.w>*{color:inherit!important}
 .partv{padding:26px 30px;display:flex;flex-direction:column;gap:16px;max-width:820px}
-#lightTabs i,.lxopen i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin:0 0 1px 6px}#lightTabs i[hidden]{display:none}.lxopen i{margin:0 6px 1px 0}
+#lightTabs i,#camTabs i,.lxopen i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin:0 0 1px 6px}#lightTabs i[hidden],#camTabs i[hidden]{display:none}.lxopen i{margin:0 6px 1px 0}
 .lxbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:10px 14px}.lxbar.wait{border-color:var(--acc);background:var(--sel)}
 .lxrow{padding:10px 0;border-top:1px solid var(--line)}.lxrow:first-child{border-top:0}
 .lxs{display:grid;grid-template-columns:270px minmax(90px,1fr) 48px;gap:14px;align-items:center;flex:1;min-width:0}.lxs>span{font-weight:600}.lxs small{display:block;font-weight:400;font-size:12px;color:var(--muted)}.lxs input[type=range]{width:100%}.lxs output{text-align:right;font-variant-numeric:tabular-nums}
@@ -186,7 +186,7 @@ html[data-theme=dark] .heroc{background:#24503D;color:#EFEADF}
 .gitem .st{font-size:12px;color:var(--muted);white-space:nowrap}
 .gitem .switch{display:none}
 .gdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:var(--idle)}
-.gdot.on{background:var(--ok)}.gdot.off{background:transparent;border:1.5px solid var(--dim);box-sizing:border-box}
+.gdot.on{background:var(--ok)}.gdot.bad{background:var(--bad)}.gdot.off{background:transparent;border:1.5px solid var(--dim);box-sizing:border-box}
 #fxMain{flex:1 1 auto;min-width:0;padding:22px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - var(--top,60px));overflow:auto}
 #fxMain h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
 .fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
@@ -246,6 +246,7 @@ body.compact .gitem .switch{display:block}
     <button role="tab" data-act="view" data-v="fx" id="tabAero">AeroFX</button>
     <button role="tab" data-act="view" data-v="audiofx" id="tabAudio">AudioFX</button>
     <button role="tab" data-act="view" data-v="lightingfx" id="tabLight">LightingFX<span class="wip">WIP</span></button>
+    <button role="tab" data-act="view" data-v="camerafx" id="tabCam">CameraFX</button>
     <button role="tab" data-act="view" data-v="settings" id="tabSet">Settings</button>
     <button role="tab" data-act="view" data-v="debug" id="tabDbg">Debug</button>
   </div>
@@ -265,6 +266,11 @@ body.compact .gitem .switch{display:block}
     <button role="tab" data-lx="tab-aircraft">Aircraft lights<i hidden></i></button>
     <button role="tab" data-lx="tab-traffic">Roads and airports<i hidden></i></button>
     <button role="tab" data-lx="tab-police">Police car<i hidden></i></button>
+  </div>
+  <div class="tabs hidden" role="tablist" aria-label="CameraFX" id="camTabs">
+    <button role="tab" data-cx="tab-motion">Cockpit motion</button>
+    <button role="tab" data-cx="tab-head">Head tracking</button>
+    <button role="tab" data-cx="tab-setup">Setup<i hidden></i></button>
   </div>
 </header>
 <dialog id="fbDlg" class="fbdlg" aria-labelledby="fbT">
@@ -313,6 +319,7 @@ body.compact .gitem .switch{display:block}
 
 <section id="audiov" class="partv hidden" aria-label="AudioFX"></section>
 <section id="lightv" class="partv hidden" aria-label="LightingFX"></section>
+<section id="camv" class="partv hidden" aria-label="CameraFX"></section>
 
 <section id="dbgv" class="hidden" aria-label="Debug">
   <div class="row" style="flex-wrap:wrap"><div class="grow" style="display:flex;flex-direction:column;gap:2px"><h1>Debug</h1><span class="muted">What the app and the effects are doing, for tracking down freezes and other problems.</span></div>
@@ -520,7 +527,7 @@ function render() {
   const s = S;
   applyTheme();
   view = s.view || "fx";
-  if (!["fx", "advanced", "profiles", "settings", "audiofx", "lightingfx", "debug"].includes(view)) view = "fx";
+  if (!["fx", "advanced", "profiles", "settings", "audiofx", "lightingfx", "camerafx", "debug"].includes(view)) view = "fx";
   const aero = view === "fx" || view === "advanced" || view === "profiles";
   const compact = !!s.settings.compact;
   if (compact) view = "fx"; // the compact window only shows the effects
@@ -535,6 +542,9 @@ function render() {
   $("lightv").classList.toggle("hidden", view !== "lightingfx");
   $("dbgv").classList.toggle("hidden", view !== "debug");
   if (view !== "lightingfx") $("lightTabs").classList.add("hidden");
+  $("camv").classList.toggle("hidden", view !== "camerafx");
+  $("camTabs").classList.toggle("hidden", view !== "camerafx");
+  $("tabCam").classList.toggle("on", view === "camerafx");
   $("tabDbg").classList.toggle("on", view === "debug");
   $("aeroTabs").classList.toggle("hidden", !aero);
   $("tabAero").classList.toggle("on", aero);
@@ -576,6 +586,7 @@ function render() {
   else if (view === "debug") renderDebug();
   else if (view === "audiofx") renderPart("audiov", "audiofx", "AudioFX", "In testing", "A 10-band equaliser for the sim's sound.", "The equaliser is still being tested as a separate program. Its controls will appear here, and its profiles will use the same import and export as AeroFX's.");
   else if (view === "lightingfx") renderLighting();
+  else if (view === "camerafx") camLoad();
 }
 // ---- Debug: how the sim is doing, and the log (newest first). Only new lines are asked for each second.
 let dbgLog = [], dbgN = 0, dbgFilter = "", dbgBusy = false;
@@ -594,7 +605,7 @@ function drawDebug(d) {
   $("dbgOff").textContent = S.master.off ? "Turn all effects back on" : "Turn all effects off";
   $("dbgFile").textContent = "Also saved in " + d.file;
   document.querySelectorAll("#dbgSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === dbgFilter));
-  const day = new Date().toDateString(), name = {app: "App", sim: "Sim", effects: "Effects"};
+  const day = new Date().toDateString(), name = {app: "App", sim: "Sim", effects: "Effects", camera: "Camera"};
   const rows = dbgLog.filter((e) => !dbgFilter || (dbgFilter === "warn" ? e.warn : e.kind === dbgFilter)).slice(-400).reverse();
   paint("dbgList", rows.map((e) => { const t = new Date(e.t); return `<div class="lg ${e.warn ? "w" : ""}"><span class="mono" title="${esc(t.toLocaleString())}">${t.toDateString() === day ? t.toLocaleTimeString("en-GB") : t.toLocaleDateString("en-GB", {day: "numeric", month: "short"})}</span><span>${name[e.kind] || ""}</span><span>${esc(e.text)}</span></div>`; }).join("") || '<div class="muted" style="padding:10px 16px">Nothing here yet.</div>');
   dbgLast = d;
@@ -716,6 +727,92 @@ $("lightv").addEventListener("change", async (ev) => {
   else if (d.ls) { WLD.settings.simPackages = t.value.trim(); t.blur(); await lfxSend("world"); lfxLoad(true); }
   else if (t.type === "range" && !lfxHold) setTimeout(() => lfxLoad(true), 350); // moved with the keyboard
 });
+// ---- CameraFX: cockpit motion and head tracking (camera/). Off until it's switched on.
+let CAM = null, camTab = "motion", camMore = false, camHold = false, camBusy = false, camErr = "", camEdit = 0, camT = 0, camPend = {};
+async function camLoad() {
+  if (camBusy) return;
+  camBusy = true; let c; try { c = await api("/api/camera"); } catch (e) { return; } finally { camBusy = false; }
+  if (camHold || Date.now() - camEdit < 900) c.settings = CAM ? CAM.settings : c.settings; // never undo a slider that's being moved
+  CAM = c; if (view === "camerafx") drawCam();
+}
+const camFocus = () => camHold || (document.activeElement && document.activeElement.closest("#camv input[type=text]"));
+// key, name, hint, max, how to show it
+const camPct = (v) => Math.round(v * 100) + "%", camDeg = (v) => Math.round(v) + "°", camMm = (v) => Math.round(v) + " mm", camOf = (v) => Math.round(v * 100);
+const camMotion = [["On the ground", [["groundBob", "Taxi bob", "Slow rocking on the suspension"], ["rumble", "Surface rumble", "Fine shake that grows with speed"], ["bumps", "Bumps", "Joints and patches, nose wheel first"], ["touchdownThump", "Touchdown thump", "Harder landings thump more"]]],
+  ["Braking and speed", [["brakeLurch", "Braking lurch", "You lean forward as it slows"], ["accelPush", "Take-off push", "You're pressed back into the seat"], ["speedbrakeLurch", "Speedbrake lurch", "The pull when you open them in flight"], ["speedbrakeBuffet", "Speedbrake shake", "Grows with airspeed"]]]];
+const camHead = [["tobiiSensYaw", "Turning left and right", "", 1, camOf], ["tobiiSensPitch", "Looking up and down", "", 1, camOf], ["tobiiSmoothing", "Smoothing", "Steadier, but slightly slower", 1, camOf], ["tobiiCenterStab", "Still zone", "Small movements near the middle are ignored", 1, camOf]];
+const camHeadMore = [["Movement", [["tobiiSensRoll2", "Tilting", "", 1, camOf], ["tobiiSensX", "Leaning sideways", "", 1, camOf], ["tobiiSensY", "Moving up and down", "", 1, camOf], ["tobiiSensZ", "Leaning in and out", "", 1, camOf], ["tobiiBoost", "Extra turn", "Turns more the further you look round", 1, camOf]]],
+  ["Furthest the view goes", [["tobiiLimYaw", "Left and right", "", 180, camDeg], ["tobiiLimPitch", "Up and down", "", 90, camDeg], ["tobiiLimRoll", "Tilt", "", 90, camDeg], ["tobiiLimX", "Sideways", "", 300, camMm], ["tobiiLimY", "Height", "", 300, camMm], ["tobiiLimZ", "In and out", "", 300, camMm]]],
+  ["Eye tracking", [["tobiiRatio", "Head or eyes", "100 is head only", 1, camOf], ["tobiiEyeResp", "How fast it follows your eyes", "", 1, camOf]]]];
+const camFmt = {wheelbase: (v) => (+v).toFixed(1) + " m"};
+for (const g of [camHead, ...camHeadMore.map((x) => x[1])]) for (const r of g) camFmt[r[0]] = r[4];
+const camSl = (k, label, hint, max, step, min) => `<label class="lxs"><span>${label}${hint ? `<small>${hint}</small>` : ""}</span><input type="range" min="${min || 0}" max="${max}" step="${step}" value="${CAM.settings[k]}" data-cs="${k}" aria-label="${label}"><output>${(camFmt[k] || camPct)(CAM.settings[k])}</output></label>`;
+const camRows = (rows) => rows.map((r) => `<div class="lxrow">${camSl(r[0], r[1], r[2], r[3] || 2, r[3] > 1 ? 1 : r[3] ? 0.01 : 0.05)}</div>`).join("");
+const camSwitch = (act, on, label, hint) => `<div class="row" style="align-items:flex-start;gap:12px"><button class="switch ${on ? "on" : ""}" data-cx="${act}" aria-pressed="${!!on}" aria-label="${label}"></button><div style="display:flex;flex-direction:column"><strong>${label}</strong>${hint ? `<span class="small muted">${hint}</span>` : ""}</div></div>`;
+
+function drawCam() {
+  const c = CAM, s = c.settings, bad = (c.files || []).some((f) => f.need && !f.path) || c.tracking.level !== "ok";
+  document.querySelectorAll("#camTabs button").forEach((b) => { const k = b.dataset.cx.slice(4); b.classList.toggle("on", k === camTab); if (k === "setup") b.querySelector("i").hidden = !bad; });
+  if (camFocus()) return;
+  const surf = c.telemetry.OnGround > 0.5 ? ` · ${Math.round(c.telemetry.GroundSpeedKt)} kt on ${String(c.surface || "").toLowerCase()}` : " · in the air";
+  const now = !c.on ? "Off" : c.simErr ? c.simErr : !c.connected ? "On · waiting for the sim" : !c.fresh ? "On · the sim is paused or loading" : c.active ? "Running" + surf : !s.enabled ? "Cockpit motion is off" : "On · you're not in the cockpit view";
+  const err = camErr || c.startErr;
+  const top = `<div class="row"><div class="grow" style="display:flex;flex-direction:column;gap:2px"><h1>${{motion: "Cockpit motion", head: "Head tracking", setup: "Setup"}[camTab]}</h1><span class="muted">${{motion: "Bumps, braking and touchdowns you can feel in the cockpit.", head: "Look around the cockpit by moving your head.", setup: "What CameraFX needs on your PC."}[camTab]}</span></div>${camTab === "setup" ? "" : `<button class="btn" data-cx="reset-${camTab}">Reset all</button>`}</div>
+    <div class="lxbar ${c.on ? "" : "wait"}"><button class="switch ${c.on ? "on" : ""}" data-cx="on" aria-pressed="${!!c.on}" aria-label="CameraFX"></button><span class="grow"><strong>CameraFX</strong> <span class="muted">${esc(now)}</span></span>${bad && camTab !== "setup" ? '<button class="btn" data-cx="tab-setup">Finish setting up</button>' : ""}</div>
+    ${err ? `<div class="small warnline" role="alert">${esc(err)}</div>` : ""}`;
+  paint("camv", top + {motion: camDrawMotion, head: camDrawHead, setup: camDrawSetup}[camTab](c, s));
+}
+function camDrawMotion(c, s) {
+  return `<div class="card" style="display:flex;flex-direction:column;gap:14px">${camSwitch("set-enabled", s.enabled, "Cockpit motion")}${camSl("master", "Overall strength", "", 3, 0.05)}<div class="row"><button class="btn" data-cx="test-bump" ${c.on ? "" : "disabled"}>Try a bump</button><button class="btn" data-cx="test-lurch" ${c.on ? "" : "disabled"}>Try braking</button></div></div>
+    ${camMotion.map(([t, r]) => `<div class="card" style="padding:12px 16px 4px"><h2 style="margin:0">${t}</h2>${camRows(r)}</div>`).join("")}
+    <div class="card" style="display:flex;flex-direction:column;gap:14px"><h2 style="margin:0">Options</h2>
+      ${camSwitch("set-onlyInCockpit", s.onlyInCockpit, "Only in the cockpit view", "ChasePlane's views always count as the cockpit.")}
+      ${camSwitch("set-invertPitch", s.invertPitch, "Nod the other way", "Turn this on if braking makes the view tilt up.")}
+      ${camSwitch("set-wheelbaseAuto", s.wheelbaseAuto, "Wheel spacing from the aircraft's profile", s.wheelbaseAuto ? (c.profWheel ? `${c.profWheel.toFixed(1)} m between nose and main wheels, so bumps reach each in turn.` : `No profile for this aircraft, so it uses ${(+s.wheelbase).toFixed(1)} m.`) : "")}
+      ${s.wheelbaseAuto ? "" : camSl("wheelbase", "Nose to main wheels", "Light aircraft 2, A320 13, 777 30", 40, 0.5, 0.5)}</div>`;
+}
+function camDrawHead(c, s) {
+  const st = !c.on ? "Turn CameraFX on to use it." : !s.headEnabled ? "Off" : c.headLive ? (c.headDirect ? "Following your Tobii" : "Following your head tracker") : c.tobiiOK ? "The Tobii can't see you right now" : (c.tobiiStatus || c.headErr || "Looking for a head tracker");
+  const joy = (d, b) => d >= 0 ? `Joystick ${d + 1}, button ${b + 1}` : "None";
+  const key = (id, label, hint, k, t, d, b) => `<div class="lxs"><span>${label}<small>${hint}</small></span><div class="row" style="grid-column:2/4;flex-wrap:wrap"><input type="text" class="lxtext" style="width:150px" data-ck="${k}" value="${esc(s[k])}" placeholder="Like F9 or Ctrl+H" aria-label="${label} key"><button class="btn" data-cx="bind-${t}" ${c.on ? "" : "disabled"}>${c.joyBinding === t ? "Press a button now…" : s[d] >= 0 ? joy(s[d], s[b]) : "Add a joystick button"}</button>${s[d] >= 0 ? `<button class="linkbtn" data-cx="unbind-${t}">Remove</button>` : ""}</div></div>`;
+  return `<div class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row"><div class="grow">${camSwitch("head", s.headEnabled, "Follow my head", esc(st))}</div><button class="btn" data-cx="recenter" ${c.on && c.headLive ? "" : "disabled"}>Re-centre</button></div><span class="small muted">Use this switch, not the one in MSFS or ChasePlane: theirs turns off cockpit motion as well.</span></div>
+    <div class="card" style="padding:4px 16px">${camRows(camHead)}</div>
+    ${camMore ? camHeadMore.map(([t, r]) => `<div class="card" style="padding:12px 16px 4px"><h2 style="margin:0">${t}</h2>${camRows(r)}</div>`).join("") : ""}
+    <div><button class="linkbtn" data-cx="more" aria-expanded="${camMore}">${camMore ? "Fewer settings" : "More settings"}</button></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px"><h2 style="margin:0">Keys</h2>${key("k1", "On and off", "Works while you're in the sim", "headHotkey", "toggle", "joyDevice", "joyButton")}${key("k2", "Re-centre", "Look straight ahead, then press it", "recenterHotkey", "recenter", "joyRecDevice", "joyRecButton")}${c.hotkeyErr ? `<div class="small warnline">${esc(c.hotkeyErr)}</div>` : ""}</div>`;
+}
+function camDrawSetup(c) {
+  const t = c.tracking, ok = (y, n) => `<span class="gdot ${y ? "on" : n ? "" : "bad"}"></span>`, miss = (c.files || []).filter((f) => !f.path);
+  return `<div class="card" style="padding:4px 16px">${(c.files || []).map((f) => `<div class="lxrow row" style="align-items:flex-start">${ok(!!f.path, !f.need)}<div class="grow" style="display:flex;flex-direction:column;min-width:0"><strong>${esc(f.name)}</strong><span class="small muted">${esc(f.what)}</span><span class="small muted" style="overflow-wrap:anywhere">${f.path ? "Found in " + esc(f.path.replace(/[\\/][^\\/]+$/, "")) : esc(f.where) + "."}</span></div><span class="small muted">${f.path ? "Found" : f.need ? "Missing" : "Optional"}</span></div>`).join("")}
+      <div class="lxrow row" style="align-items:flex-start">${ok(t.level === "ok")}<div class="grow" style="display:flex;flex-direction:column;min-width:0"><strong>MSFS head tracking</strong><span class="small muted" style="overflow-wrap:anywhere">${esc(t.message)}${t.path ? " " + esc(t.path) : ""}</span></div>${t.canFix ? '<button class="btn ok" data-cx="hook">Set up</button>' : ""}</div></div>
+    ${miss.length ? `<div class="card"><strong>Adding a missing file</strong><span class="muted" style="display:block;margin-top:4px">These belong to other companies, so WhiskeesFX can't include them. If you have one, copy it into this folder. CameraFX finds it within a few seconds; turn it off and on again to use it.</span><div class="mono small" style="margin-top:8px;overflow-wrap:anywhere;user-select:all">${esc(c.folder)}</div></div>` : ""}
+    <span class="small muted">After setting up head tracking, restart the sim once. Close opentrack and the old CameraFX program while you use this.</span>`;
+}
+const camPost = async (p, b) => { const r = await api("/api/camera/" + p, b || {}).catch(() => ({ok: false, error: "That didn't work. Is the app still running?"})); camErr = r.ok ? "" : r.error; await camLoad(); };
+function camSave(k, v) {
+  CAM.settings[k] = v; camPend[k] = v; camEdit = Date.now(); clearTimeout(camT);
+  camT = setTimeout(() => { const p = camPend; camPend = {}; api("/api/camera/settings", p).catch(() => {}); }, 150);
+}
+$("camTabs").addEventListener("click", (ev) => { const b = ev.target.closest("[data-cx]"); if (b) { camTab = b.dataset.cx.slice(4); camErr = ""; if (CAM) drawCam(); } });
+$("camv").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-cx]"); if (!b || !CAM) return;
+  const i = b.dataset.cx.indexOf("-"), a = i < 0 ? b.dataset.cx : b.dataset.cx.slice(0, i), id = i < 0 ? "" : b.dataset.cx.slice(i + 1);
+  if (a === "tab") { camTab = id; drawCam(); }
+  else if (a === "on") camPost("on", {On: !CAM.on});
+  else if (a === "set") { camSave(id, !CAM.settings[id]); drawCam(); }
+  else if (a === "test" || a === "reset") camPost(a, {What: id});
+  else if (a === "head" || a === "recenter" || a === "hook") camPost(a);
+  else if (a === "bind" || a === "unbind") camPost("bind", {What: id, Clear: a === "unbind"});
+  else if (a === "more") { camMore = !camMore; drawCam(); }
+});
+$("camv").addEventListener("pointerdown", (ev) => { if (ev.target.type === "range") camHold = true; });
+document.addEventListener("pointerup", () => { if (camHold) { camHold = false; } });
+$("camv").addEventListener("input", (ev) => {
+  const t = ev.target, k = t.dataset.cs; if (!k) return;
+  if (!camFmt[k] && camHold && Math.abs(+t.value - 1) < 0.06) t.value = 1; // easy to land on 100%
+  t.nextElementSibling.textContent = (camFmt[k] || camPct)(+t.value); camSave(k, +t.value);
+});
+$("camv").addEventListener("change", (ev) => { const t = ev.target; if (t.dataset.ck) { camSave(t.dataset.ck, t.value.trim()); t.blur(); } });
 // the page for a part of the suite that has no controls in the app yet: what it is, and whether it's installed
 function renderPart(id, key, name, tag, what, next) {
   const pk = (S.suite || {})[key] || [];

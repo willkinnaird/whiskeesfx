@@ -1,10 +1,9 @@
 //go:build windows
 
-package main
+package camera
 
 import (
 	"fmt"
-	"path/filepath"
 	"syscall"
 	"time"
 	"unsafe"
@@ -71,8 +70,15 @@ func bytePtrToString(p *byte) string {
 	return string(b)
 }
 
-func loadTobii(dir string) (*tobiiLib, error) {
-	dll, err := syscall.LoadDLL(filepath.Join(dir, "tobii_stream_engine.dll"))
+// loadTobii tries each copy found: some programs carry a 32-bit one, which can't be loaded here.
+func loadTobii(paths []string) (*tobiiLib, error) {
+	var dll *syscall.DLL
+	err := error(errMissing("tobii_stream_engine.dll"))
+	for _, p := range paths {
+		if dll, err = syscall.LoadDLL(p); err == nil {
+			break
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +97,7 @@ func loadTobii(dir string) (*tobiiLib, error) {
 	return l, nil
 }
 
-func (a *app) setTobiiStatus(s string, ok bool) {
+func (a *Service) setTobiiStatus(s string, ok bool) {
 	a.mu.Lock()
 	a.tobiiStatus, a.tobiiOK = s, ok
 	a.mu.Unlock()
@@ -99,18 +105,19 @@ func (a *app) setTobiiStatus(s string, ok bool) {
 
 // tobiiLoop connects to the eye tracker, keeps reconnecting if it goes away, and
 // publishes the shaped head pose into a.head / a.lastHead.
-func (a *app) tobiiLoop() {
-	lib, err := loadTobii(a.exeDir)
+func (a *Service) tobiiLoop(stop chan struct{}) {
+	lib, err := loadTobii(FindAll(tobiiDLL))
 	if err != nil {
-		a.setTobiiStatus("Tobii library missing next to CameraFX.exe: "+err.Error(), false)
+		a.setTobiiStatus("Tobii's library isn't on this PC, so a Tobii can't be used directly. See Setup.", false)
 		return
 	}
+	defer a.setTobiiStatus("", false)
 	var shaper HeadShaper
-	for {
+	for !stopped(stop) {
 		var api, dev uintptr
 		if r, _, _ := lib.apiCreate.Call(uintptr(unsafe.Pointer(&api)), 0, 0); r != 0 || api == 0 {
 			a.setTobiiStatus(fmt.Sprintf("Couldn't start Tobii (error %d). Is Tobii Experience running?", r), false)
-			time.Sleep(5 * time.Second)
+			wait(stop, 5*time.Second)
 			continue
 		}
 		tobiiURL = ""
@@ -118,7 +125,7 @@ func (a *app) tobiiLoop() {
 		if tobiiURL == "" {
 			a.setTobiiStatus("No Tobii eye tracker found. Check it's plugged in and Tobii Experience is running.", false)
 			lib.apiDestroy.Call(api)
-			time.Sleep(5 * time.Second)
+			wait(stop, 5*time.Second)
 			continue
 		}
 		u := cstr(tobiiURL)
@@ -126,14 +133,14 @@ func (a *app) tobiiLoop() {
 		if r != 0 || dev == 0 {
 			a.setTobiiStatus(fmt.Sprintf("Found the Tobii but couldn't connect (error %d).", r), false)
 			lib.apiDestroy.Call(api)
-			time.Sleep(5 * time.Second)
+			wait(stop, 5*time.Second)
 			continue
 		}
 		if r, _, _ := lib.headSub.Call(dev, poseCallback, 0); r != 0 {
 			a.setTobiiStatus(fmt.Sprintf("Tobii connected, but head tracking isn't available from it (error %d).", r), false)
 			lib.devDestroy.Call(dev)
 			lib.apiDestroy.Call(api)
-			time.Sleep(10 * time.Second)
+			wait(stop, 10*time.Second)
 			continue
 		}
 		eyes := true
@@ -151,7 +158,7 @@ func (a *app) tobiiLoop() {
 		last := time.Now()
 		var have HeadPose
 		failures := 0
-		for {
+		for !stopped(stop) {
 			time.Sleep(8 * time.Millisecond)
 			tobiiFresh = false
 			if r, _, _ := lib.process.Call(dev); r != 0 {
@@ -196,10 +203,12 @@ func (a *app) tobiiLoop() {
 			a.headDirect = true
 			a.mu.Unlock()
 		}
-		logf("Tobii connection lost, reconnecting")
-		a.setTobiiStatus("Tobii connection lost, reconnecting…", false)
+		if !stopped(stop) {
+			logf("Tobii connection lost, reconnecting")
+			a.setTobiiStatus("Tobii connection lost, reconnecting…", false)
+		}
 		lib.devDestroy.Call(dev)
 		lib.apiDestroy.Call(api)
-		time.Sleep(2 * time.Second)
+		wait(stop, 2*time.Second)
 	}
 }

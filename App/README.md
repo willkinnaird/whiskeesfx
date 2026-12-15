@@ -53,6 +53,17 @@ for this aircraft" saves the current positions under the aircraft's title.
 **Sharing:** "Copy to another aircraft" starts another aircraft's profile from an existing one, and "Export" and "Import"
 turn a profile into one file and back. The format, shared with AudioFX, is described in [PROFILES.md](PROFILES.md).
 
+## CameraFX
+
+`camera/` is CameraFX (it used to be a separate program). `service.go` switches it on and off, `effects.go` turns what the
+aircraft is doing into motion, `head.go` shapes head tracking, and the `*_windows.go` files talk to SimConnect, the Tobii
+and MSFS's head-tracking input. `camerafx.go` joins it to the app. It's off until the person turns it on, and nothing of
+it runs while it's off.
+
+It needs `SimConnect.dll`, `NPClient64.dll` and (for a Tobii) `tobii_stream_engine.dll`. They belong to other companies,
+so they're never included: `files.go` looks for them on the PC, and the Setup tab says what's missing. Settings stay in
+`%APPDATA%\WhiskeesFX\CameraFX\settings.json`, where the old program kept them.
+
 ## Debug page and log
 
 The Debug tab shows whether the sim is drawing frames, how many effects are playing and how many the sim dropped, and a

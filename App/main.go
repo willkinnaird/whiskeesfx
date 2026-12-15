@@ -56,6 +56,7 @@ func main() {
 	}
 	startLog()
 	app.load()
+	startCamera()
 	app.tick()
 
 	mux := routes()
@@ -152,6 +153,7 @@ func setView(v string) {
 
 func shutdown() {
 	shutOnce.Do(func() {
+		stopCamera()
 		logf("app", false, "WhiskeesFX closed")
 		close(stopTicker)
 		closeWindow()

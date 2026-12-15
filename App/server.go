@@ -195,6 +195,7 @@ func routes() *http.ServeMux {
 		})
 	}
 	shareRoutes(postOut)
+	cameraRoutes(m, post)
 	m.HandleFunc("/api/debug", func(w http.ResponseWriter, r *http.Request) {
 		after, _ := strconv.Atoi(r.URL.Query().Get("after"))
 		jsonOut(w, app.debugView(after))
@@ -717,7 +718,7 @@ func errf(s string) error      { return strErr(s) }
 
 func viewOr(v string) string {
 	switch v {
-	case "advanced", "profiles", "settings", "audiofx", "lightingfx", "debug":
+	case "advanced", "profiles", "settings", "audiofx", "lightingfx", "camerafx", "debug":
 		return v
 	}
 	return "fx" // the home screen (older names: suite, home, basic, camera, lighting)

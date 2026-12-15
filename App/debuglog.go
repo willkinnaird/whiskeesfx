@@ -17,7 +17,7 @@ import (
 type LogEntry struct {
 	N    int       `json:"n"`
 	T    time.Time `json:"t"`
-	Kind string    `json:"kind"` // app, sim, effects
+	Kind string    `json:"kind"` // app, sim, effects, camera
 	Warn bool      `json:"warn"`
 	Text string    `json:"text"`
 	key  string

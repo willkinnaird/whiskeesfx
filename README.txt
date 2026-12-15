@@ -1,6 +1,6 @@
 WhiskeesFX for MSFS 2024
 ========================
-CameraFX  (formerly GroundFeel)        - runway bumps, oleo bob, braking lurch and Tobii head tracking. Windows app: CameraFX\CameraFX.exe
+CameraFX  (formerly GroundFeel)        - runway bumps, oleo bob, braking lurch and Tobii head tracking. Part of the app: its CameraFX tab.
 VisualFX  (formerly GroundFeel RainFX) - rain, snow, reverse spray, vapour, condensation, vortices, tyre smoke. MSFS WASM module + custom effects.
 
 VisualFX

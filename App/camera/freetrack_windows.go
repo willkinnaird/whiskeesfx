@@ -1,14 +1,14 @@
 //go:build windows
 
-package main
+package camera
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -29,7 +29,18 @@ type ftHeap struct {
 
 type FreeTrack struct {
 	h    syscall.Handle
+	addr uintptr
 	heap *ftHeap
+}
+
+// Close hands the camera back to the sim and lets go of the shared memory.
+func (f *FreeTrack) Close() {
+	for i := 0; i < 5; i++ {
+		f.Write(Pose{})
+		time.Sleep(20 * time.Millisecond)
+	}
+	syscall.UnmapViewOfFile(f.addr)
+	syscall.CloseHandle(f.h)
 }
 
 func OpenFreeTrack() (*FreeTrack, error) {
@@ -44,7 +55,7 @@ func OpenFreeTrack() (*FreeTrack, error) {
 		syscall.CloseHandle(h)
 		return nil, fmt.Errorf("MapViewOfFile: %w", err)
 	}
-	ft := &FreeTrack{h: h, heap: (*ftHeap)(unsafe.Pointer(addr))}
+	ft := &FreeTrack{h: h, addr: addr, heap: (*ftHeap)(*(*unsafe.Pointer)(unsafe.Pointer(&addr)))}
 	ft.heap.CamWidth, ft.heap.CamHeight = 640, 480
 	return ft, nil
 }
@@ -112,32 +123,45 @@ func writeNPClientPath(dir string) error {
 	return nil
 }
 
-type TrackingStatus struct {
-	Level   string `json:"level"` // ok | warn | error
-	Message string `json:"message"`
-	Path    string `json:"path"`
-}
-
-// CheckTracking makes sure MSFS will load an NPClient64.dll that reads FreeTrack shared memory.
-// It only changes the registry when nothing usable is configured, unless force is set.
-func CheckTracking(exeDir string, force bool) TrackingStatus {
+// CheckTracking says whether MSFS will load an NPClient64.dll that reads FreeTrack shared memory. It only looks.
+func CheckTracking() TrackingStatus {
 	cur := readNPClientPath()
-	curOK := cur != "" && fileExists(filepath.Join(cur, "NPClient64.dll"))
-	same := curOK && strings.EqualFold(filepath.Clean(cur), filepath.Clean(exeDir))
-	if same {
-		return TrackingStatus{"ok", "Head-tracking hook points at CameraFX. If the camera doesn't move, restart MSFS once.", cur}
-	}
-	if curOK && !force {
-		msg := "Another head-tracking program is registered (" + cur + "). It will work if it's opentrack, as long as opentrack itself isn't running. Use the button to switch to CameraFX's copy."
-		if strings.Contains(strings.ToLower(cur), "naturalpoint") || strings.Contains(strings.ToLower(cur), "trackir") {
-			msg = "Real TrackIR software is registered (" + cur + "). CameraFX can't drive the camera through it. Use the button to switch to CameraFX (re-running TrackIR's software can switch it back)."
+	if cur != "" && isFile(filepath.Join(cur, npDLL)) {
+		l := strings.ToLower(cur)
+		if strings.Contains(l, "naturalpoint") || strings.Contains(l, "trackir") {
+			return TrackingStatus{"warn", "MSFS is set up for TrackIR's own software, which CameraFX can't move the camera through.", cur, len(hookDirs(cur)) > 0}
 		}
-		return TrackingStatus{"warn", msg, cur}
+		return TrackingStatus{"ok", "MSFS is set up to take camera movement.", cur, false}
 	}
-	if err := writeNPClientPath(exeDir); err != nil {
-		return TrackingStatus{"error", "Couldn't register the head-tracking hook: " + err.Error(), cur}
+	if len(hookDirs("")) > 0 {
+		return TrackingStatus{"warn", "MSFS isn't set up to take camera movement yet.", "", true}
 	}
-	return TrackingStatus{"warn", "Head-tracking hook registered. Restart MSFS once so it picks it up.", exeDir}
+	return TrackingStatus{"error", npDLL + " isn't on this PC.", "", false}
 }
 
-func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
+// hookDirs: folders with an NPClient64.dll that MSFS could use, other than the one it has now.
+func hookDirs(not string) []string {
+	var out []string
+	for _, p := range FindAll(npDLL) {
+		d := filepath.Dir(p)
+		l := strings.ToLower(d)
+		if !strings.EqualFold(d, filepath.Clean(not)) && !strings.Contains(l, "naturalpoint") && !strings.Contains(l, "trackir") {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// UseHook points MSFS at the head-tracking DLL that was found. Only ever called when the person presses the button.
+func UseHook() error {
+	was := readNPClientPath()
+	d := hookDirs(was)
+	if len(d) == 0 {
+		return errMissing(npDLL)
+	}
+	if err := writeNPClientPath(d[0]); err != nil {
+		return err
+	}
+	logf("MSFS head tracking now uses %s (it was %q)", d[0], was)
+	return nil
+}

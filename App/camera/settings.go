@@ -1,4 +1,4 @@
-package main
+package camera
 
 import (
 	"encoding/json"
@@ -7,6 +7,7 @@ import (
 )
 
 type Settings struct {
+	On            bool `json:"on"` // CameraFX is switched on in the app (off until the person turns it on)
 	Enabled       bool `json:"enabled"`
 	OnlyInCockpit bool `json:"onlyInCockpit"`
 	InvertPitch   bool `json:"invertPitch"`
@@ -20,7 +21,8 @@ type Settings struct {
 	AccelPush        float64 `json:"accelPush"`
 	SpeedbrakeLurch  float64 `json:"speedbrakeLurch"`
 	SpeedbrakeBuffet float64 `json:"speedbrakeBuffet"`
-	Wheelbase        float64 `json:"wheelbase"` // metres, nose gear to main gear
+	Wheelbase        float64 `json:"wheelbase"`     // metres, nose gear to main gear
+	WheelbaseAuto    bool    `json:"wheelbaseAuto"` // take it from the aircraft's profile when there is one
 
 	// Real head tracking passed through from Tobii Game Hub / opentrack (UDP).
 	HeadEnabled bool    `json:"headEnabled"`
@@ -61,7 +63,7 @@ func DefaultSettings() Settings {
 		Enabled: true, OnlyInCockpit: true,
 		Master: 1, GroundBob: 1, Rumble: 1, Bumps: 1, TouchdownThump: 1,
 		BrakeLurch: 1, AccelPush: 0.5, SpeedbrakeLurch: 1, SpeedbrakeBuffet: 1,
-		Wheelbase:   10,
+		Wheelbase: 10, WheelbaseAuto: true,
 		HeadEnabled: true, HeadPort: 4242, HeadRotGain: 1, HeadMovGain: 1,
 		HeadHotkey: "Ctrl+Shift+H", JoyDevice: -1, JoyButton: -1,
 		RecenterHotkey: "Ctrl+Shift+R", JoyRecDevice: -1, JoyRecButton: -1,

@@ -1,6 +1,6 @@
 //go:build windows
 
-package main
+package camera
 
 import (
 	"fmt"
@@ -13,11 +13,16 @@ import (
 
 // ---- Tobii Game Hub / opentrack UDP input
 
-func (a *app) headUDPLoop() {
+func (a *Service) headUDPLoop(stop chan struct{}) {
 	port := 0
 	var conn *net.UDPConn
 	buf := make([]byte, 512)
-	for {
+	defer func() {
+		if conn != nil {
+			conn.Close()
+		}
+	}()
+	for !stopped(stop) {
 		a.mu.Lock()
 		want := a.settings.HeadPort
 		a.mu.Unlock()
@@ -32,7 +37,7 @@ func (a *app) headUDPLoop() {
 				a.mu.Lock()
 				a.headErr = fmt.Sprintf("Can't listen on port %d (is opentrack open? close it): %v", port, err)
 				a.mu.Unlock()
-				time.Sleep(3 * time.Second)
+				wait(stop, 3*time.Second)
 				conn = nil
 				port = 0
 				continue
@@ -41,7 +46,6 @@ func (a *app) headUDPLoop() {
 			a.mu.Lock()
 			a.headErr = ""
 			a.mu.Unlock()
-			logf("Listening for head tracking on UDP port %d", port)
 		}
 		conn.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
 		n, _, err := conn.ReadFromUDP(buf)
@@ -56,22 +60,6 @@ func (a *app) headUDPLoop() {
 			a.mu.Unlock()
 		}
 	}
-}
-
-func (a *app) recenterHead() {
-	a.mu.Lock()
-	a.recenterReq = true
-	a.mu.Unlock()
-	logf("Head tracking re-centred")
-}
-
-func (a *app) toggleHead() {
-	a.mu.Lock()
-	a.settings.HeadEnabled = !a.settings.HeadEnabled
-	s := a.settings
-	a.mu.Unlock()
-	logf("Head tracking %s", map[bool]string{true: "ON", false: "OFF"}[s.HeadEnabled])
-	SaveSettings(s)
 }
 
 // ---- Global keyboard hotkey
@@ -95,11 +83,15 @@ type winMsg struct {
 	private uint32
 }
 
-func (a *app) hotkeyLoop() {
-	runtime.LockOSThread() // hotkey messages go to the registering thread
-	reg := [3]string{}     // index 1 = toggle, 2 = recenter
+func (a *Service) hotkeyLoop(stop chan struct{}) {
+	runtime.LockOSThread() // hotkey messages go to the registering thread (which ends with this loop)
+	defer func() {
+		procUnregisterHK.Call(0, 1)
+		procUnregisterHK.Call(0, 2)
+	}()
+	reg := [3]string{} // index 1 = toggle, 2 = recenter
 	var msg winMsg
-	for {
+	for !stopped(stop) {
 		a.mu.Lock()
 		want := [3]string{"", a.settings.HeadHotkey, a.settings.RecenterHotkey}
 		a.mu.Unlock()
@@ -127,9 +119,9 @@ func (a *app) hotkeyLoop() {
 			}
 			if msg.message == 0x0312 { // WM_HOTKEY
 				if msg.wParam == 2 {
-					a.recenterHead()
+					a.Recenter()
 				} else {
-					a.toggleHead()
+					a.ToggleHead()
 				}
 			}
 		}
@@ -151,9 +143,9 @@ func joyButtons(id int) (uint32, bool) {
 	return ji.buttons, r == 0
 }
 
-func (a *app) joystickLoop() {
+func (a *Service) joystickLoop(stop chan struct{}) {
 	var prev [16]uint32
-	for {
+	for !stopped(stop) {
 		a.mu.Lock()
 		st, target := a.settings, a.joyBinding
 		a.mu.Unlock()
@@ -167,7 +159,7 @@ func (a *app) joystickLoop() {
 			}
 			deadline := time.Now().Add(10 * time.Second)
 			found := false
-			for time.Now().Before(deadline) && !found {
+			for time.Now().Before(deadline) && !found && !stopped(stop) {
 				time.Sleep(15 * time.Millisecond)
 				for i := 0; i < 16 && !found; i++ {
 					if !ok[i] {
@@ -217,8 +209,8 @@ func (a *app) joystickLoop() {
 				action()
 			}
 		}
-		check(st.JoyDevice, st.JoyButton, a.toggleHead)
-		check(st.JoyRecDevice, st.JoyRecButton, a.recenterHead)
+		check(st.JoyDevice, st.JoyButton, a.ToggleHead)
+		check(st.JoyRecDevice, st.JoyRecButton, a.Recenter)
 		for i := 0; i < 16; i++ {
 			if have[i] {
 				prev[i] = cur[i]
