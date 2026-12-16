@@ -338,6 +338,8 @@ type WorldView struct {
 	Report       *WorldReport  `json:"report"`
 	Police       bool          `json:"police"`
 	PoliceStatus string        `json:"policeStatus"`
+	Signals      bool          `json:"signals"`      // traffic lights package installed
+	SignalsReady bool          `json:"signalsReady"` // this app carries the traffic lights
 }
 
 // worldView: caller holds a.mu.
@@ -349,5 +351,7 @@ func (a *App) worldView() WorldView {
 	v.NeedsBuild = !ok || sig != s.sig()
 	v.Police = policeInstalled(a.cfg.Community)
 	v.PoliceStatus = police.Status()
+	v.Signals = signalsInstalled(a.cfg.Community)
+	v.SignalsReady = signalsAvailable()
 	return v
 }

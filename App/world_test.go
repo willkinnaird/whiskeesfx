@@ -190,3 +190,39 @@ func TestPoliceAssetsAreOurs(t *testing.T) {
 		}
 	}
 }
+
+func TestInstallSignals(t *testing.T) {
+	comm := t.TempDir()
+	if !signalsAvailable() {
+		if _, err := installSignals(comm); err == nil {
+			t.Fatal("install with no assets should fail")
+		}
+		t.Skip("no compiled traffic lights in assets/signals yet")
+	}
+	// the dev PC's SDK test package is replaced
+	dev := filepath.Join(comm, signalsDevPkg)
+	os.MkdirAll(dev, 0o755)
+	os.WriteFile(filepath.Join(dev, "manifest.json"), []byte(`{"creator":"WhiskeesFX"}`), 0o644)
+	n, err := installSignals(comm)
+	if err != nil || n == 0 {
+		t.Fatal(n, err)
+	}
+	if dirExists(dev) {
+		t.Fatal("dev package left behind")
+	}
+	root := filepath.Join(comm, signalsPkgName)
+	for _, f := range []string{"manifest.json", "layout.json", "scenery/whiskeesfx/modelLib.BGL"} {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(f))); err != nil {
+			t.Fatal(f, err)
+		}
+	}
+	m, _ := os.ReadFile(filepath.Join(root, "manifest.json"))
+	for _, want := range []string{`"CUSTOM_AIRPORT"`, `"Microsoft Flight Simulator 2024"`, `"WhiskeesFX"`} {
+		if !strings.Contains(string(m), want) {
+			t.Fatal("manifest missing", want, string(m))
+		}
+	}
+	if err := removeSignals(comm); err != nil || dirExists(root) {
+		t.Fatal("remove", err)
+	}
+}
