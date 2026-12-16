@@ -189,8 +189,9 @@ input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line
   <button class="btn small" data-act="compact" id="compactBtn">Small window</button>
   <div class="tabs hidden" role="tablist" aria-label="LightingFX" id="lightTabs">
     <button role="tab" data-lx="tab-aircraft">Aircraft lights<i hidden></i></button>
-    <button role="tab" data-lx="tab-traffic">Roads and airports<i hidden></i></button>
-    <button role="tab" data-lx="tab-police">Police car<i hidden></i></button>
+    <button role="tab" data-lx="tab-traffic">Roads<i hidden></i></button>
+    <button role="tab" data-lx="tab-airport">Airports<i hidden></i></button>
+    <button role="tab" data-lx="tab-sky">Sky<i hidden></i></button>
   </div>
   <div class="tabs hidden" role="tablist" aria-label="CameraFX" id="camTabs">
     <button role="tab" data-cx="tab-motion">Cockpit motion</button>
@@ -621,7 +622,7 @@ async function lfxLoad(force) {
   if (view === "lightingfx") renderLighting(true);
 }
 const lfxOver = () => (LFX.groups || []).some((g) => g.live && g.value > g.max + 1e-6);
-const lfxWaits = {aircraft: () => !!LFX.installed && (LFX.needsBuild || lfxOver()), traffic: () => !!WLD.installed && WLD.needsBuild, police: () => false};
+const lfxWaits = {aircraft: () => !!LFX.installed && (LFX.needsBuild || lfxOver()), traffic: () => !!WLD.installed && WLD.needsBuild, police: () => false, airport: () => false, sky: () => false};
 const lfxSlider = (label, val, attr, hint, min) => `<label class="lxs"><span>${label}${hint ? `<small>${hint}</small>` : ""}</span><input type="range" min="${min || 0}" max="2" step="0.05" value="${val}" ${attr} aria-label="${label}"><output>${pct(val)}</output></label>`;
 
 function renderLighting(loaded) {
@@ -635,7 +636,7 @@ function renderLighting(loaded) {
   document.querySelectorAll("#lightTabs button").forEach((b) => { const k = b.dataset.lx.slice(4); b.classList.toggle("on", k === lfxTab); b.querySelector("i").hidden = !lfxWaits[k](); });
   const scenic = lfxTab === "aircraft" && LFX.fenixFound;
   $("lightv").classList.toggle("scenic", scenic);
-  paint("lightv", scenic ? lfxAircraft() : lfxTab === "aircraft" ? band("Aircraft lights", "For the Fenix A319, A320 and A321.") + `<div class="body">The Fenix A320 family isn't in your Community folder. LightingFX only works with it for now.</div>` : {traffic: lfxTraffic, police: lfxPolice}[lfxTab]());
+  paint("lightv", scenic ? lfxAircraft() : lfxTab === "aircraft" ? band("Aircraft lights", "For the Fenix A319, A320 and A321.") + `<div class="body">The Fenix A320 family isn't in your Community folder. LightingFX only works with it for now.</div>` : {traffic: lfxTraffic, airport: lfxAirport, sky: lfxSky}[lfxTab]());
   if (scenic) lfxScene();
   fillPlanes();
 }
@@ -679,23 +680,38 @@ function lfxScene() {
 function lfxTraffic() {
   const W = WLD, w = W.settings, all = ["headlights", "roadLight", "tailLights", "beacons"];
   const folder = `<label class="fbl" for="lxSim">MSFS 2024 Packages folder</label><input type="text" id="lxSim" class="lxtext" data-ls="1" value="${esc(w.simPackages || "")}" placeholder="${esc(W.simPackages || "The folder with fs-base-effects-legacy in it")}">`;
-  return lfxHead("Roads and airports", "Cars on the roads and vehicles at airports, at night.") + `<div class="body">` + lfxBar(W.installed, !!W.simPackages, "traffic") +
+  return lfxHead("Roads", "Cars, traffic lights and the police, at night.") + `<div class="body"><div><h2>Car lights</h2><span class="muted">Every car and truck in the sim's road traffic, and the vehicles at airports.</span></div>` + lfxBar(W.installed, !!W.simPackages, "traffic") +
     (W.simPackages ? "" : `<div><h2>The sim's files weren't found</h2><span class="muted">LightingFX makes these lights from your own copy of the sim, so it needs to know where that is.</span>${folder}</div>`) +
     `<div class="rows">${[["headlights", "Headlights", "The white points you see from the air"], ["roadLight", "Light on the road", "How much the headlights light it up"], ["tailLights", "Tail lights", "The red points"], ["beacons", "Rotating beacons", "Airport, emergency and police vehicles"]].map(([k, l, t]) => `<div class="lxrow">${lfxSlider(l, w[k], `data-lw="${k}"`, t, 0.05)}</div>`).join("")}</div>
-    <div class="row"><span class="muted grow">${W.installed ? "These all need a sim restart." : ""}</span>${all.some((k) => +w[k] !== 1) ? '<button class="btn" data-lx="reset-traffic">Reset all</button>' : ""}${W.installed ? '<button class="linkbtn" data-lx="remove-traffic">Uninstall</button>' : ""}</div>${lfxSignals()}</div>`;
+    <div class="row"><span class="muted grow">${W.installed ? "These all need a sim restart." : ""}</span>${all.some((k) => +w[k] !== 1) ? '<button class="btn" data-lx="reset-traffic">Reset all</button>' : ""}${W.installed ? '<button class="linkbtn" data-lx="remove-traffic">Uninstall</button>' : ""}</div>${lfxPack("signals", "Traffic lights", "Real junctions across the UK, running red, red and amber, green, amber. Positions © OpenStreetMap contributors.")}${lfxPoliceBlock()}</div>`;
 }
-function lfxSignals() { // UK traffic lights: a ready-made package in the app, nothing to build
-  const W = WLD;
-  if (!W.signalsReady) return "";
-  const dis = lfxWork ? "disabled" : "";
-  return `<div><h2>Traffic lights</h2><span class="muted">Real junctions across the UK, running red, red and amber, green, amber. Positions © OpenStreetMap contributors.</span></div>
-    <div class="row">${W.signals ? '<span class="gdot on"></span><span class="grow">Installed. Restart the sim to see them.</span><button class="linkbtn" data-lx="remove-signals">Uninstall</button>'
-      : `<span class="grow muted">Not installed. You'll need to restart the sim once afterwards.</span><button class="btn ok" data-lx="install-signals" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>`;
+// a ready-made package the app carries: nothing to set, just Install or Uninstall
+function lfxPack(id, title, blurb) {
+  const p = (WLD.packs || {})[id];
+  if (!p || !p.ready) return "";
+  const dis = lfxWork ? "disabled" : "", clash = (p.clashes || []).length;
+  return `<div><h2>${title}</h2><span class="muted">${blurb}</span></div>
+    ${clash ? `<div class="small warnline" role="alert">Also in your Community folder: ${p.clashes.map(esc).join(", ")}. Mods like that change the same lights, so only one of them works. Remove one.</div>` : ""}
+    <div class="row">${p.installed ? `<span class="gdot on"></span><span class="grow">Installed. Restart the sim to see it.</span><button class="linkbtn" data-lx="remove-${id}">Uninstall</button>`
+      : `<span class="grow muted">Not installed. You'll need to restart the sim once afterwards.</span><button class="btn ok" data-lx="install-${id}" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>`;
 }
-function lfxPolice() {
-  const W = WLD, out = !!W.policeStatus;
-  return lfxHead("Police car", "A test of blue lights on one of the sim's own cars.") + `<div class="body">` + lfxBar(W.police, true, "police") +
-    (W.police ? `<span>Park one 35 m in front of your aircraft. It's best at night, on the ground.</span><div class="row"><button class="btn ok" data-lx="spawn" ${lfxWork ? "disabled" : ""}>Park a police car</button><button class="btn" data-lx="clear" ${out && !lfxWork ? "" : "disabled"}>Take it away</button></div>${out ? `<span role="status">${esc(W.policeStatus)}</span>` : ""}<span class="muted">Its brightness follows Rotating beacons, under Roads and airports.</span><div><button class="linkbtn" data-lx="remove-police">Uninstall</button></div>` : "") + "</div>";
+function lfxAirport() {
+  const p = (WLD.packs || {}).airport;
+  return lfxHead("Airports", "Runway and taxiway lights, at every airport.") + `<div class="body">` + (lfxErr ? `<div class="small warnline" role="alert">${esc(lfxErr)}</div>` : "") +
+    (p && p.ready ? lfxPack("airport", "Runway and taxiway lights", "Small, clean points instead of big glowing blobs, a warm white, a pool of light on the tarmac around each one and a little light on your aircraft as you roll past. Approach lights stay the sim's own.")
+      : `<span class="muted">Coming in the next version of the app.</span>`) + `</div>`;
+}
+function lfxSky() {
+  const p = (WLD.packs || {}).sky;
+  return lfxHead("Sky", "Other aircraft, far away, at night.") + `<div class="body">` + (lfxErr ? `<div class="small warnline" role="alert">${esc(lfxErr)}</div>` : "") +
+    (p && p.ready ? lfxPack("sky", "Distant aircraft over the UK", "Blinking strobes, red beacons and nav lights of aircraft flying far off: at cruise height all over the UK, around the big airports and circling Heathrow's holding stacks. Always kilometres away, and they never land.")
+      : `<span class="muted">Coming in the next version of the app.</span>`) + `</div>`;
+}
+function lfxPoliceBlock() { // a test: blue lights on one of the sim's own cars, parked in front of you
+  const W = WLD, out = !!W.policeStatus, dis = lfxWork ? "disabled" : "";
+  return `<div><h2>Police car</h2><span class="muted">A test: blue lights on one of the sim's own cars, parked 35 m in front of your aircraft. Best at night, on the ground. Its brightness follows Rotating beacons above.</span></div>` +
+    (W.police ? `<div class="row"><button class="btn ok" data-lx="spawn" ${dis}>Park a police car</button><button class="btn" data-lx="clear" ${out && !lfxWork ? "" : "disabled"}>Take it away</button><span class="grow"></span><button class="linkbtn" data-lx="remove-police">Uninstall</button></div>${out ? `<span role="status">${esc(W.policeStatus)}</span>` : ""}`
+      : `<div class="row"><span class="grow muted">Not installed. You'll need to restart the sim once afterwards.</span><button class="btn ok" data-lx="install-police" ${dis}>${lfxWork ? "Working…" : "Install"}</button></div>`);
 }
 
 let lfxT = {};
@@ -707,20 +723,20 @@ const lfxSet = (k, id, v) => { const m = Object.assign({}, LFX.settings[k] || {}
 async function lfxDo(steps) {
   lfxWork = "1"; lfxErr = ""; renderLighting(true);
   await Promise.all([lfxSend("lighting"), lfxSend("world")]);
-  for (const s of steps) { const r = await api("/api/" + s, s === "police/spawn" ? {dist: 35} : {}).catch(() => ({ok: false, error: "That didn't work. Is the app still running?"})); if (!r.ok) { lfxErr = r.error; break; } if (/build|install/.test(s)) lfxBuilt = true; }
+  for (const s of steps) { const [u, id] = s.split("#"), r = await api("/api/" + u, u === "police/spawn" ? {dist: 35} : id ? {id} : {}).catch(() => ({ok: false, error: "That didn't work. Is the app still running?"})); if (!r.ok) { lfxErr = r.error; break; } if (/build|install/.test(u)) lfxBuilt = true; }
   lfxWork = ""; await lfxLoad(true);
 }
 $("lightTabs").addEventListener("click", (ev) => { const b = ev.target.closest("[data-lx]"); if (b) { lfxTab = b.dataset.lx.slice(4); lfxErr = ""; renderLighting(true); } });
 $("lightv").addEventListener("click", async (ev) => {
   const b = ev.target.closest("[data-lx]"); if (!b) return;
   const i = b.dataset.lx.indexOf("-"), a = i < 0 ? b.dataset.lx : b.dataset.lx.slice(0, i), id = i < 0 ? "" : b.dataset.lx.slice(i + 1);
-  const build = {aircraft: "lighting/build", traffic: "world/build", police: "police/install", signals: "signals/install"}, gone = {aircraft: "lighting/remove", traffic: "world/remove", police: "police/remove", signals: "signals/remove"};
+  const build = {aircraft: "lighting/build", traffic: "world/build", police: "police/install", signals: "pack/install#signals", airport: "pack/install#airport", sky: "pack/install#sky"}, gone = {aircraft: "lighting/remove", traffic: "world/remove", police: "police/remove", signals: "pack/remove#signals", airport: "pack/remove#airport", sky: "pack/remove#sky"};
   if (a === "open") { lfxOpen = id; renderLighting(true); }
   else if (a === "install") lfxDo([build[id]]);
   else if (a === "apply") lfxDo(["aircraft", "traffic"].filter((k) => lfxWaits[k]()).map((k) => build[k]));
   else if (a === "spawn") { await lfxDo(["police/spawn"]); setTimeout(() => lfxLoad(true), 1500); }
   else if (a === "clear") lfxDo(["police/clear"]);
-  else if (a === "remove") shDialog("Uninstall " + {aircraft: "the aircraft lights", traffic: "the road and airport lights", police: "the police car", signals: "the traffic lights"}[id] + "?", `<span class="muted">The sim goes back to its own lights after a restart. ${id === "police" || id === "signals" ? "" : "Your settings are kept."}</span>`, [CANCEL, {text: "Uninstall", cls: "ok", main: true, go: async () => { const r = await api("/api/" + gone[id], {}); if (!r.ok) return r.error; lfxBuilt = false; await lfxLoad(true); }}]);
+  else if (a === "remove") shDialog("Uninstall " + {aircraft: "the aircraft lights", traffic: "the car lights", police: "the police car", signals: "the traffic lights", airport: "the airport lights", sky: "the distant aircraft"}[id] + "?", `<span class="muted">${id === "sky" ? "They're gone after a sim restart." : "The sim goes back to its own lights after a restart."} ${["aircraft", "traffic"].includes(id) ? "Your settings are kept." : ""}</span>`, [CANCEL, {text: "Uninstall", cls: "ok", main: true, go: async () => { const [u, pid] = gone[id].split("#"), r = await api("/api/" + u, pid ? {id: pid} : {}); if (!r.ok) return r.error; lfxBuilt = false; await lfxLoad(true); }}]);
   else if (a === "reset1" || (a === "reset" && id === "aircraft")) {
     for (const g of LFX.groups) if (a === "reset" || g.id === id) { lfxSet("groups", g.id, 1); lfxSet("glow", g.id, null); lfxSet("kelvin", g.id, null); lfxSet("rgb", g.id, null); for (const x of g.slots || []) lfxSet("rgb", x.id, null); }
     await lfxSend("lighting"); lfxLoad(true);

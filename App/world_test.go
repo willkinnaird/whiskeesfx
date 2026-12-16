@@ -191,38 +191,66 @@ func TestPoliceAssetsAreOurs(t *testing.T) {
 	}
 }
 
-func TestInstallSignals(t *testing.T) {
+func TestPrebuiltPacks(t *testing.T) {
+	for _, p := range prebuilts {
+		t.Run(p.ID, func(t *testing.T) {
+			comm := t.TempDir()
+			if !p.available() {
+				if _, err := p.install(comm); err == nil {
+					t.Fatal("install with no assets should fail")
+				}
+				t.Skip("no compiled package in assets/" + p.ID + " yet")
+			}
+			for _, a := range p.assets() { // our own: no sim or Fenix files, no textures
+				l := strings.ToLower(a)
+				if strings.Contains(l, "fnx") || strings.Contains(l, "light_asobo") || strings.HasSuffix(l, ".ktx2") || strings.HasSuffix(l, ".fx") {
+					t.Fatal("unexpected file", a)
+				}
+			}
+			for _, d := range p.Dev { // the dev PC's SDK test package is replaced
+				os.MkdirAll(filepath.Join(comm, d), 0o755)
+				os.WriteFile(filepath.Join(comm, d, "manifest.json"), []byte(`{"creator":"WhiskeesFX"}`), 0o644)
+			}
+			other := filepath.Join(comm, "someone-elses-package")
+			os.MkdirAll(other, 0o755)
+			n, err := p.install(comm)
+			if err != nil || n == 0 {
+				t.Fatal(n, err)
+			}
+			for _, d := range p.Dev {
+				if dirExists(filepath.Join(comm, d)) {
+					t.Fatal("dev package left behind", d)
+				}
+			}
+			root := filepath.Join(comm, p.Pkg)
+			for _, f := range []string{"manifest.json", "layout.json"} {
+				if _, err := os.Stat(filepath.Join(root, f)); err != nil {
+					t.Fatal(f, err)
+				}
+			}
+			m, _ := os.ReadFile(filepath.Join(root, "manifest.json"))
+			for _, want := range []string{`"CUSTOM_AIRPORT"`, `"Microsoft Flight Simulator 2024"`, `"WhiskeesFX"`} {
+				if !strings.Contains(string(m), want) {
+					t.Fatal("manifest missing", want, string(m))
+				}
+			}
+			if !packViews(comm)[p.ID].Installed {
+				t.Fatal("view says not installed")
+			}
+			if err := p.remove(comm); err != nil || dirExists(root) || !dirExists(other) {
+				t.Fatal("remove", err)
+			}
+		})
+	}
+}
+
+func TestAirportLightClashes(t *testing.T) {
 	comm := t.TempDir()
-	if !signalsAvailable() {
-		if _, err := installSignals(comm); err == nil {
-			t.Fatal("install with no assets should fail")
-		}
-		t.Skip("no compiled traffic lights in assets/signals yet")
+	for _, n := range []string{"zz-photometric-airport-lights", "RunwayTaxiwayLightSpill", "z-whiskeesfx-lightingfx-airportlights", "fnx-aircraft-320"} {
+		os.MkdirAll(filepath.Join(comm, n), 0o755)
 	}
-	// the dev PC's SDK test package is replaced
-	dev := filepath.Join(comm, signalsDevPkg)
-	os.MkdirAll(dev, 0o755)
-	os.WriteFile(filepath.Join(dev, "manifest.json"), []byte(`{"creator":"WhiskeesFX"}`), 0o644)
-	n, err := installSignals(comm)
-	if err != nil || n == 0 {
-		t.Fatal(n, err)
-	}
-	if dirExists(dev) {
-		t.Fatal("dev package left behind")
-	}
-	root := filepath.Join(comm, signalsPkgName)
-	for _, f := range []string{"manifest.json", "layout.json", "scenery/whiskeesfx/modelLib.BGL"} {
-		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(f))); err != nil {
-			t.Fatal(f, err)
-		}
-	}
-	m, _ := os.ReadFile(filepath.Join(root, "manifest.json"))
-	for _, want := range []string{`"CUSTOM_AIRPORT"`, `"Microsoft Flight Simulator 2024"`, `"WhiskeesFX"`} {
-		if !strings.Contains(string(m), want) {
-			t.Fatal("manifest missing", want, string(m))
-		}
-	}
-	if err := removeSignals(comm); err != nil || dirExists(root) {
-		t.Fatal("remove", err)
+	got := airportLightClashes(comm)
+	if len(got) != 2 {
+		t.Fatal(got)
 	}
 }

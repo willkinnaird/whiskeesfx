@@ -331,15 +331,14 @@ func installedWorldSig(comm string) (string, bool) {
 }
 
 type WorldView struct {
-	Settings     WorldSettings `json:"settings"`
-	SimPackages  string        `json:"simPackages"` // found install folder ("" = not found)
-	Installed    bool          `json:"installed"`
-	NeedsBuild   bool          `json:"needsBuild"`
-	Report       *WorldReport  `json:"report"`
-	Police       bool          `json:"police"`
-	PoliceStatus string        `json:"policeStatus"`
-	Signals      bool          `json:"signals"`      // traffic lights package installed
-	SignalsReady bool          `json:"signalsReady"` // this app carries the traffic lights
+	Settings     WorldSettings       `json:"settings"`
+	SimPackages  string              `json:"simPackages"` // found install folder ("" = not found)
+	Installed    bool                `json:"installed"`
+	NeedsBuild   bool                `json:"needsBuild"`
+	Report       *WorldReport        `json:"report"`
+	Police       bool                `json:"police"`
+	PoliceStatus string              `json:"policeStatus"`
+	Packs        map[string]PackView `json:"packs"` // ready-made packages: signals, airport, sky (prebuilt.go)
 }
 
 // worldView: caller holds a.mu.
@@ -351,7 +350,6 @@ func (a *App) worldView() WorldView {
 	v.NeedsBuild = !ok || sig != s.sig()
 	v.Police = policeInstalled(a.cfg.Community)
 	v.PoliceStatus = police.Status()
-	v.Signals = signalsInstalled(a.cfg.Community)
-	v.SignalsReady = signalsAvailable()
+	v.Packs = packViews(a.cfg.Community)
 	return v
 }
