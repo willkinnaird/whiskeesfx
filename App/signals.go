@@ -35,7 +35,7 @@ func signalAssets() []string {
 			return err
 		}
 		rel := p[len("assets/signals/"):]
-		if strings.HasSuffix(strings.ToLower(rel), ".bgl") || strings.HasPrefix(rel, "ContentInfo/") {
+		if rel != "README.txt" { // everything the SDK built, as it built it
 			rels = append(rels, rel)
 		}
 		return nil
@@ -44,11 +44,18 @@ func signalAssets() []string {
 	return rels
 }
 
-func signalsAvailable() bool { return len(signalAssets()) > 0 }
+func signalsAvailable() bool {
+	for _, r := range signalAssets() {
+		if strings.HasSuffix(strings.ToLower(r), ".bgl") {
+			return true
+		}
+	}
+	return false
+}
 
 func installSignals(comm string) (int, error) {
 	rels := signalAssets()
-	if len(rels) == 0 {
+	if !signalsAvailable() {
 		return 0, errf("This version of the app has no traffic lights in it yet.")
 	}
 	for _, p := range []string{signalsDevPkg, signalsPkgName} {
@@ -71,7 +78,9 @@ func installSignals(comm string) (int, error) {
 	}
 	// after add-on airports, so an airport's exclusion area can't remove signals on roads beside it
 	if err := writeManifest(root, "WhiskeesFX LightingFX - Traffic lights (UK)", signalsVersion, "SCENERY", content,
-		map[string]any{"package_order_hint": "CUSTOM_AIRPORT"}); err != nil {
+		map[string]any{"package_order_hint": "CUSTOM_AIRPORT",
+			// what the SDK that compiled these BGLs (1.8.2) stamps on its own output
+			"minimum_game_version": "1.9.37", "minimum_compatibility_version": "9.35.0.265"}); err != nil {
 		return 0, err
 	}
 	return len(rels), nil
