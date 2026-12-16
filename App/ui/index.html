@@ -7,12 +7,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22256%22%20height%3D%22256%22%20viewBox%3D%220%200%20256%20256%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22240%22%20height%3D%22240%22%20rx%3D%2256%22%20fill%3D%22%232F5D4A%22/%3E%0A%3Cpath%20d%3D%22M128%2030%20C128%2030%20196%20110%20196%20156%20C196%20194%20165%20224%20128%20224%20C91%20224%2060%20194%2060%20156%20C60%20110%20128%2030%20128%2030%20Z%22%20fill%3D%22%23F4F1EA%22/%3E%0A%3Cpath%20d%3D%22M128%2092%20C133%2092%20135%20100%20135%20108%20L135%20140%20L170%20160%20L170%20170%20L135%20160%20L134%20186%20L146%20196%20L146%20203%20L128%20198%20L110%20203%20L110%20196%20L122%20186%20L121%20160%20L86%20170%20L86%20160%20L121%20140%20L121%20108%20C121%20100%20123%2092%20128%2092%20Z%22%20fill%3D%22%232F5D4A%22/%3E%3C/svg%3E">
 <style>
 /* 16 Dec 2026: the aircraft is the menu. The aircraft on top, its parts in a row, one set of controls underneath, all on the same columns.
-   Green means selected or playing, and nothing else. No animations, blur or shadows, so the window costs almost nothing to draw next to the sim. */
+   Green is what you've picked or switched on; orange is what's happening right now. No animations, blur or shadows, so the window costs almost nothing to draw next to the sim. */
 @font-face{font-family:Manrope;font-weight:200 800;src:url(/fonts/manrope.woff2) format("woff2")}
 :root{--sky:#E4EDE7;--strip:#C9D3CB;--bg:#F4F1EA;--panel:#FFFDF8;--side:#EFEBE2;--line:#E2DCCF;--line2:#CFC7B5;--hover:#EAE5DA;--text:#1F2A24;--muted:#5E6B63;--lead:#7C8A81;--white:#7F9D8E;--beam:#E2B24C;
-  --acc:#2F5D4A;--onacc:#FFFDF8;--acc2:#B4552F;--bad:#B93B2B;--idle:#B9B2A3;--warnbg:#F6E3D9;--warntext:#7A3418;--track:#D6CFBF;color-scheme:light}
+  --acc:#2F5D4A;--onacc:#FFFDF8;--acc2:#B4552F;--live:#A64A25;--bad:#B93B2B;--idle:#B9B2A3;--warnbg:#F6E3D9;--warntext:#7A3418;--track:#D6CFBF;color-scheme:light}
 html[data-theme=dark]{--sky:#1B241F;--strip:#0E1411;--bg:#131A16;--panel:#202B25;--side:#161E1A;--line:#2C3A32;--line2:#3F5147;--hover:#25332B;--text:#EFEADF;--muted:#A4AE9F;--lead:#6F8277;--white:#C9DDD0;--beam:#F0D48A;
-  --acc:#8CC4A6;--onacc:#131A16;--acc2:#E07B52;--bad:#E5735B;--idle:#4B584F;--warnbg:#3A2419;--warntext:#F0B497;--track:#36463D;color-scheme:dark}
+  --acc:#8CC4A6;--onacc:#131A16;--acc2:#E07B52;--live:#E88A63;--bad:#E5735B;--idle:#4B584F;--warnbg:#3A2419;--warntext:#F0B497;--track:#36463D;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14.5px/1.5 Manrope,"Segoe UI",system-ui,sans-serif}
 body{display:flex;flex-direction:column;overflow:hidden}
@@ -49,7 +49,7 @@ select,.search,.lxtext,.field input[type=text],.field input:not([type]),.ptab in
 .search,.lxtext,.field input:not([type=range]),.dial input[type=text]{width:100%}
 select option{background:var(--panel);color:var(--text)}
 .dot,.gdot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--idle)}
-.dot.playing,.gdot.on{background:var(--acc);}.dot.failed,.gdot.bad{background:var(--bad)}.dot.off,.gdot.off{background:none;border:1.5px solid var(--idle)}
+.dot.playing,.gdot.on{background:var(--acc2)}.dot.failed,.gdot.bad{background:var(--bad)}.dot.off,.gdot.off{background:none;border:1.5px solid var(--idle)}
 .tag,.tagp{font-size:12.5px;font-weight:600;padding:1px 7px;border-radius:3px;background:var(--acc);color:var(--onacc);white-space:nowrap}.tag.alt,.tag.soft,.tagp{background:none;color:var(--text);border:1px solid var(--line2)}
 .field{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--muted)}.field>*{color:var(--text)}
 .field .mono{font-weight:600}
@@ -63,7 +63,7 @@ header .tabs button:hover,.txtb:hover{border-bottom-color:var(--lead)}
 header .tabs button.on,.txtb.on{border-bottom-color:var(--text);font-weight:700}
 .side2{display:flex;gap:20px;align-items:center}.txtb{font-size:14.5px}
 #lightTabs,#camTabs{flex-basis:100%}
-#lightTabs i,#camTabs i,.lxopen i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);border:1.5px solid var(--onacc);margin-left:6px}#lightTabs i[hidden],#camTabs i[hidden]{display:none}
+#lightTabs i,#camTabs i,.lxopen i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc2);margin-left:6px}#lightTabs i[hidden],#camTabs i[hidden]{display:none}
 .banner{padding:10px 48px;background:var(--warnbg);color:var(--warntext);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .banner .btn{background:none;border-color:currentColor;color:inherit}.banner .btn.ok{background:var(--warntext);color:var(--warnbg)}
 main .banner,dialog .banner,.body .banner{padding:10px 14px;border-radius:8px}
@@ -83,7 +83,7 @@ body>section{flex:1 1 auto;min-height:0;overflow:auto}
 .atabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:24px;padding:0 48px;background:var(--bg)}
 .atabs button{border:0;border-top:2px solid var(--line2);background:none;padding:12px 0 8px;text-align:left;display:flex;flex-direction:column;min-height:62px;font-size:13px;color:var(--muted);line-height:1.45}
 .atabs b{font-size:14.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.atabs button:hover{border-top-color:var(--text)}.atabs button.on{border-top:4px solid var(--acc);padding-top:10px}.atabs button.on b{color:var(--acc);font-weight:800}.atabs .play{color:var(--acc);font-weight:700}
+.atabs button:hover{border-top-color:var(--text)}.atabs button.on{border-top:4px solid var(--acc);padding-top:10px}.atabs button.on b{color:var(--acc);font-weight:800}.atabs .play,.gitem .go .play{color:var(--live);font-weight:700}
 #fx,#lightv.scenic{display:flex;flex-direction:column;overflow:hidden}
 .panel{flex:0 0 clamp(210px,33vh,360px);overflow:auto;padding:22px 48px 28px}
 .two{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));column-gap:24px;align-items:start}.two>:first-child{grid-column:1/3}.two>:last-child{grid-column:3/-1;padding-left:24px}
@@ -92,7 +92,7 @@ body>section{flex:1 1 auto;min-height:0;overflow:auto}
 .big{display:flex;align-items:baseline;gap:12px;font-size:19px;font-weight:600;line-height:1.2}.big h2{font-size:19px;flex:1}
 .scale{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:-10px}.nowl{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0;padding:0;list-style:none}.nowl li{display:flex;align-items:center;gap:9px}
 .efxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 40px}
-.efxl label{display:flex;align-items:center;gap:10px;min-height:36px}.efxl .s{color:var(--muted)}.efxl .s.play{color:var(--text);font-weight:600}
+.efxl label{display:flex;align-items:center;gap:10px;min-height:36px}.efxl .s{color:var(--muted)}.efxl .s.play{color:var(--live);font-weight:700}
 .reads{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;margin:0}.reads dt{color:var(--muted)}.reads dd{margin:0;font-weight:600}
 .wing{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px 48px;border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
 .sec{display:flex;flex-direction:column;gap:12px}
@@ -165,6 +165,7 @@ input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line
 @media(max-width:1060px){header{padding:8px 20px 4px;gap:4px 18px}header .tabs{gap:18px}.scene .info{left:20px;right:20px}.atabs{padding:0 20px;grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}.scene>svg .ld{display:none}.panel{padding:18px 20px}.three,.sets{grid-template-columns:minmax(0,1fr)}.two{display:flex;flex-direction:column;gap:22px}.two>*{width:100%;padding-left:0!important}.scene .info{left:20px;right:20px}#fx,#lightv.scenic{overflow:auto}.panel{flex:none;overflow:visible}.scene{min-height:340px}.band,.body{padding-left:20px;padding-right:20px}.band img{right:20px;width:240px}.band p{max-width:calc(100% - 270px)}
   #adv,#profv{flex-wrap:wrap;overflow:auto}#adv>*,#profv>*{overflow:visible}#adv main,#profv main{flex:1 1 440px}#adv aside,#profv aside{flex:1 1 100%}#dbgNow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.lxs{grid-template-columns:1fr 56px}.lxs>input,.lxs>div{grid-row:2;grid-column:1/3!important}.band img{display:none}.band p{max-width:none}.scene .info{grid-template-columns:1fr}}
+.tag.now,.steps .b.cur,.pdot.sel,.nud .c{background:var(--acc2);color:var(--onacc)}.item .tw{color:var(--live)}
 </style>
 </head>
 <body>
@@ -498,7 +499,7 @@ function drawScene(id, o) {
   if (!compact && tabs) for (const mk of (o.marks || []).slice().sort((a, b) => a.on - b.on)) {
     const b = [...tabs.children].find((x) => x.dataset.k === mk.k), at = mk.at(d, D); if (!b || !at) continue;
     const [x, y] = px(at), cx = b.offsetLeft - el.offsetLeft + 1;
-    h += `<path class="ld" d="M${cx} ${H} V${H - 20} L${x} ${y}" fill="none" stroke="${mk.on ? "var(--acc)" : "var(--lead)"}" stroke-width="${mk.on ? 2.5 : 1}"/><circle cx="${x}" cy="${y}" r="${mk.on ? 7 : 5}" fill="${mk.live || mk.on ? "var(--acc)" : "var(--panel)"}" stroke="${mk.live || mk.on ? "var(--onacc)" : "var(--lead)"}" stroke-width="1.5"/>`;
+    h += `<path class="ld" d="M${cx} ${H} V${H - 20} L${x} ${y}" fill="none" stroke="${mk.on ? "var(--acc)" : "var(--lead)"}" stroke-width="${mk.on ? 2.5 : 1}"/><circle cx="${x}" cy="${y}" r="${mk.on ? 7 : 5}" fill="${mk.live ? "var(--acc2)" : mk.on ? "var(--acc)" : "var(--panel)"}" stroke="${mk.live || mk.on ? "var(--onacc)" : "var(--lead)"}" stroke-width="1.5"/>`;
   }
   if (svg.dataset.h !== h) { svg.dataset.h = h; svg.innerHTML = h; }
   fillPlanes();
@@ -673,7 +674,7 @@ function lfxAircraft() { // the scene: pick a light on the aircraft, set it unde
 function lfxScene() {
   if (!$("lxScene")) return;
   const k = planeKey(), key = /^a3(19|20|21)-/.test(k) ? k : "a320-sharklets-cfm";
-  drawScene("lxScene", {key, tabs: "lxGroups", air: 0, show: ["taxi", "landing", "turnoff"].includes(lfxOpen) ? ["beam"] : [], marks: LFX.groups.filter((g) => LAT[g.id]).map((g) => ({k: g.id, at: LAT[g.id], live: g.value > 0, on: g.id === lfxOpen}))});
+  drawScene("lxScene", {key, tabs: "lxGroups", air: 0, show: ["taxi", "landing", "turnoff"].includes(lfxOpen) ? ["beam"] : [], marks: LFX.groups.filter((g) => LAT[g.id]).map((g) => ({k: g.id, at: LAT[g.id], live: false, on: g.id === lfxOpen}))});
 }
 function lfxTraffic() {
   const W = WLD, w = W.settings, all = ["headlights", "roadLight", "tailLights", "beacons"];
@@ -892,7 +893,7 @@ function renderFx() {
   if (fxSel && !gs.some((g) => g.name === fxSel)) fxSel = "";
   const line = (g) => g.off || s.master.off ? "Off" : sim.fresh && g.playing ? `<span class="play">${g.playing} playing</span>` : g.strength !== 1 ? Math.round(g.strength * 100) + "%" : sim.fresh ? esc(GIDLE[g.name] || "Ready") : "";
   paint("fxTabs", lost ? "" : `<button data-act="fxgroup" data-g="" data-k="" class="${fxSel ? "" : "on"}" aria-pressed="${!fxSel}"><b>All effects</b><span>${s.master.off ? "Off" : s.master.strength !== 1 ? Math.round(s.master.strength * 100) + "%" : ""}</span></button>` + gs.map((g) => `<button data-act="fxgroup" data-g="${esc(g.name)}" data-k="${esc(g.name)}" class="${fxSel === g.name ? "on" : ""}" aria-pressed="${fxSel === g.name}"><b title="${esc(nice(g.name))}">${esc(GSHORT[g.name] || nice(g.name))}</b><span>${line(g)}</span></button>`).join(""));
-  paint("fxGroups", gs.map((g) => `<div class="gitem"><button class="go" data-act="fxgroup" data-g="${esc(g.name)}"><b>${esc(nice(g.name))}</b><span>${esc(groupStatus(g))}</span></button>
+  paint("fxGroups", gs.map((g) => `<div class="gitem"><button class="go" data-act="fxgroup" data-g="${esc(g.name)}"><b>${esc(nice(g.name))}</b><span class="${s.sim.fresh && g.playing && !g.off ? "play" : ""}">${esc(groupStatus(g))}</span></button>
       <button class="switch ${g.off ? "" : "on"}" data-act="group-off" data-g="${esc(g.name)}" aria-label="${esc(nice(g.name))} on or off" aria-pressed="${!g.off}"></button></div>`).join(""));
   drawScene("fxScene", {key: lost ? "" : sim.fresh && s.title ? planeKey() : anyPlane(), tabs: "fxTabs", air: air ? (sim.agl > 2000 ? 2 : 1) : 0,
     marks: gs.filter((g) => GAT[GKEY[g.name]]).map((g) => ({k: g.name, at: GAT[GKEY[g.name]], live: g.playing > 0 && !g.off, on: fxSel === g.name})),
@@ -1190,7 +1191,7 @@ function renderProfiles() {
 function drawProfiles() {
   const sel = P.profiles.find((p) => p.id === pSel) || {};
   const pitem = (p) => `<button class="pitem ${p.id === pSel ? "sel" : ""} ${p.official ? "off" : ""}" data-act="ppick" data-id="${esc(p.id)}">
-    <span class="n">${esc(pname(p.name.replace(/^Fenix A3\d\d · /, "")))}${p.isDefault ? '<span class="tag alt">Default</span>' : ""}${p.active ? '<span class="tag">In use</span>' : ""}${p.changed ? '<span class="tag alt">Edited</span>' : ""}${p.check ? '<span class="tag alt">Check positions</span>' : ""}</span>
+    <span class="n">${esc(pname(p.name.replace(/^Fenix A3\d\d · /, "")))}${p.isDefault ? '<span class="tag alt">Default</span>' : ""}${p.active ? '<span class="tag now">In use</span>' : ""}${p.changed ? '<span class="tag alt">Edited</span>' : ""}${p.check ? '<span class="tag alt">Check positions</span>' : ""}</span>
     <span class="small muted">${p.official ? "Official" + (p.version ? ", version " + esc(p.version) : "") : p.user ? (p.importedFrom ? "Imported from " + esc(p.importedFrom) : p.basedOn ? "From " + esc(p.basedOn.replace(/ \(Whiskee official.*\)$/, "")) : "Yours") : p.generic ? "Fallback for anything unknown" : "Shipped (a best guess)"}</span></button>`;
   const shown = P.profiles.filter((p) => !p.generic);
   if (!shown.some((p) => p.id === pSel)) pSel = ((shown.find((p) => p.active) || shown[0]) || {}).id || "";
