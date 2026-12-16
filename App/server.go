@@ -196,6 +196,7 @@ func routes() *http.ServeMux {
 	}
 	shareRoutes(postOut)
 	cameraRoutes(m, post)
+	lightRoutes(m, post)
 	m.HandleFunc("/api/debug", func(w http.ResponseWriter, r *http.Request) {
 		after, _ := strconv.Atoi(r.URL.Query().Get("after"))
 		jsonOut(w, app.debugView(after))

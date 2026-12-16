@@ -62,6 +62,8 @@ type Config struct {
 	AcceptedTerms string                   `json:"acceptedTerms"`         // version of the disclaimer accepted on first run
 	TypeDefault   map[string]string        `json:"typeDefault,omitempty"` // aircraft type -> profile used when nothing is assigned
 	FeedbackURL   string                   `json:"feedbackUrl,omitempty"` // developer override for the feedback webhook
+	Lighting      LightingSettings         `json:"lighting"`              // LightingFX: aircraft lights
+	World         WorldSettings            `json:"world"`                 // LightingFX: road traffic and beacons
 	GitHubToken   string                   `json:"githubToken,omitempty"` // developer only: lets Publish write official profiles to the repo
 }
 
@@ -93,36 +95,38 @@ type Tests struct {
 }
 
 type App struct {
-	mu        sync.Mutex
-	cfg       Config
-	tests     Tests
-	source    *Ini
-	sourceMod time.Time
-	profiles  []*Profile
-	profMod   string
-	active    *Profile
-	title     string
-	status    SimStatus
-	statusMod time.Time
-	lastHash  [20]byte
-	lastLive  time.Time
-	paused    bool   // the live file was changed outside the app: don't overwrite until resumed
-	message   string // last problem, shown in the UI
-	notes     map[string][2]string
-	lastSeen  time.Time // last UI request
-	views     []EffectView
-	wing      map[string]string // wing snow / de-icing settings (global keys), refreshed with the views
-	watch     simWatch
-	sentAt    time.Time // when the live settings were last written
-	lastMsg   string    // last problem put in the log
-	slowAt    time.Time
-	startsWin bool
-	pkgMod    string
-	pkgFx     string
-	suite     map[string][]SuitePkg // AudioFX / LightingFX packages found in Community
-	workOK    bool
-	commOK    bool
-	viewsOK   bool
+	mu          sync.Mutex
+	lightReport *LightingReport // last LightingFX builds (this session)
+	worldReport *WorldReport
+	cfg         Config
+	tests       Tests
+	source      *Ini
+	sourceMod   time.Time
+	profiles    []*Profile
+	profMod     string
+	active      *Profile
+	title       string
+	status      SimStatus
+	statusMod   time.Time
+	lastHash    [20]byte
+	lastLive    time.Time
+	paused      bool   // the live file was changed outside the app: don't overwrite until resumed
+	message     string // last problem, shown in the UI
+	notes       map[string][2]string
+	lastSeen    time.Time // last UI request
+	views       []EffectView
+	wing        map[string]string // wing snow / de-icing settings (global keys), refreshed with the views
+	watch       simWatch
+	sentAt      time.Time // when the live settings were last written
+	lastMsg     string    // last problem put in the log
+	slowAt      time.Time
+	startsWin   bool
+	pkgMod      string
+	pkgFx       string
+	suite       map[string][]SuitePkg // AudioFX / LightingFX packages found in Community
+	workOK      bool
+	commOK      bool
+	viewsOK     bool
 }
 
 var app = &App{tests: Tests{Humid: -1, Runway: "auto"}}
@@ -355,6 +359,7 @@ func (a *App) tick() {
 		a.pkgMod = installedPackageVersion(a.cfg.Community, "whiskeesfx-visualfx")
 		a.pkgFx = installedPackageVersion(a.cfg.Community, "whiskeesfx-visualfx-effects")
 		a.suite = findSuite(a.cfg.Community)
+		a.writeLights() // keeps lights.ini in step, e.g. after the sim made its work folder again
 		a.workOK = dirExists(a.cfg.WorkDir) || dirExists(filepath.Dir(a.cfg.WorkDir))
 		a.commOK = dirExists(a.cfg.Community)
 	}

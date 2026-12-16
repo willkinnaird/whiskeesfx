@@ -245,7 +245,7 @@ body.compact .gitem .switch{display:block}
   <div class="tabs" role="tablist" aria-label="WhiskeesFX" id="suiteTabs">
     <button role="tab" data-act="view" data-v="fx" id="tabAero">AeroFX</button>
     <button role="tab" data-act="view" data-v="audiofx" id="tabAudio">AudioFX</button>
-    <button role="tab" data-act="view" data-v="lightingfx" id="tabLight">LightingFX<span class="wip">WIP</span></button>
+    <button role="tab" data-act="view" data-v="lightingfx" id="tabLight">LightingFX</button>
     <button role="tab" data-act="view" data-v="camerafx" id="tabCam">CameraFX</button>
     <button role="tab" data-act="view" data-v="settings" id="tabSet">Settings</button>
     <button role="tab" data-act="view" data-v="debug" id="tabDbg">Debug</button>
@@ -625,7 +625,7 @@ async function lfxLoad(force) {
 }
 const lfxOver = () => (LFX.groups || []).some((g) => g.live && g.value > g.max + 1e-6);
 const lfxWaits = {aircraft: () => !!LFX.installed && (LFX.needsBuild || lfxOver()), traffic: () => !!WLD.installed && WLD.needsBuild, police: () => false};
-const lfxSlider = (label, val, attr, hint) => `<label class="lxs"><span>${label}${hint ? `<small>${hint}</small>` : ""}</span><input type="range" min="0" max="2" step="0.05" value="${val}" ${attr} aria-label="${label}"><output>${pct(val)}</output></label>`;
+const lfxSlider = (label, val, attr, hint, min) => `<label class="lxs"><span>${label}${hint ? `<small>${hint}</small>` : ""}</span><input type="range" min="${min || 0}" max="2" step="0.05" value="${val}" ${attr} aria-label="${label}"><output>${pct(val)}</output></label>`;
 
 function renderLighting(loaded) {
   if (!loaded) lfxLoad(false);
@@ -672,7 +672,7 @@ function lfxTraffic() {
   const folder = `<label class="fbl" for="lxSim">MSFS 2024 Packages folder</label><input type="text" id="lxSim" class="lxtext" data-ls="1" value="${esc(w.simPackages || "")}" placeholder="${esc(W.simPackages || "The folder with fs-base-effects-legacy in it")}">`;
   return lfxHead("Roads and airports", "Cars on the roads and vehicles at airports, at night. 100% is the WhiskeesFX setting.", all.some((k) => +w[k] !== 1) ? "traffic" : "") + lfxBar(W.installed, !!W.simPackages, "traffic") +
     (W.simPackages ? "" : `<div class="card"><strong>The sim's files weren't found</strong><span class="muted" style="display:block">LightingFX makes these lights from your own copy of the sim, so it needs to know where that is.</span>${folder}</div>`) +
-    `<div class="card" style="padding:4px 16px">${[["headlights", "Headlights", "The white points you see from the air"], ["roadLight", "Light on the road", "How much the headlights light it up"], ["tailLights", "Tail lights", "The red points"], ["beacons", "Rotating beacons", "Airport, emergency and police vehicles"]].map(([k, l, t]) => `<div class="lxrow">${lfxSlider(l, w[k], `data-lw="${k}"`, t)}</div>`).join("")}</div>` +
+    `<div class="card" style="padding:4px 16px">${[["headlights", "Headlights", "The white points you see from the air"], ["roadLight", "Light on the road", "How much the headlights light it up"], ["tailLights", "Tail lights", "The red points"], ["beacons", "Rotating beacons", "Airport, emergency and police vehicles"]].map(([k, l, t]) => `<div class="lxrow">${lfxSlider(l, w[k], `data-lw="${k}"`, t, 0.05)}</div>`).join("")}</div>` +
     (W.installed ? `<span class="small muted">These all need a sim restart.</span>${lfxGone("traffic")}` : "");
 }
 function lfxPolice() {

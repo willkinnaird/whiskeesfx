@@ -37,6 +37,13 @@ jobs:
           GOOS=windows GOARCH=amd64 go build -trimpath \
             -ldflags "-s -w -H windowsgui -X main.version=${VER} -X main.edition=public -X main.defaultRepo=${GITHUB_REPOSITORY} -X main.feedbackURL=${FEEDBACK_WEBHOOK}" \
             -o ../dist/WhiskeesFX.exe .
+      - name: No third-party files (Fenix, Asobo) in the release
+        run: |
+          # LightingFX builds its override packages on each user's PC from their own installed files.
+          # Nothing generated from Fenix's or Asobo's files may ever be published.
+          bad=$( { find packages App VisualFX -type d \( -iname '*lightingfx-fenix*' -o -iname '*lightingfx-world*' \) ;
+                   find packages App VisualFX LightingFX -type f \( -iname 'FNX*.fx' -o -iname 'LIGHT_ASOBO*.fx' -o -iname 'SimConnect.dll' -o -iname 'NPClient*.dll' -o -iname 'tobii*.dll' \) ; } )
+          if [ -n "$bad" ]; then echo "Third-party files found, release stopped:"; echo "$bad"; exit 1; fi
       - name: Zip settings, profiles and packages
         run: |
           mkdir -p dist/defaults/profiles

@@ -1,0 +1,20 @@
+MSFS 2024 hidden post-processing switches: TEST (reports disagree on whether 2024 keeps them)
+
+1. Close the sim. Back up:  %APPDATA%\Microsoft Flight Simulator 2024\UserCfg.opt
+2. Open UserCfg.opt in Notepad. Inside the {Graphics ... } block, just before its closing }, paste:
+
+	{PostProcess
+		Enabled 1
+		EyeAdaptation 1
+		ColorGrading 1
+		Sharpen 1
+		Fringe 0
+		LensDistortion 0
+		Dirt 0
+		LensFlare 0
+	}
+
+3. Save, start the sim, fly at night, then quit and reopen UserCfg.opt:
+   - Block still there and lens flare gone  -> it works; WhiskeesFX can manage it.
+   - Block deleted by the sim at launch      -> 2024 ignores it (as some users report).
+Note the result in the LightingFX research doc.

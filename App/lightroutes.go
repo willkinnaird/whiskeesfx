@@ -1,0 +1,163 @@
+package main
+
+// LightingFX: the page's requests (see lighting.go, world.go, police.go and spawn_windows.go).
+
+import (
+	"net/http"
+	"strings"
+)
+
+func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request) error)) {
+	m.HandleFunc("/api/lighting", func(w http.ResponseWriter, r *http.Request) {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		jsonOut(w, app.lightingView())
+	})
+	post("/api/lighting/settings", func(r *http.Request) error {
+		var b LightingSettings
+		if !readBody(r, &b) {
+			return errf("bad request")
+		}
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		cur := app.lightingSettings()
+		for k, v := range b.Groups {
+			if v >= 0 && v <= 4 { // 0 = off
+				cur.Groups[k] = v
+			}
+		}
+		cur.NoFlare, cur.BeamsOff, cur.Live, cur.ShowPots = b.NoFlare, b.BeamsOff, b.Live, b.ShowPots
+		if b.SmallPoints >= 0.2 && b.SmallPoints <= 1.5 {
+			cur.SmallPoints = b.SmallPoints
+		}
+		if b.Prefix == "z-" || b.Prefix == "aaa-" {
+			cur.Prefix = b.Prefix
+		}
+		if b.Ceiling >= 1 && b.Ceiling <= 4 {
+			cur.Ceiling = b.Ceiling
+		}
+		if b.Kelvin != nil {
+			cur.Kelvin = map[string]float64{}
+			for k, v := range b.Kelvin {
+				if v == 0 || (v >= 1800 && v <= 10000) {
+					cur.Kelvin[k] = v
+				}
+			}
+		}
+		if b.Glow != nil {
+			cur.Glow = map[string]float64{}
+			for k, v := range b.Glow {
+				if v >= 0 && v <= 4 {
+					cur.Glow[k] = v
+				}
+			}
+		}
+		if b.RGB != nil {
+			cur.RGB = map[string]string{}
+			for k, v := range b.RGB {
+				if _, _, _, ok := parseHex(v); ok {
+					cur.RGB[k] = strings.ToLower(v)
+				}
+			}
+		}
+		if b.Dimmers != nil {
+			cur.Dimmers = map[string][]int{}
+			for k, list := range b.Dimmers {
+				for _, n := range list {
+					if n >= 1 && n <= 99 {
+						cur.Dimmers[k] = append(cur.Dimmers[k], n)
+					}
+				}
+			}
+		}
+		cur.Built = nil // kept in the package, not the config
+		app.cfg.Lighting = cur
+		app.saveConfig()
+		app.writeLights() // live sliders take effect within half a second
+		return nil
+	})
+	post("/api/lighting/build", func(r *http.Request) error {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		s := app.lightingSettings()
+		rep, err := buildFenixLights(app.cfg.Community, s)
+		if err != nil {
+			return err
+		}
+		app.lightReport = rep
+		logf("app", false, "Aircraft lights built: %d files. They load when the sim restarts", rep.Files)
+		app.writeLights()
+		return nil
+	})
+	post("/api/lighting/remove", func(r *http.Request) error {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		app.lightReport = nil
+		err := removeLightingPkgs(app.cfg.Community)
+		app.writeLights() // no dimmers: the module gives every light back to the Fenix
+		return err
+	})
+	// LightingFX world lights + police light bar (see world.go, police.go, spawn_windows.go)
+	m.HandleFunc("/api/world", func(w http.ResponseWriter, r *http.Request) {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		jsonOut(w, app.worldView())
+	})
+	post("/api/world/settings", func(r *http.Request) error {
+		var b WorldSettings
+		if !readBody(r, &b) {
+			return errf("bad request")
+		}
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		app.cfg.World = b.norm()
+		app.saveConfig()
+		return nil
+	})
+	post("/api/world/build", func(r *http.Request) error {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		s := app.cfg.World.norm()
+		sim := findSimPackages(s.SimPackages)
+		if sim == "" {
+			return errf("MSFS 2024's install folder wasn't found. Set it on the Roads and airports page.")
+		}
+		rep, err := buildWorldLights(app.cfg.Community, sim, s)
+		if err != nil {
+			return err
+		}
+		app.worldReport = rep
+		logf("app", false, "Road and airport lights built: %d files. They load when the sim restarts", rep.Files)
+		return nil
+	})
+	post("/api/world/remove", func(r *http.Request) error {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		app.worldReport = nil
+		return removeWorldLights(app.cfg.Community)
+	})
+	post("/api/police/install", func(r *http.Request) error {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		_, err := installPolice(app.cfg.Community)
+		return err
+	})
+	post("/api/police/remove", func(r *http.Request) error {
+		police.Clear()
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		return removePolice(app.cfg.Community)
+	})
+	post("/api/police/spawn", func(r *http.Request) error {
+		var b struct{ Dist float64 }
+		readBody(r, &b)
+		if b.Dist < 10 || b.Dist > 500 {
+			b.Dist = 35
+		}
+		return police.Spawn([]string{PoliceCarTitle, PoliceBarTitle}, b.Dist)
+	})
+	post("/api/police/clear", func(r *http.Request) error {
+		police.Clear()
+		return nil
+	})
+}
