@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- WhiskeesFX LightingFX: far-off aircraft lights in the night sky (animated light-only models). TEST build. -->
+<!-- WhiskeesFX LightingFX: far-off aircraft lights in the night sky (animated light-only models). UK: 422 aircraft at cruise, around big airports and in the Heathrow stacks. -->
 <AssetPackage Version="0.1.0">
 	<ItemSettings>
 		<ContentType>SCENERY</ContentType>

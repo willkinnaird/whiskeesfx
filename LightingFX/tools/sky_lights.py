@@ -17,9 +17,13 @@ from light_models import lamp, RED, GREEN  # noqa: E402
 WHITE = [1.0, 1.0, 1.0]
 FPS = 18  # the ModelInfo animation frame rate (SDK default)
 
-# name -> guid, circuit: straight leg (m), turn radius (m), speed (m/s)
+# name -> guid, circuit: straight leg (m), turn radius (m), speed (m/s), light brightness (x)
 SKY = {
-    "WFX_SkyTraffic_A": ("{5b0e7f3a-2c41-4d6e-8a90-3f7b1c2d4e01}", 12000.0, 1500.0, 120.0),
+    "WFX_SkyTraffic_A": ("{5b0e7f3a-2c41-4d6e-8a90-3f7b1c2d4e01}", 12000.0, 1500.0, 120.0, 1.0),   # Shoreham test
+    "WFX_Sky_High_1": ("{5b0e7f3a-2c41-4d6e-8a90-3f7b1c2d4e02}", 40000.0, 4000.0, 230.0, 3.0),    # cruise
+    "WFX_Sky_High_2": ("{5b0e7f3a-2c41-4d6e-8a90-3f7b1c2d4e03}", 55000.0, 5000.0, 245.0, 3.0),
+    "WFX_Sky_Mid": ("{5b0e7f3a-2c41-4d6e-8a90-3f7b1c2d4e04}", 20000.0, 3000.0, 140.0, 2.0),       # arrivals/departures
+    "WFX_Sky_Stack": ("{5b0e7f3a-2c41-4d6e-8a90-3f7b1c2d4e05}", 7000.0, 2000.0, 110.0, 1.5),      # holding pattern
 }
 
 
@@ -46,17 +50,17 @@ def circuit(leg, r, speed, dt=1.0):
     return pts, total
 
 
-def aircraft_lamps():
+def aircraft_lamps(k=1.0):
     """Local frame: nose along +X, up +Y, right wing +Z, left wing -Z (the Aircraft node turns to face its track)."""
     span = 18.0  # wingtip to centre, m
     return [
-        lamp("Beacon", (0, 1.5, 0), RED, 6000, freq=60, dur=0.12, phase=0.5),
-        lamp("Strobe_L1", (0, 0, -span), WHITE, 15000, freq=60, dur=0.05, phase=0.0),
-        lamp("Strobe_L2", (0, 0, -span), WHITE, 15000, freq=60, dur=0.05, phase=0.15),
-        lamp("Strobe_R1", (0, 0, span), WHITE, 15000, freq=60, dur=0.05, phase=0.0),
-        lamp("Strobe_R2", (0, 0, span), WHITE, 15000, freq=60, dur=0.05, phase=0.15),
-        lamp("Nav_L", (-0.2, 0, -span), RED, 1500),
-        lamp("Nav_R", (-0.2, 0, span), GREEN, 1500),
+        lamp("Beacon", (0, 1.5, 0), RED, 6000 * k, freq=60, dur=0.12, phase=0.5),
+        lamp("Strobe_L1", (0, 0, -span), WHITE, 15000 * k, freq=60, dur=0.05, phase=0.0),
+        lamp("Strobe_L2", (0, 0, -span), WHITE, 15000 * k, freq=60, dur=0.05, phase=0.15),
+        lamp("Strobe_R1", (0, 0, span), WHITE, 15000 * k, freq=60, dur=0.05, phase=0.0),
+        lamp("Strobe_R2", (0, 0, span), WHITE, 15000 * k, freq=60, dur=0.05, phase=0.15),
+        lamp("Nav_L", (-0.2, 0, -span), RED, 1500 * k),
+        lamp("Nav_R", (-0.2, 0, span), GREEN, 1500 * k),
     ]
 
 
@@ -74,7 +78,7 @@ def headings(pts):
     return qs
 
 
-def build(name, leg, r, speed):
+def build(name, leg, r, speed, k=1.0):
     pts, total = circuit(leg, r, speed)
     tiny = 0.02
     cx0, cx1, cz0, cz1 = -leg / 2 - r - 50, leg / 2 + r + 50, -50, 2 * r + 50
@@ -104,7 +108,7 @@ def build(name, leg, r, speed):
                  {"bufferView": len(views) - 2, "componentType": 5126, "count": len(pts), "type": "VEC3"},
                  {"bufferView": len(views) - 1, "componentType": 5126, "count": len(pts), "type": "VEC4"}]
 
-    lamps = aircraft_lamps()
+    lamps = aircraft_lamps(k)
     nodes = [{"name": "Bounds", "mesh": 0, "extensions": {"ASOBO_unique_id": {"id": "Bounds"}}},
              {"name": "Aircraft", "translation": [pts[0][1], 0.0, pts[0][2]], "rotation": qs[0],
               "children": list(range(2, 2 + len(lamps))), "extensions": {"ASOBO_unique_id": {"id": "Aircraft"}}}] + lamps
@@ -127,8 +131,8 @@ def build(name, leg, r, speed):
 def write(out):
     d = os.path.join(out, "PackageSources", "modelLib", "WhiskeesFX")
     os.makedirs(d, exist_ok=True)
-    for name, (guid, leg, r, speed) in SKY.items():
-        doc, blob, total = build(name, leg, r, speed)
+    for name, (guid, leg, r, speed, k) in SKY.items():
+        doc, blob, total = build(name, leg, r, speed, k)
         with open(os.path.join(d, name + ".gltf"), "w", newline="\r\n") as f:
             json.dump(doc, f, indent=1)
         with open(os.path.join(d, name + ".bin"), "wb") as f:
@@ -138,7 +142,7 @@ def write(out):
         with open(os.path.join(d, name + ".xml"), "w", newline="\r\n") as f:
             f.write('<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo guid="%s" version="1.1">\n'
                     '\t<LODS>\n\t\t<LOD minSize="0" ModelFile="%s.gltf"/>\n\t</LODS>\n'
-                    '\t<Animation name="Fly" guid="%s" length="%d" type="Standard" typeParam="AutoPlay,FrameRate=%d"/>\n'
+                    '\t<Animation name="Fly" guid="%s" length="%d" type="Standard" typeParam="AutoPlay,Random,FrameRate=%d"/>\n'
                     '</ModelInfo>\n' % (guid, name, anim_guid, frames, FPS))
         print(name, "loop %.0f s, %d frames" % (total, frames))
 
