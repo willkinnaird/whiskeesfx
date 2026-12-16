@@ -18,7 +18,7 @@ DOWN = [0.70710678, 0.0, 0.0, 0.70710678]  # +90 deg about X: the light's +Z axi
 
 # brightness (cd) of the visible lamp, and of the ground spill, by colour; the default lamps glare as big blobs
 LAMP_CD = {"white": 500.0, "red": 300.0, "green": 150.0, "yellow": 220.0, "blue": 90.0}
-SPILL_CD = {"white": 14.0, "red": 9.0, "green": 7.0, "yellow": 8.0, "blue": 5.0}
+SPILL_CD = {"white": 18.0, "red": 11.0, "green": 9.0, "yellow": 10.0, "blue": 6.0}
 SPILL_H = 1.2       # m above the fitting: a pool about 4 m across
 SPILL_CONE = 140.0
 # v2: a little light up onto aircraft passing over or beside the light (gear, belly, fuselage side), no glow sprite
@@ -61,6 +61,9 @@ def build(entry):
         n = lamp("Lamp%d" % i, (t[0], h, t[2]), rgb, LAMP_CD[col], cone=l["cone"] or 360.0,
                  symmetric=l["sym"], night_only=True)
         n["rotation"] = l["r"]
+        # the visible point only: a flush lamp aimed along the ground paints long stripes on it (seen 16 Dec);
+        # the pool on the pavement and the light on aircraft come from the Spill and Up lights
+        n["extensions"]["ASOBO_street_light"]["flare_only"] = True
         nodes.append(n)
         if col not in seen:  # one pool per colour
             seen.add(col)
