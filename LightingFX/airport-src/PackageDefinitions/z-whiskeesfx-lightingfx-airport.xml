@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WhiskeesFX LightingFX: runway and taxiway lights. Our own models with the sim's light-model GUIDs, so they
+     replace the default ones at every airport. Made by tools/airport_lights.py. -->
+<AssetPackage Version="0.1.0">
+	<ItemSettings>
+		<ContentType>SCENERY</ContentType>
+		<Title>WhiskeesFX LightingFX - Airport lights</Title>
+		<Manufacturer/>
+		<Creator>WhiskeesFX</Creator>
+	</ItemSettings>
+	<Flags>
+		<VisibleInStore>false</VisibleInStore>
+		<CanBeReferenced>false</CanBeReferenced>
+	</Flags>
+	<PackageOrderHint>CUSTOM_AIRPORT</PackageOrderHint>
+	<AssetGroups>
+		<AssetGroup Name="WFX_AirportLights">
+			<Type Version="1">ModelLib</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\modelLib\</AssetDir>
+			<OutputDir>scenery\whiskeesfx\</OutputDir>
+		</AssetGroup>
+	</AssetGroups>
+</AssetPackage>
