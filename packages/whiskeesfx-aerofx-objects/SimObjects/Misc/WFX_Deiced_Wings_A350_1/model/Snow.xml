@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModelInfo version="1.1" guid="{83C0782C-45EE-5401-B417-1B1E2091F4C2}">
+	<LODS>
+		<LOD minSize="25" ModelFile="WFX_Deiced_Wings_A350_1.gltf"/>
+		<LOD minSize="0" ModelFile="WFX_Deiced_Wings_A350_1_far.gltf"/>
+	</LODS>
+</ModelInfo>
+

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModelInfo version="1.1" guid="{E8181855-68A1-5376-A3D5-C3768E5B9DB2}">
+	<LODS>
+		<LOD minSize="25" ModelFile="WFX_Frost_Wings_A350_4.gltf"/>
+		<LOD minSize="0" ModelFile="WFX_Frost_Wings_A350_4_far.gltf"/>
+	</LODS>
+</ModelInfo>
+
