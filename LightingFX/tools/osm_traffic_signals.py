@@ -122,3 +122,19 @@ if __name__ == "__main__":
     sigs = signals(osm, a.crossings)
     open(a.out, "w", encoding="utf-8", newline="").write(scenery_xml(sigs))
     print(f"{len(sigs)} traffic signals -> {a.out}")
+
+
+def signals_from_csv(path):
+    """The compact CSV made in the browser from UK_QUERY (id,lat,lon,hdg,crossing): same output as signals()."""
+    import csv
+    out = []
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            lat, lon = float(r["lat"]), float(r["lon"])
+            if r["hdg"]:
+                hdg = float(r["hdg"])
+                lat, lon = offset(lat, lon, hdg - 90, SIDE_M)
+            else:
+                hdg = 0.0
+            out.append((int(r["id"]), lat, lon, hdg))
+    return out
