@@ -21,6 +21,12 @@ LAMP_CD = {"white": 500.0, "red": 300.0, "green": 150.0, "yellow": 220.0, "blue"
 SPILL_CD = {"white": 14.0, "red": 9.0, "green": 7.0, "yellow": 8.0, "blue": 5.0}
 SPILL_H = 1.2       # m above the fitting: a pool about 4 m across
 SPILL_CONE = 140.0
+# v2: a little light up onto aircraft passing over or beside the light (gear, belly, fuselage side), no glow sprite
+UP = [-0.70710678, 0.0, 0.0, 0.70710678]   # -90 deg about X: the light's +Z axis straight up
+UP_CD = {"white": 10.0, "red": 6.0, "green": 5.0, "yellow": 6.0, "blue": 3.0}
+UP_CONE = 160.0
+# v2: warm white (about 3000 K, halogen) instead of the sim's pure white; linear RGB
+WARM_WHITE = [1.0, 0.67, 0.40]
 
 
 def colour_name(c):
@@ -50,17 +56,21 @@ def build(entry):
     nodes, seen = [], set()
     for i, l in enumerate(entry["lights"]):
         col = colour_name(l["color"])
+        rgb = WARM_WHITE if col == "white" else l["color"]
         t = l["t"] or [0, 0, 0]
-        n = lamp("Lamp%d" % i, (t[0], h, t[2]), l["color"], LAMP_CD[col], cone=l["cone"] or 360.0,
+        n = lamp("Lamp%d" % i, (t[0], h, t[2]), rgb, LAMP_CD[col], cone=l["cone"] or 360.0,
                  symmetric=l["sym"], night_only=True)
         n["rotation"] = l["r"]
         nodes.append(n)
         if col not in seen:  # one pool per colour
             seen.add(col)
-            s = lamp("Spill%d" % i, (0.0, h + SPILL_H, 0.0), l["color"], SPILL_CD[col], cone=SPILL_CONE,
+            s = lamp("Spill%d" % i, (0.0, h + SPILL_H, 0.0), rgb, SPILL_CD[col], cone=SPILL_CONE,
                      night_only=True, flare=False)
             s["rotation"] = DOWN
             nodes.append(s)
+            u = lamp("Up%d" % i, (0.0, h + 0.05, 0.0), rgb, UP_CD[col], cone=UP_CONE, night_only=True, flare=False)
+            u["rotation"] = UP
+            nodes.append(u)
     data, views, acc = boxes_mesh(boxes)
     allnodes = [{"name": "Fitting", "mesh": 0, "extensions": {"ASOBO_unique_id": {"id": "Fitting"}}}] + nodes
     doc = {"asset": {"version": "2.0", "generator": "WhiskeesFX LightingFX airport_lights.py",

@@ -20,7 +20,8 @@
     0,
     1,
     2,
-    3
+    3,
+    4
    ]
   }
  ],
@@ -45,8 +46,8 @@
     "ASOBO_street_light": {
      "color": [
       1.0,
-      1.0,
-      1.0
+      0.67,
+      0.4
      ],
      "intensity": 500.0,
      "day_night_cycle": true,
@@ -83,8 +84,8 @@
     "ASOBO_street_light": {
      "color": [
       1.0,
-      1.0,
-      1.0
+      0.67,
+      0.4
      ],
      "intensity": 14.0,
      "day_night_cycle": true,
@@ -111,6 +112,44 @@
    ]
   },
   {
+   "name": "Up0",
+   "translation": [
+    0.0,
+    0.07,
+    0.0
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      1.0,
+      0.67,
+      0.4
+     ],
+     "intensity": 10.0,
+     "day_night_cycle": true,
+     "cone_angle": 160.0,
+     "has_symmetry": false,
+     "flash_frequency": 0.0,
+     "flash_duration": 0.2,
+     "flash_phase": 0.0,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": false,
+     "flare_only": false
+    },
+    "ASOBO_unique_id": {
+     "id": "Up0"
+    }
+   },
+   "rotation": [
+    -0.70710678,
+    0.0,
+    0.0,
+    0.70710678
+   ]
+  },
+  {
    "name": "Lamp1",
    "translation": [
     0.0,
@@ -121,8 +160,8 @@
     "ASOBO_street_light": {
      "color": [
       1.0,
-      1.0,
-      1.0
+      0.67,
+      0.4
      ],
      "intensity": 500.0,
      "day_night_cycle": true,
