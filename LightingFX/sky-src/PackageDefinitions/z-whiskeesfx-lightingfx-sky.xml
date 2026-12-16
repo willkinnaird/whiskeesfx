@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WhiskeesFX LightingFX: far-off aircraft lights in the night sky (animated light-only models). TEST build. -->
+<AssetPackage Version="0.1.0">
+	<ItemSettings>
+		<ContentType>SCENERY</ContentType>
+		<Title>WhiskeesFX LightingFX - Sky traffic</Title>
+		<Manufacturer/>
+		<Creator>WhiskeesFX</Creator>
+	</ItemSettings>
+	<Flags>
+		<VisibleInStore>false</VisibleInStore>
+		<CanBeReferenced>false</CanBeReferenced>
+	</Flags>
+	<PackageOrderHint>CUSTOM_AIRPORT</PackageOrderHint>
+	<AssetGroups>
+		<AssetGroup Name="WFX_SkyModels">
+			<Type Version="1">ModelLib</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\modelLib\</AssetDir>
+			<OutputDir>scenery\whiskeesfx\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_SkyPlacement">
+			<Type Version="1">BGL</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\scenery\</AssetDir>
+			<OutputDir>scenery\whiskeesfx\</OutputDir>
+		</AssetGroup>
+	</AssetGroups>
+</AssetPackage>

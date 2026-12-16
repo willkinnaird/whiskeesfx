@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModelInfo guid="{5b0e7f3a-2c41-4d6e-8a90-3f7b1c2d4e01}" version="1.1">
+	<LODS>
+		<LOD minSize="0" ModelFile="WFX_SkyTraffic_A.gltf"/>
+	</LODS>
+	<Animation name="Fly" guid="{5b0e7f3a-2c41-4d6e-8a90-3f7b1c2d4ea1}" length="5014" type="Standard" typeParam="AutoPlay,FrameRate=18"/>
+</ModelInfo>

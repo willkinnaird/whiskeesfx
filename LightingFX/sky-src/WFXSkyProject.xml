@@ -1,0 +1,7 @@
+<Project Version="2" Name="WFXSkyProject" FolderName="Packages">
+	<OutputDirectory>.</OutputDirectory>
+	<TemporaryOutputDirectory>_PackageInt</TemporaryOutputDirectory>
+	<Packages>
+		<Package>PackageDefinitions\z-whiskeesfx-lightingfx-sky.xml</Package>
+	</Packages>
+</Project>
