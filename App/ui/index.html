@@ -688,9 +688,7 @@ function lfxSignals() { // UK traffic lights: a ready-made package in the app, n
   const W = WLD;
   if (!W.signalsReady) return "";
   const dis = lfxWork ? "disabled" : "";
-  return `<div><h2>Traffic lights</h2><span class="muted">Real junctions across the UK, running red, red and amber, green, amber. Positions © OpenStreetMap contributors.</span></div>
-    <div class="row">${W.signals ? '<span class="gdot on"></span><span class="grow">Installed. Restart the sim to see them.</span><button class="linkbtn" data-lx="remove-signals">Uninstall</button>'
-      : `<span class="grow muted">Not installed. You'll need to restart the sim once afterwards.</span><button class="btn ok" data-lx="install-signals" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>`;
+  return `<div class="row" style="gap:24px"><div class="grow"><h2>Traffic lights</h2><span class="muted">Real junctions across the UK, changing as they do in real life. ${W.signals ? "Installed. If you can't see them yet, restart the sim." : "Needs a sim restart once installed."}<br>Positions © OpenStreetMap contributors.</span></div>${W.signals ? '<button class="linkbtn" data-lx="remove-signals">Uninstall</button>' : `<button class="btn ok" data-lx="install-signals" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>`;
 }
 function lfxPolice() {
   const W = WLD, out = !!W.policeStatus;

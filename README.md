@@ -87,6 +87,11 @@ from your Community folder, and the `%APPDATA%\WhiskeesFX` folder.
   N1.
 - **Status:** this is a work in progress, tuned live against the Fenix A321 and real-world footage.
 
+## Credits
+
+UK traffic light positions: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+
 ## For developers
 
 | Folder | What's in it |
