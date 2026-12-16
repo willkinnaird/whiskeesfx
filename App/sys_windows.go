@@ -73,6 +73,7 @@ func openWindow(url string) {
 		// Edge is running but its window isn't there (still starting, or closed oddly): ask for one again.
 		if e := edgePath(); e != "" {
 			startDetached(exec.Command(e, "--user-data-dir="+uiProfileDir(), "--app="+url))
+			brandWindowSoon()
 		}
 		return
 	}
@@ -90,6 +91,7 @@ func openWindow(url string) {
 		)
 		if c.Start() == nil {
 			winCmd = c
+			brandWindowSoon()
 			go func(c *exec.Cmd) {
 				c.Wait()
 				winMu.Lock()
