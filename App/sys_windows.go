@@ -346,7 +346,7 @@ func showTrayMenu() {
 	defer pDestroyMenu.Call(m) // menus are destroyed every time: no handle leak
 	pAppendMenuW.Call(m, mfString, 1, uintptr(unsafe.Pointer(u16("Open WhiskeesFX"))))
 	pAppendMenuW.Call(m, mfString, 2, uintptr(unsafe.Pointer(u16("Basic settings"))))
-	pAppendMenuW.Call(m, mfString, 3, uintptr(unsafe.Pointer(u16("Advanced settings"))))
+	pAppendMenuW.Call(m, mfString, 3, uintptr(unsafe.Pointer(u16("Every setting"))))
 	pAppendMenuW.Call(m, mfSeparator, 0, 0)
 	flags := uintptr(mfString)
 	if trayMenu.Paused != nil && trayMenu.Paused() {

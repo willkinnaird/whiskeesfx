@@ -18,6 +18,9 @@ var uiHTML []byte
 //go:embed ui/planes
 var planesFS embed.FS
 
+//go:embed ui/fonts/*.woff2
+var fontsFS embed.FS
+
 //go:embed defaults/visualfx.ini
 var embeddedIni []byte
 
@@ -84,7 +87,7 @@ func (a *App) state(full bool) map[string]any {
 	}
 	active := map[string]any{}
 	if a.active != nil {
-		active = map[string]any{"id": a.active.ID, "name": a.active.Name, "generic": a.active.Generic, "user": a.active.User, "official": a.active.Official, "version": a.active.Version, "type": a.active.Type}
+		active = map[string]any{"id": a.active.ID, "name": a.active.Name, "generic": a.active.Generic, "user": a.active.User, "official": a.active.Official, "version": a.active.Version, "type": a.active.Type, "drawing": a.active.Drawing}
 	}
 	all := a.cfg.Groups["*"]
 	master := map[string]any{"off": all != nil && all.Off, "strength": all.strength()}
@@ -149,6 +152,17 @@ func routes() *http.ServeMux {
 			w.Header().Set("Content-Type", "application/json")
 		}
 		w.Header().Set("Cache-Control", "max-age=3600")
+		w.Write(b)
+	})
+	// Barlow (SIL Open Font License, see ui/fonts/LICENSE.txt), so the window looks right with no internet
+	m.HandleFunc("/fonts/", func(w http.ResponseWriter, r *http.Request) {
+		b, err := fontsFS.ReadFile("ui" + r.URL.Path)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "font/woff2")
+		w.Header().Set("Cache-Control", "max-age=86400")
 		w.Write(b)
 	})
 	m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

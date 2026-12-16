@@ -6,262 +6,189 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22256%22%20height%3D%22256%22%20viewBox%3D%220%200%20256%20256%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22240%22%20height%3D%22240%22%20rx%3D%2256%22%20fill%3D%22%232F5D4A%22/%3E%0A%3Cpath%20d%3D%22M128%2030%20C128%2030%20196%20110%20196%20156%20C196%20194%20165%20224%20128%20224%20C91%20224%2060%20194%2060%20156%20C60%20110%20128%2030%20128%2030%20Z%22%20fill%3D%22%23F4F1EA%22/%3E%0A%3Cpath%20d%3D%22M128%2092%20C133%2092%20135%20100%20135%20108%20L135%20140%20L170%20160%20L170%20170%20L135%20160%20L134%20186%20L146%20196%20L146%20203%20L128%20198%20L110%20203%20L110%20196%20L122%20186%20L121%20160%20L86%20170%20L86%20160%20L121%20140%20L121%20108%20C121%20100%20123%2092%20128%2092%20Z%22%20fill%3D%22%232F5D4A%22/%3E%3C/svg%3E">
 <style>
-/* Sage & Sand, light and dark. Plain, flat styling on purpose: no animations, blur or shadows, so the window costs almost nothing to draw. */
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
-:root{--bg:#F4F1EA;--panel:#FFFDF8;--side:#EFEBE2;--line:#E2DCCF;--line2:#D6CFBF;--hover:#EAE5DA;--sel:#E4EDE7;--text:#1F2A24;--muted:#5E6B63;--dim:#6F7A72;
-  --acc:#2F5D4A;--acc2:#B4552F;--onacc:#FFFDF8;--ok:#3E8E66;--bad:#B93B2B;--chip:#EAE5DA;--chiptext:#3A463F;--wetbg:#F6E3D9;--wettext:#8A3E1F;--humbg:#DDEBE2;--humtext:#24503D;
-  --warnbg:#F6E3D9;--warntext:#7A3418;--idle:#B9B2A3;--twborder:#C8643B;color-scheme:light}
-html[data-theme=dark]{--bg:#131A16;--panel:#1B241F;--side:#161E1A;--line:#2C3A32;--line2:#36463D;--hover:#202B25;--sel:#25332B;--text:#EFEADF;--muted:#A4AE9F;--dim:#929C8D;
-  --acc:#8CC4A6;--acc2:#E07B52;--onacc:#131A16;--ok:#8CC4A6;--bad:#E5735B;--chip:#222C26;--chiptext:#D6D2C7;--wetbg:#3A2419;--wettext:#F0A585;--humbg:#1F3329;--humtext:#A9D6BE;
-  --warnbg:#3A2419;--warntext:#F0B497;--idle:#4B584F;--twborder:#E07B52;color-scheme:dark}
+/* 16 Dec 2026: the aircraft is the menu. Sky above, runway across the middle, controls on the ground. Light theme = day, dark = night.
+   No animations, blur or shadows, so the window costs almost nothing to draw next to the sim. */
+@font-face{font-family:Barlow;font-weight:400;src:url(/fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;src:url(/fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;src:url(/fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700 900;src:url(/fonts/barlow-700.woff2) format("woff2")}
+:root{--sky:#BCD2E2;--strip:#75828A;--bg:#F1F3F3;--panel:#FFFFFF;--side:#E6EAEC;--line:#C9D0D4;--line2:#98A5AD;--hover:#E0E6E9;--text:#12212C;--muted:#465661;--lead:#12212C;--white:#FFFFFF;
+  --acc:#FFC20E;--onacc:#12212C;--bad:#B3261E;--ok:#FFC20E;--idle:#9AA6AD;--warnbg:#FFE49A;--warntext:#3D2E00;--track:#A9B4BB;color-scheme:light}
+html[data-theme=dark]{--sky:#16283A;--strip:#0B131A;--bg:#1D2730;--panel:#2A3742;--side:#19222A;--line:#37454F;--line2:#566773;--hover:#2A3742;--text:#EEF3F6;--muted:#AEBDC8;--lead:#8FA3B1;--white:#DCE8F0;
+  --bad:#FF8A7A;--idle:#5B6C78;--warnbg:#4A3A0C;--warntext:#FFE49A;--track:#4A5B67;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Manrope,"Segoe UI",system-ui,sans-serif}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input[type=range]{accent-color:var(--acc);width:100%;margin:0}
-input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.3px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--chip);color:var(--chiptext);font-size:12px;white-space:nowrap}
-.chip.blue{background:var(--wetbg);color:var(--wettext)}.chip.green{background:var(--humbg);color:var(--humtext)}.chip.warn{background:var(--warnbg);color:var(--warntext)}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line2);font-size:13px}
-.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--idle)}
-.dot.playing{background:var(--ok)}.dot.failed{background:var(--bad)}.dot.off{background:transparent;border:1px solid var(--idle)}
-.grow{flex-grow:1}
-.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);min-height:36px}
-.btn:hover{background:var(--hover)}
-.btn.acc{border-color:var(--acc2);color:var(--acc2);background:transparent;font-weight:600}
-.btn.ok{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
-.btn.small{padding:5px 10px;min-height:30px;font-size:12px}
-.btn[disabled]{opacity:.5;cursor:default}
-.seg{display:flex;gap:3px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:3px}
-.seg button{flex:1 1 0;border:0;background:transparent;border-radius:6px;padding:6px 8px;min-height:30px;font-size:12px;color:var(--muted)}
-.seg button.on{background:var(--acc);color:var(--onacc);font-weight:700}
-.tabs{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
-.tabs button{border:0;background:transparent;border-radius:8px;padding:6px 14px;min-height:32px;color:var(--muted)}
-.tabs button.on{background:var(--acc);color:var(--onacc);font-weight:700}
-#aeroTabs,#lightTabs,#camTabs{flex-basis:100%;border:0;background:transparent;padding:0;gap:18px}
-#aeroTabs button,#lightTabs button,#camTabs button{border-radius:0;padding:2px 2px 6px;min-height:30px;border-bottom:2px solid transparent}
-#aeroTabs button:hover,#lightTabs button:hover,#camTabs button:hover{color:var(--text)}
-#aeroTabs button.on,#lightTabs button.on,#camTabs button.on{background:transparent;color:var(--text);border-bottom-color:var(--acc)}
-.wip{font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;background:var(--wetbg);color:var(--wettext);margin-left:6px;letter-spacing:.3px}
-#dbgv{padding:26px 30px;display:flex;flex-direction:column;gap:16px;max-width:1100px}#dbgv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
-#dbgv.hidden{display:none}#dbgSeg button{padding:6px 12px}
-#dbgNow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#dbgNow .stat .v{font-size:17px;overflow-wrap:anywhere}#dbgNow .bad .v{color:var(--bad)}
-#dbgList{padding:6px 0;max-height:calc(100vh - var(--top,60px) - 290px);min-height:200px;overflow:auto;font-size:13px}
-.lg{display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:10px;padding:5px 16px;overflow-wrap:anywhere}.lg>:nth-child(-n+2){color:var(--muted)}.lg.w{background:var(--warnbg);color:var(--warntext)}.lg.w>*{color:inherit!important}
-.partv{padding:26px 30px;display:flex;flex-direction:column;gap:16px;max-width:820px}
-#lightTabs i,#camTabs i,.lxopen i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin:0 0 1px 6px}#lightTabs i[hidden],#camTabs i[hidden]{display:none}.lxopen i{margin:0 6px 1px 0}
-.lxbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:10px 14px}.lxbar.wait{border-color:var(--acc);background:var(--sel)}
-.lxrow{padding:10px 0;border-top:1px solid var(--line)}.lxrow:first-child{border-top:0}
-.lxs{display:grid;grid-template-columns:270px minmax(90px,1fr) 48px;gap:14px;align-items:center;flex:1;min-width:0}.lxs>span{font-weight:600}.lxs small{display:block;font-weight:400;font-size:12px;color:var(--muted)}.lxs input[type=range]{width:100%}.lxs output{text-align:right;font-variant-numeric:tabular-nums}
-.lxopen,.linkbtn{border:0;background:none;padding:0}.lxopen{min-width:66px;min-height:32px;color:var(--muted);font-size:13px;text-align:right}.lxopen:hover{color:var(--text)}
-.lxmore{display:flex;flex-direction:column;gap:14px;padding:14px 76px 8px 16px}.lxmore .lxs{grid-template-columns:254px minmax(90px,1fr) 48px}.lxmore input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line2);border-radius:6px;background:none}
-.linkbtn{color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:28px}.linkbtn:hover{color:var(--text)}
-.lxtext{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit}
-@media(max-width:700px){.lxs,.lxmore .lxs{grid-template-columns:1fr 48px}.lxs>input,.lxs>div{grid-row:2;grid-column:1/3!important}.lxmore{padding-right:0}}.partv h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
-.banner{margin:12px 20px 0;padding:10px 14px;border-radius:8px;background:var(--warnbg);color:var(--warntext);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-h2{margin:0 0 10px;font-size:15px;font-weight:700}
-.label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
-.muted{color:var(--muted)}.small{font-size:12px}
-.mono{font-family:Consolas,"Cascadia Mono",monospace}
-.play{color:var(--ok);font-weight:600}
-/* basic */
-#basic{padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;max-width:1300px}
-.grp{display:flex;flex-direction:column;gap:10px}
-.row{display:flex;align-items:center;gap:10px}
-.switch{position:relative;width:44px;height:24px;border-radius:12px;border:0;background:var(--line2);padding:0;flex-shrink:0}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--panel)}
-.switch.on{background:var(--acc)}.switch.on::after{left:23px;background:var(--onacc)}
-/* advanced */
-#adv{display:flex;flex-wrap:wrap;min-height:calc(100vh - var(--top,60px))}
-#adv nav{flex:1 1 250px;max-width:290px;overflow-x:hidden;border-right:1px solid var(--line);background:var(--side);padding:14px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - var(--top,60px));overflow-y:auto}
-#adv main{flex:999 1 520px;min-width:0;padding:20px 24px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - var(--top,60px));overflow:auto}
-#adv aside{flex:1 1 250px;max-width:300px;border-left:1px solid var(--line);background:var(--side);padding:16px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - var(--top,60px));overflow:auto}
-.search{width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--panel)}
-.item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;font-size:13px;color:var(--text);border:0;background:transparent;width:100%;text-align:left}
-.item:hover{background:var(--hover)}
-.item.sel{background:var(--sel);box-shadow:inset 3px 0 0 var(--acc);font-weight:600}
-.item .st{font-size:11px;color:var(--dim);white-space:nowrap}
-.item .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .tw{color:var(--acc2);font-size:11px}
-.dials{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.dial{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.dial.tw{border-color:var(--twborder)}
-.dial .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.dial .val{color:var(--acc2)}
-.dial input[type=text],.field input{width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);font-family:Consolas,monospace;font-size:12px}
-.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
-.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.events{font-family:Consolas,monospace;font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
-select{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:7px 10px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.4 Barlow,"Segoe UI",system-ui,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:default}
+h1{margin:0;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.3px}
+h2{margin:0;font-size:20px;line-height:1.25;font-weight:600}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 .hidden{display:none!important}
-.warnline{color:var(--warntext);font-size:12px}
-/* profiles */
-#profv{display:flex;flex-wrap:wrap;min-height:calc(100vh - var(--top,60px))}
-#profv nav{flex:1 1 240px;max-width:280px;border-right:1px solid var(--line);background:var(--side);padding:14px 10px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - var(--top,60px));overflow:auto}
-#profv main{flex:999 1 520px;min-width:0;padding:20px 24px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - var(--top,60px));overflow:auto}
-#profv aside{flex:1 1 270px;max-width:320px;border-left:1px solid var(--line);background:var(--side);padding:16px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - var(--top,60px));overflow:auto}
-.pitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:9px 11px;border-radius:10px;border:0;background:transparent;color:var(--text)}
-.pitem:hover{background:var(--hover)}.pitem.sel{background:var(--sel);box-shadow:inset 3px 0 0 var(--acc)}
-.pitem .n{font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pitem.sel .n{font-weight:800}
-.tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;background:var(--acc);color:var(--onacc);letter-spacing:.3px}
-.tag.alt{background:var(--wetbg);color:var(--wettext)}.tag.soft{background:var(--chip);color:var(--muted)}
-.ptab{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) 70px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.ptab input{width:100%;padding:6px 8px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);font-family:Consolas,monospace;font-size:12px;text-align:right}
-.ptab input:disabled{opacity:.35}
-.afrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) 84px;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
-.afrow.now{background:var(--sel)}
-.afrow select{width:100%}
-.wk{background:linear-gradient(100deg,#6E4C12 0%,#A9821F 18%,#E2B94E 32%,#B88A26 44%,#6E4C12 58%,#A9821F 72%,#E0B448 84%,#7A5516 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:wkshine 3.2s linear infinite;font-weight:800}
-[data-theme="dark"] .wk{background-image:linear-gradient(100deg,#8A6420 0%,#C9A042 18%,#FFF1B8 32%,#E2B94E 44%,#9C7424 58%,#D9B04A 72%,#FFF4C8 84%,#B8892E 100%)}
-.seal{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;color:#2A1F08;font-size:11px;font-weight:900;background:linear-gradient(100deg,#8A6420,#E2B94E 35%,#FFF1B8 50%,#C9A042 65%,#8A6420);background-size:220% 100%;animation:wkshine 3.2s linear infinite}
-@keyframes wkshine{0%{background-position:120% 0}100%{background-position:-120% 0}}
-@media (prefers-reduced-motion:reduce){.wk,.seal{animation:none;background-position:50% 0}}
-.pitem.sel.off{box-shadow:inset 3px 0 0 #C9A042}
-.psec{display:flex;align-items:center;gap:8px;padding:10px 6px 6px}.psec:first-child{padding-top:0}
-.wkcard{border-radius:14px;padding:16px 18px;border:1px solid #D9C089;background:linear-gradient(135deg,#FBF3DC 0%,var(--panel) 65%)}
-[data-theme="dark"] .wkcard{border-color:#6B5424;background:linear-gradient(135deg,#2A2414 0%,var(--panel) 65%)}
-.nud{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
-.nud button{width:44px;height:40px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-weight:800;font-size:13px}
-.nud .c{width:44px;height:40px;border-radius:50%;background:var(--acc2)}
-.dg{position:relative;margin:0 auto}
-.dg svg{position:absolute;left:0;top:0}
-.dg.plane{width:100%}.dg.plane img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
-.dg.plane .pdot{background:#E07B52;border-color:#FFF6EC}.dg.plane .pdot.sel{background:#FFF6EC;border-color:#E07B52;box-shadow:0 0 0 5px rgba(224,123,82,.35)}
-.dg.plane .pdot span{display:block;background:var(--panel);padding:2px 7px;border-radius:7px;top:-4px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.planes2{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}@media (max-width:760px){.planes2{grid-template-columns:1fr}}
-.pdot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--bg);background:var(--acc);padding:0}
-.pdot.sel{background:var(--acc2);box-shadow:0 0 0 5px rgba(224,123,82,.3)}
-.pdot span{position:absolute;left:18px;top:-2px;white-space:nowrap;font-size:11px;font-weight:600;color:var(--muted);pointer-events:none}
-.pdot.l span{left:auto;right:18px}.pdot.q span{display:none}.pdot:hover span{display:block;z-index:2;background:var(--panel);padding:1px 4px;border-radius:4px}.pdot.sel span{color:var(--acc2);font-weight:800}
-.nud button:disabled{opacity:.3;cursor:default}
-.seg button{white-space:nowrap}
-.steps{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}
-.steps button{display:flex;align-items:center;gap:9px;border:0;background:transparent;padding:2px 0;font-size:13px;text-align:left}
-.steps .b{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:var(--chip);color:var(--muted);flex-shrink:0}
-.steps .b.done{background:var(--acc);color:var(--onacc)}.steps .b.cur{background:var(--acc2);color:#FFFDF8}
-#welcome{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10;display:flex;justify-content:center;padding:48px 20px}
-#welcome .box{max-width:620px;width:100%;display:flex;flex-direction:column;gap:18px}
-#welcome h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-1px}
-.check{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.check .mark{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--line2);color:var(--muted)}
-.check .mark.ok{background:var(--acc);color:var(--onacc)}.check .mark.bad{background:var(--acc2);color:var(--onacc)}
-.notes{white-space:pre-line}
-.bx{border:0;background:transparent;color:inherit;font-size:16px;width:32px;height:32px;border-radius:8px;opacity:.7}
-.bx:hover{opacity:1;background:rgba(128,128,128,.15)}
-[role=tab].on .wk{background:none;-webkit-text-fill-color:currentColor;color:inherit;animation:none}
-#setv{padding:22px 26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start;max-width:1040px}
-#setv .wkpub{grid-column:1/-1}
-/* 3 Dec 2026: compact side window + full window (Sage) */
-.stat{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);min-width:96px}
-.stat .k{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.6px;text-transform:uppercase}
-.stat .v{font-size:20px;font-weight:800;letter-spacing:-.4px}.stat .v small{font-size:12px;color:var(--muted);font-weight:600}
-body.compact header{padding:10px 14px;gap:8px;flex-wrap:nowrap}
-body.compact #hideBtn{display:none}
-body.compact header .btn{padding:6px 10px;min-height:36px;font-size:13px}
-.field .mono{font-family:Manrope,"Segoe UI",system-ui,sans-serif;font-weight:700;color:var(--text)}
-#fx{flex-grow:1;display:flex;min-height:calc(100vh - var(--top,60px))}
-.rail{width:380px;flex-shrink:0;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;border-right:1px solid var(--line)}
-.heroc{background:var(--acc);color:var(--onacc);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
-html[data-theme=dark] .heroc{background:#24503D;color:#EFEADF}
-.heroc .k{font-size:12px;font-weight:600;opacity:.75}
-.heroc strong.n{font-size:20px;letter-spacing:-.3px;line-height:1.2}
-.heroc .c{font-size:13px;opacity:.85}
-.heroc select{background:rgba(255,255,255,.12);color:inherit;border:1px solid rgba(255,255,255,.3);width:100%}
-.heroc select option{color:#1F2A24}
-.mbtn{font:inherit;font-weight:700;display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:8px 10px 8px 12px;border-radius:10px;border:0;background:var(--panel);color:var(--text);min-height:44px}
-.mbtn .switch{pointer-events:none}
-.lbl{font-size:13px;font-weight:700;color:var(--muted)}
-.pchips{display:flex;flex-wrap:wrap;gap:6px}
-.pchip{padding:5px 10px;border-radius:999px;background:var(--humbg);color:var(--humtext);font-size:12px;font-weight:700}
-.glist{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
-.gitem{display:flex;align-items:center;gap:10px;padding:0 14px 0 0;border-top:1px solid var(--line)}
-.gitem:first-child{border-top:0}
-.gitem.sel{background:var(--sel);box-shadow:inset 3px 0 0 var(--acc)}
-.gitem .go{flex-grow:1;display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:11px 0 11px 14px;min-height:44px;font:inherit;color:inherit}
-.gitem .go:hover strong{text-decoration:underline}
-.gitem .st{font-size:12px;color:var(--muted);white-space:nowrap}
-.gitem .switch{display:none}
-.gdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:var(--idle)}
-.gdot.on{background:var(--ok)}.gdot.bad{background:var(--bad)}.gdot.off{background:transparent;border:1.5px solid var(--dim);box-sizing:border-box}
-#fxMain{flex:1 1 auto;min-width:0;padding:22px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - var(--top,60px));overflow:auto}
-#fxMain h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
-.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
-.sec h2{margin:0;font-size:15px}
-.tagp{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--chip);color:var(--chiptext);white-space:nowrap}
-.tagp.on{background:var(--humbg);color:var(--humtext)}
-.efxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 18px}
-.efxl label{display:flex;align-items:center;gap:8px;min-height:32px}
-.efxl .s{font-size:12px;color:var(--muted)}
-.ckrow{display:flex;align-items:center;gap:10px;min-height:32px}
-/* compact: just the rail, full width */
-body.compact header .tabs,body.compact #verMini,body.compact #fbBtn{display:none}
-body.compact #fx .rail{width:100%;border-right:0}
-body.compact #fxMain{display:none}
-body.compact .gitem .st{display:none}
-body.compact .gitem .switch{display:block}
-@media (max-width:760px){#fx .rail{width:100%;border-right:0}#fxMain{display:none}.gitem .st{display:none}.gitem .switch{display:block}header .tabs{display:none}}
-/* first-run disclaimer */
-#terms{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--text) 35%,var(--bg));display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
-#terms .box{width:min(520px,100%);box-sizing:border-box;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:18px;padding:28px 30px;display:flex;flex-direction:column;gap:14px}
-#terms p{margin:0;line-height:1.55;color:var(--muted)}
-#terms .tick{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--bg);font-weight:600;min-height:44px;box-sizing:border-box}
-#drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-20px 0 50px rgba(0,0,0,.35);padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .18s ease}
-#drawer.open{transform:none}
-#scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:19}
-@media (prefers-reduced-motion:reduce){#drawer{transition:none}}
-.wkpub{border:1px solid #D9C089;background:linear-gradient(135deg,#FBF3DC,var(--panel) 70%);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-[data-theme="dark"] .wkpub{border-color:#6B5424;background:linear-gradient(135deg,#2A2414,var(--panel) 70%)}
-.fbdlg{border:1px solid var(--line2);border-radius:16px;background:var(--panel);color:var(--text);padding:22px 24px;width:min(520px,92vw)}
-.fbdlg::backdrop{background:rgba(0,0,0,.55)}
-.fbdlg h2{margin:0 0 14px;font-size:20px}
-.fbdlg textarea,.fbdlg input{width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit}
-.fbl{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
-.fbbtns{justify-content:flex-end;gap:8px;margin-top:10px}
-.fbdlg select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px;font:inherit}
-#shDlg h2{margin:0 0 4px}
-#shDlg .fbbtns{margin-top:18px;flex-wrap:wrap}
-.popt{display:flex;gap:10px;padding:12px;border:1px solid var(--line2);border-radius:10px;margin-top:8px;cursor:pointer}
-.fbdlg .popt input,.fbdlg .tick1 input{width:auto;accent-color:var(--acc);margin:3px 0 0;flex-shrink:0}
-.popt:has(input:checked){border-color:var(--acc);background:var(--sel)}
-.tick1{display:flex;gap:10px;align-items:flex-start;margin-top:16px}
-.shkv{display:grid;grid-template-columns:130px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
-.shkv>*{padding:9px 14px;border-top:1px solid var(--line);overflow-wrap:anywhere}.shkv>:nth-child(-n+2){border-top:0}.shkv>:nth-child(odd){color:var(--muted)}
-#impBtn{position:sticky;top:0;z-index:2;flex-shrink:0;margin-bottom:8px;font-weight:700;box-shadow:0 0 0 14px var(--side)}
-#pacts{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
-#fbKind button[aria-pressed="true"]{background:var(--acc);color:var(--onacc);font-weight:700}
-#fbKind{margin-bottom:4px}
+.grow{flex-grow:1}.row{display:flex;align-items:center;gap:12px}.muted{color:var(--muted)}.small{font-size:15px}
+.label,.lbl{font-size:15px;font-weight:600;color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums}
+.warnline{color:var(--warntext);background:var(--warnbg);padding:8px 12px;border-radius:4px;font-size:15px}.warnline:empty{display:none}
+/* controls */
+.btn{padding:8px 14px;border-radius:4px;border:1px solid var(--line2);background:var(--panel);min-height:40px;font-weight:500}
+.btn:hover:not(:disabled){background:var(--hover)}
+.btn.ok{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}.btn.ok:hover:not(:disabled){background:var(--text);opacity:.88}
+.btn.acc{border-color:var(--bad);color:var(--bad);font-weight:600}
+.btn.small{padding:5px 12px;min-height:34px;font-size:15px}
+.btn[disabled]{opacity:.45}
+.linkbtn{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;min-height:30px}
+a{color:inherit;text-underline-offset:3px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:4px;overflow:hidden;background:var(--panel)}
+.seg button{flex:1 1 0;border:0;border-left:1px solid var(--line);background:none;padding:6px 12px;min-height:38px;font-size:15px;white-space:nowrap}
+.seg button:first-child{border-left:0}.seg button:hover{background:var(--hover)}.seg button.on,#fbKind button[aria-pressed="true"]{background:var(--acc);color:var(--onacc);font-weight:600}
+.switch{position:relative;width:46px;height:26px;border-radius:13px;border:1px solid var(--line2);background:var(--panel);padding:0;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--line2)}
+.switch.on{background:var(--acc);border-color:var(--acc)}.switch.on::after{left:23px;background:var(--onacc)}.switch:disabled{opacity:.45}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc);width:18px;height:18px;margin:0;flex-shrink:0}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;width:100%;height:24px;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--p,50%),var(--track) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--acc);border:2px solid var(--onacc)}
+select,.search,.lxtext,.field input[type=text],.field input:not([type]),.ptab input,.dial input[type=text],#pubTok{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:7px 10px;min-height:38px}
+.search,.lxtext,.field input:not([type=range]),.dial input[type=text]{width:100%}
+select option{background:var(--panel);color:var(--text)}
+.dot,.gdot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--idle)}
+.dot.playing,.gdot.on{background:var(--acc);box-shadow:0 0 0 1.5px var(--onacc)}.dot.failed,.gdot.bad{background:var(--bad)}.dot.off,.gdot.off{background:none;border:1.5px solid var(--idle)}
+.tag,.tagp{font-size:13px;font-weight:600;padding:1px 7px;border-radius:3px;background:var(--acc);color:var(--onacc);white-space:nowrap}.tag.alt,.tag.soft,.tagp{background:none;color:var(--text);border:1px solid var(--line2)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted)}.field>*{color:var(--text)}
+.field .mono{font-weight:600}
+/* top bar */
+header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding:10px 40px 6px;background:var(--sky)}
+.logo{font-weight:700;font-size:19px;margin-right:10px;cursor:pointer}
+header .tabs{display:flex;gap:26px}
+header .tabs button,.txtb{border:0;background:none;padding:5px 0 3px;border-bottom:3px solid transparent;font-size:17px;min-height:38px;white-space:nowrap}
+#suiteTabs button{font-size:19px;font-weight:500}
+header .tabs button:hover,.txtb:hover{border-bottom-color:var(--lead)}
+header .tabs button.on,.txtb.on{border-bottom-color:var(--text);font-weight:700}
+.side2{display:flex;gap:20px;align-items:center}.txtb{font-size:16px}
+#lightTabs,#camTabs{flex-basis:100%}
+#lightTabs i,#camTabs i,.lxopen i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);border:1.5px solid var(--onacc);margin-left:6px}#lightTabs i[hidden],#camTabs i[hidden]{display:none}
+.banner{padding:10px 40px;background:var(--warnbg);color:var(--warntext);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.banner .btn{background:none;border-color:currentColor;color:inherit}.banner .btn.ok{background:var(--warntext);color:var(--warnbg)}
+main .banner,dialog .banner,.body .banner{padding:10px 14px;border-radius:4px}
+.bx{border:0;background:none;width:34px;height:34px}.notes{white-space:pre-line}
+body>section{flex:1 1 auto;min-height:0;overflow:auto}
+/* the aircraft */
+.scene{position:relative;flex:none;background:var(--sky);overflow:hidden}
+.scene .strip{position:absolute;left:0;right:0;bottom:20px;height:44px;background:var(--strip)}
+.scene .ground{position:absolute;left:0;right:0;bottom:0;height:20px;background:var(--bg)}
+.scene.air .strip{display:none}
+.scene img.pl{position:absolute;display:block}
+.scene>svg{position:absolute;left:0;top:0}
+.scene .info{position:absolute;z-index:2;left:40px;right:40px;top:14px;display:grid;grid-template-columns:minmax(300px,410px) minmax(0,1fr) auto;gap:20px;align-items:start}
+.scene h1{font-size:44px;line-height:1.05;letter-spacing:-.5px}
+.scene .now strong{display:block;font-size:22px;font-weight:600;line-height:1.3}.scene .now{font-size:17px;padding-top:4px}
+#hSel,.plainsel{background:none;border:0;border-bottom:1.5px solid currentColor;border-radius:0;padding:2px 0;min-height:30px;max-width:100%;font-size:17px;margin-left:-4px}
+.atabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:0 40px;background:var(--bg)}
+.atabs button{border:0;background:none;border-radius:4px;padding:8px 11px;text-align:left;display:flex;flex-direction:column;min-height:56px;font-size:15px;color:var(--muted);line-height:1.3}
+.atabs b{font-size:17px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.atabs button:hover{background:var(--hover)}.atabs button.on,.atabs button.on b{background:var(--acc);color:var(--onacc)}
+#fx,#lightv.scenic{display:flex;flex-direction:column;overflow:hidden}
+.panel{flex:1 1 auto;min-height:0;overflow:auto;padding:22px 40px 28px}
+.two{display:grid;grid-template-columns:350px minmax(0,1fr);gap:28px 64px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 56px;align-items:start}
+.col{display:flex;flex-direction:column;gap:12px}
+.big{display:flex;align-items:baseline;gap:12px;font-size:26px;font-weight:600;line-height:1.2}.big h2{font-size:26px;flex:1}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:15px;margin-top:-6px}
+.efxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 40px}
+.efxl label{display:flex;align-items:center;gap:10px;min-height:36px}.efxl .s{color:var(--muted)}.efxl .s.play{color:var(--text);font-weight:600}
+.reads{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;margin:0}.reads dt{color:var(--muted)}.reads dd{margin:0;font-weight:600}
+.wing{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px 48px;border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.sec{display:flex;flex-direction:column;gap:12px}
+/* compact window: name, aircraft, switches */
+#fxGroups{display:none}
+.gitem{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);min-height:58px}
+.gitem .go{flex:1;display:flex;flex-direction:column;border:0;background:none;text-align:left;padding:6px 0}.gitem .go b{font-size:17px;font-weight:600}.gitem .go span{font-size:15px;color:var(--muted)}
+body.compact header{padding:8px 18px;flex-wrap:nowrap;gap:14px}body.compact #suiteTabs,body.compact #goView,body.compact #fbBtn,body.compact #hideBtn,body.compact .atabs,body.compact .panel{display:none}
+body.compact .scene .info{grid-template-columns:minmax(0,1fr);left:18px;right:18px;gap:6px}body.compact .scene h1{font-size:30px}body.compact .scene .now strong{font-size:18px}
+body.compact #masterBtn{justify-self:start}
+body.compact #fxGroups{display:block;flex:1 1 auto;min-height:0;overflow:auto;padding:0 18px 12px}body.compact .gitem:first-child{border-top:0}
+/* the other pages: the same sky with the aircraft parked at the right */
+.band{position:relative;flex:none;background:var(--sky);height:132px;overflow:hidden;padding:16px 40px 0}
+.band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--strip)}
+.band img{position:absolute;z-index:1;right:40px;bottom:3px;width:320px}
+.band p{margin:2px 0 0;font-size:17px;max-width:min(62ch,calc(100% - 370px))}
+.body{padding:22px 40px 36px;max-width:1080px;display:flex;flex-direction:column;gap:22px}
+#pcheck:empty,#pnotes:empty{display:none}
+.card{display:block}.grp{display:flex;flex-direction:column;gap:12px}
+.lxbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.lxbar.wait{background:var(--warnbg);color:var(--warntext);border-radius:4px;padding:8px 8px 8px 14px}.lxbar.wait .btn{background:var(--warntext);border-color:var(--warntext);color:var(--warnbg)}
+.rows{border-bottom:1px solid var(--line)}.lxrow{padding:9px 0;border-top:1px solid var(--line)}
+.lxs{display:grid;grid-template-columns:300px minmax(90px,1fr) 56px;gap:20px;align-items:center;flex:1;min-width:0}.lxs>span{font-weight:600}.lxs small{display:block;font-weight:400;font-size:15px;color:var(--muted)}.lxs output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line2);border-radius:4px;background:var(--panel)}
+#dbgNow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 48px}#dbgNow>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0}#dbgNow span{color:var(--muted)}#dbgNow .bad b{color:var(--bad)}#dbgNow b{font-weight:600;text-align:right}
+#dbgList{font-size:15px;border-top:1px solid var(--line)}.lg{display:grid;grid-template-columns:76px 70px minmax(0,1fr);gap:12px;padding:5px 0;overflow-wrap:anywhere}.lg>:nth-child(-n+2){color:var(--muted)}.lg.w{background:var(--warnbg);color:var(--warntext);margin:0 -10px;padding:5px 10px}.lg.w>*{color:inherit!important}
+.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:start}.sets label.row{align-items:flex-start}.sets label.row input{margin-top:2px}
+.wkpub{border-top:1px solid var(--line);padding-top:18px;grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
+/* every setting, and profiles: three columns */
+#adv,#profv{display:flex;overflow:hidden}
+#adv>*,#profv>*{overflow:auto;min-height:0}
+#adv nav,#profv nav{flex:0 0 290px;background:var(--side);padding:16px 14px 24px;display:flex;flex-direction:column;gap:10px}
+#adv main,#profv main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:20px}
+#adv main{padding:22px 32px}
+#adv aside,#profv aside{flex:0 0 300px;background:var(--side);padding:18px 20px;display:flex;flex-direction:column;gap:20px}
+#adv nav>*,#profv nav>*,#adv aside>*,#profv aside>*,#adv main>*,#profv main>*{flex-shrink:0}
+.item{display:flex;align-items:center;gap:9px;padding:5px 9px;border-radius:4px;border:0;background:none;width:100%;text-align:left;min-height:32px;font-size:15px}
+.item:hover,.pitem:hover{background:var(--hover)}.item.sel,.pitem.sel{background:var(--acc);color:var(--onacc);font-weight:600}.item.sel *,.pitem.sel *{color:inherit}
+.item .st{font-size:14px;color:var(--muted);white-space:nowrap}.item .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .tw{font-size:14px}
+.dials{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px 40px}
+.dial{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}.dial.tw{border-top:3px solid var(--acc);padding-top:10px}
+.dial .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.dial .top strong{font-weight:600}.dial .val{font-weight:600}
+.dial input[type=text],#detail .field input{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.events{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.psec{padding:14px 8px 4px;display:flex;flex-direction:column;gap:2px;font-weight:600}.psec img{display:block}
+.pitem{display:flex;flex-direction:column;width:100%;text-align:left;padding:7px 9px;border-radius:4px;border:0;background:none}
+.pitem .n{font-weight:600;display:flex;gap:7px;align-items:center;flex-wrap:wrap}.pitem.sel .tag{background:var(--onacc);color:var(--acc);border-color:var(--onacc)}
+#phead.band{height:auto;min-height:190px;padding:16px 32px 0;flex:none}#phead.band img{width:min(54%,470px);right:24px}#phead h1{font-size:34px;max-width:46%}#phead #pkind{display:block;max-width:44%;font-size:16px}
+.pin{padding:0 32px 32px;display:flex;flex-direction:column;gap:20px}#pacts{display:flex;flex-wrap:wrap;gap:8px}
+.ptab{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ptab input{width:100%;text-align:right;font-variant-numeric:tabular-nums}.ptab input:disabled{opacity:.5}
+.nud{display:grid;grid-template-columns:repeat(3,46px);gap:4px}.nud button{width:46px;height:42px;border-radius:4px;border:1px solid var(--line2);background:var(--panel);font-weight:600}.nud .c{width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--onacc);place-self:center}.nud button:disabled{opacity:.35}
+.dg{position:relative;margin:0 auto}.dg svg{position:absolute;left:0;top:0}.dg.plane{width:100%;background:var(--sky);border-radius:4px}.dg.plane img{display:block;width:100%;height:auto}
+.planes2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-top:16px}
+.pdot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--onacc);background:var(--white);padding:0}.pdot.sel{background:var(--acc);width:20px;height:20px;margin:-10px 0 0 -10px}
+.pdot span{position:absolute;left:22px;top:-4px;white-space:nowrap;font-size:14px;font-weight:600;pointer-events:none;background:var(--panel);color:var(--text);padding:1px 6px;border-radius:3px}.pdot.l span{left:auto;right:22px}.pdot.q span{display:none}.pdot:hover span{display:block;z-index:2}
+.steps{display:flex;flex-direction:column;gap:4px}.steps button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:3px 0;text-align:left}
+.steps .b{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border:1px solid var(--line2);flex-shrink:0}.steps .b.done{background:var(--text);color:var(--bg)}.steps .b.cur{background:var(--acc);color:var(--onacc)}
+.notesl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 32px}.notesl strong{display:block;font-weight:600}
+/* dialogs and first run */
+.fbdlg{border:0;border-radius:6px;background:var(--bg);color:var(--text);padding:24px 26px;width:min(540px,92vw)}.fbdlg::backdrop{background:rgba(10,20,30,.6)}
+.fbdlg h2{font-size:24px;margin:0 0 8px}.fbdlg textarea,.fbdlg input:not([type=radio]):not([type=checkbox]),.fbdlg select{width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:9px 10px}
+.fbl{display:block;margin:14px 0 6px;font-weight:600}.fbbtns{justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.popt{display:flex;gap:12px;padding:10px 0;cursor:pointer}.popt input{margin-top:3px}.tick1{display:flex;gap:12px;align-items:flex-start;margin-top:16px}.tick1 input{margin-top:3px}
+.shkv{display:grid;grid-template-columns:130px minmax(0,1fr);margin-top:14px}.shkv>*{padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.shkv>:nth-child(odd){color:var(--muted)}
+#terms,#welcome{position:fixed;inset:0;z-index:40;background:var(--sky);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow:auto}
+#welcome{z-index:10}#terms .box,#welcome .box{background:var(--bg);border-radius:6px;padding:28px 32px;width:min(640px,100%);display:flex;flex-direction:column;gap:14px}
+#terms p{margin:0}#terms .tick{display:flex;gap:12px;align-items:center;font-weight:600;min-height:44px}
+.check{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px}.check .mark{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;border:1px solid var(--line2)}.check .mark.ok{background:var(--text);color:var(--bg)}.check .mark.bad{background:var(--bad);color:#fff}
+@media(max-width:1060px){header{padding:8px 20px 4px;gap:4px 18px}header .tabs{gap:18px}.scene .info{left:20px;right:20px}.atabs{padding:0 20px;grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}.scene>svg .ld{display:none}.panel{padding:18px 20px}.two,.three,.sets{grid-template-columns:minmax(0,1fr)}.band,.body{padding-left:20px;padding-right:20px}.band img{right:20px;width:240px}.band p{max-width:calc(100% - 270px)}
+  #adv,#profv{flex-wrap:wrap;overflow:auto}#adv>*,#profv>*{overflow:visible}#adv main,#profv main{flex:1 1 440px}#adv aside,#profv aside{flex:1 1 100%}#dbgNow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.lxs{grid-template-columns:1fr 56px}.lxs>input,.lxs>div{grid-row:2;grid-column:1/3!important}.band img{display:none}.band p{max-width:none}.scene .info{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo" data-act="view" data-v="fx" role="button" tabindex="0" title="WhiskeesFX" style="cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" aria-hidden="true" viewBox="0 0 256 256"><rect x="8" y="8" width="240" height="240" rx="56" fill="#2F5D4A"/>
-<path d="M128 30 C128 30 196 110 196 156 C196 194 165 224 128 224 C91 224 60 194 60 156 C60 110 128 30 128 30 Z" fill="#F4F1EA"/>
-<path d="M128 92 C133 92 135 100 135 108 L135 140 L170 160 L170 170 L135 160 L134 186 L146 196 L146 203 L128 198 L110 203 L110 196 L122 186 L121 160 L86 170 L86 160 L121 140 L121 108 C121 100 123 92 128 92 Z" fill="#2F5D4A"/></svg>WhiskeesFX</div>
+  <div class="logo" data-act="view" data-v="fx" role="button" tabindex="0">WhiskeesFX</div>
   <div class="tabs" role="tablist" aria-label="WhiskeesFX" id="suiteTabs">
     <button role="tab" data-act="view" data-v="fx" id="tabAero">AeroFX</button>
     <button role="tab" data-act="view" data-v="audiofx" id="tabAudio">AudioFX</button>
     <button role="tab" data-act="view" data-v="lightingfx" id="tabLight">LightingFX</button>
     <button role="tab" data-act="view" data-v="camerafx" id="tabCam">CameraFX</button>
-    <button role="tab" data-act="view" data-v="settings" id="tabSet">Settings</button>
-    <button role="tab" data-act="view" data-v="debug" id="tabDbg">Debug</button>
   </div>
   <span class="grow"></span>
-  <span class="small muted" id="verMini"></span>
-  <button class="btn acc hidden" id="updBtn" data-act="update">Update</button>
-  <button class="btn hidden" data-act="feedback" id="fbBtn" title="Send feedback to Whiskee">Feedback</button>
-  <button class="btn small hidden" data-act="ontop" id="onTopBtn" aria-pressed="false">On top</button>
-  <button class="btn" data-act="compact" id="compactBtn">Compact window</button>
-  <button class="btn" data-act="hide" id="hideBtn">Hide to tray</button>
-  <div class="tabs" role="tablist" aria-label="AeroFX" id="aeroTabs">
-    <button role="tab" data-act="view" data-v="fx" id="tabFx">Effects</button>
-    <button role="tab" data-act="view" data-v="advanced" id="tabAdv">Advanced</button>
-    <button role="tab" data-act="view" data-v="profiles" id="tabProf">Aircraft profiles</button>
+  <button class="btn small ok hidden" id="updBtn" data-act="update">Update</button>
+  <div class="side2" id="goView">
+    <button class="txtb" data-act="view" data-v="profiles" id="tabProf">Profiles</button>
+    <button class="txtb" data-act="view" data-v="settings" id="tabSet">Settings</button>
+    <button class="txtb" data-act="view" data-v="debug" id="tabDbg">Log</button>
+    <button class="txtb hidden" data-act="feedback" id="fbBtn" title="Send feedback to Whiskee">Feedback</button>
   </div>
+  <button class="btn small hidden" data-act="ontop" id="onTopBtn" aria-pressed="false">On top</button>
+  <button class="btn small" data-act="compact" id="compactBtn">Small window</button>
   <div class="tabs hidden" role="tablist" aria-label="LightingFX" id="lightTabs">
     <button role="tab" data-lx="tab-aircraft">Aircraft lights<i hidden></i></button>
     <button role="tab" data-lx="tab-traffic">Roads and airports<i hidden></i></button>
@@ -277,7 +204,7 @@ body.compact .gitem .switch{display:block}
   <form method="dialog" id="fbForm">
     <h2 id="fbT">Send feedback to Whiskee</h2>
     <div class="seg" id="fbKind" role="radiogroup" aria-label="Type">
-      <button type="button" data-k="bug" aria-pressed="true">🐞 Bug</button><button type="button" data-k="suggestion">💡 Suggestion</button><button type="button" data-k="praise">👍 Praise</button>
+      <button type="button" data-k="bug" aria-pressed="true">Bug</button><button type="button" data-k="suggestion">Suggestion</button><button type="button" data-k="praise">Praise</button>
     </div>
     <label class="fbl" for="fbMsg">What happened, or what would you like?</label>
     <textarea id="fbMsg" rows="6" maxlength="3500" placeholder="e.g. On landing in heavy rain the reverser spray cut out at 60 kt"></textarea>
@@ -294,80 +221,61 @@ body.compact .gitem .switch{display:block}
 <div id="banners"></div>
 
 
-<section id="fx" class="hidden" aria-label="Effects">
-  <aside class="rail" aria-label="This flight">
-    <section class="heroc">
-      <span class="k">You're flying</span>
-      <strong class="n" id="fxName">No aircraft yet</strong>
-      <span class="c" id="fxCond"></span>
-      <div class="hidden" id="hPick" style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
-        <select id="hSel" aria-label="Profile for this aircraft" style="font:inherit;padding:7px 10px;border-radius:8px"></select>
-        <span class="c" id="hHow" style="font-size:12px"></span>
-      </div>
-      <button class="mbtn" data-act="master-off" id="masterBtn" aria-pressed="true"><span id="masterTxt">All effects on</span><span class="switch on" id="masterSw" aria-hidden="true"></span></button>
-    </section>
-    <strong class="lbl">Playing now</strong>
-    <div class="pchips" id="fxPlaying"></div>
-    <strong class="lbl">Groups</strong>
-    <div class="glist" id="fxGroups"></div>
-    <span class="grow"></span>
-    <button class="btn" data-act="fxgroup" data-g="" style="min-height:44px;font-weight:700">Try effects on the ground</button>
-    <span class="small muted" id="fxFoot" style="text-align:center"></span>
-  </aside>
-  <main id="fxMain"></main>
+<section id="fx" class="hidden" aria-label="AeroFX">
+  <div class="scene" id="fxScene"><div class="ground"></div><div class="strip"></div><img class="pl" alt="Your aircraft" draggable="false"><svg aria-hidden="true"></svg>
+    <div class="info"><div><h1 id="fxName">No aircraft yet</h1><select id="hSel" aria-label="Profile for this aircraft"></select></div>
+      <div class="now"><strong id="fxNow"></strong><span id="fxCond"></span></div>
+      <button class="btn ok" data-act="master-off" id="masterBtn"></button></div></div>
+  <div class="atabs" id="fxTabs"></div>
+  <div class="panel" id="fxMain"></div>
+  <div id="fxGroups"></div>
 </section>
 
-<section id="audiov" class="partv hidden" aria-label="AudioFX"></section>
-<section id="lightv" class="partv hidden" aria-label="LightingFX"></section>
-<section id="camv" class="partv hidden" aria-label="CameraFX"></section>
+<section id="audiov" class="hidden" aria-label="AudioFX"></section>
+<section id="lightv" class="hidden" aria-label="LightingFX"></section>
+<section id="camv" class="hidden" aria-label="CameraFX"></section>
 
-<section id="dbgv" class="hidden" aria-label="Debug">
-  <div class="row" style="flex-wrap:wrap"><div class="grow" style="display:flex;flex-direction:column;gap:2px"><h1>Debug</h1><span class="muted">What the app and the effects are doing, for tracking down freezes and other problems.</span></div>
-    <button class="btn" data-act="master-off" id="dbgOff"></button><button class="btn ok" data-act="dbgsave">Save report</button></div>
-  <div id="dbgNow" aria-live="polite"></div>
-  <div class="row" style="flex-wrap:wrap"><h2 class="grow" style="margin:0">Log</h2><div class="seg" id="dbgSeg"><button data-act="dbgf" data-v="">Everything</button><button data-act="dbgf" data-v="warn">Problems</button><button data-act="dbgf" data-v="sim">Sim</button><button data-act="dbgf" data-v="effects">Effects</button><button data-act="dbgf" data-v="app">App</button></div></div>
-  <div class="card" id="dbgList"></div>
-  <span class="small muted" id="dbgFile"></span>
+<section id="dbgv" class="hidden" aria-label="Log">
+  <div id="dbgBand"></div>
+  <div class="body">
+    <div class="row"><button class="btn ok" data-act="dbgsave">Save a report</button><button class="btn" data-act="master-off" id="dbgOff"></button></div>
+    <div id="dbgNow" aria-live="polite"></div>
+    <div class="row" style="flex-wrap:wrap"><h2 class="grow">What happened</h2><div class="seg" id="dbgSeg"><button data-act="dbgf" data-v="">All</button><button data-act="dbgf" data-v="warn">Problems</button><button data-act="dbgf" data-v="sim">Sim</button><button data-act="dbgf" data-v="effects">Effects</button><button data-act="dbgf" data-v="app">App</button></div></div>
+    <div id="dbgList"></div>
+    <span class="small muted" id="dbgFile"></span>
+  </div>
 </section>
 
 <section id="setv" class="hidden" aria-label="Settings">
-  <div class="row" style="margin-bottom:4px"><button class="btn" data-act="back" id="backBtn">← Back</button></div>
-  <div class="card grp"><h2>App</h2>
-    <div class="field">Theme<div class="seg" id="themeSeg"><button data-act="theme" data-v="auto">Match Windows</button><button data-act="theme" data-v="light">Light</button><button data-act="theme" data-v="dark">Dark</button></div></div>
-    <label class="row"><input type="checkbox" data-act="set" data-k="onTop" id="sTop"> Keep this window on top of the sim (MSFS windowed or borderless)</label>
-    <label class="row"><input type="checkbox" data-act="set" data-k="startWithWindows" id="sWin"> Start with Windows (in the tray)</label>
-    <label class="row"><input type="checkbox" data-act="set" data-k="keepInTray" id="sTray"> Keep running in the tray when the window closes</label>
-    <div class="row"><button class="btn small" data-act="quit">Quit WhiskeesFX</button></div>
-  </div>
-  <div class="card grp"><h2>Updates</h2>
-    <label class="row"><input type="checkbox" data-act="set" data-k="autoUpdate" id="sUpd"> Update automatically</label>
-    <div class="small" id="verLine"></div>
-    <div class="row"><button class="btn small" data-act="check">Check for updates</button></div>
-  </div>
-  <div class="card grp"><h2>Aircraft memory</h2>
-    <div class="small muted">Aircraft you've chosen a profile for. Forget one to go back to automatic.</div>
-    <div id="memList"></div>
-  </div>
-  <div class="wkpub hidden" id="pubBox">
-    <div class="row" style="gap:8px"><span class="seal" aria-hidden="true">✓</span><span class="wk" style="font-size:14px">Publish official profile</span><span class="label">Developer only</span></div>
-    <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px">
-      <label class="field">Profile<select id="pubProf"></select></label>
-      <label class="field">Version<input id="pubVer" value="0.1" inputmode="decimal" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--text)"></label>
-    </div>
-    <label class="field">What changed<input id="pubNote" placeholder="e.g. Nose gear and APU positions checked" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--text)"></label>
-    <div class="small muted" id="pubInfo">Bakes in your position moves for that profile and goes out to everyone with the next app update.</div>
-    <div class="row"><span class="grow"></span><button class="btn ok" data-act="publish" id="pubBtn">Publish</button></div>
-    <details><summary class="small muted">GitHub token</summary>
-      <div class="small muted" style="margin:6px 0">A fine-grained token with <strong>Contents: read and write</strong> on the WhiskeesFX repo. Kept only on this PC.</div>
-      <div class="row"><input id="pubTok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--text)"><button class="btn small" data-act="savetoken">Save</button></div>
-    </details>
-  </div>
+  <div id="setBand"></div>
+  <div class="body"><div class="sets">
+    <div class="grp"><h2>This app</h2>
+      <div class="field">Theme<div class="seg" id="themeSeg"><button data-act="theme" data-v="auto">Match Windows</button><button data-act="theme" data-v="light">Day</button><button data-act="theme" data-v="dark">Night</button></div></div>
+      <label class="row"><input type="checkbox" data-act="set" data-k="onTop" id="sTop"> Keep this window on top of the sim (MSFS windowed or borderless)</label>
+      <label class="row"><input type="checkbox" data-act="set" data-k="startWithWindows" id="sWin"> Start with Windows, in the tray</label>
+      <label class="row"><input type="checkbox" data-act="set" data-k="keepInTray" id="sTray"> Keep running in the tray when the window closes</label>
+      <div class="row"><button class="btn" data-act="hide" id="hideBtn">Hide to the tray</button><button class="btn" data-act="quit">Quit WhiskeesFX</button></div></div>
+    <div class="grp"><h2>Updates</h2>
+      <label class="row"><input type="checkbox" data-act="set" data-k="autoUpdate" id="sUpd"> Update automatically</label>
+      <dl class="reads" id="verLine"></dl>
+      <div class="row"><button class="btn" data-act="check">Check for updates</button></div></div>
+    <div class="grp" style="grid-column:1/-1"><h2>Aircraft you've chosen a profile for</h2><div id="memList"></div></div>
+    <div class="wkpub hidden" id="pubBox"><h2>Publish an official profile</h2>
+      <div style="display:grid;grid-template-columns:minmax(0,2fr) 120px minmax(0,2fr);gap:12px">
+        <label class="field">Profile<select id="pubProf"></select></label>
+        <label class="field">Version<input id="pubVer" value="0.1" inputmode="decimal"></label>
+        <label class="field">What changed<input id="pubNote" placeholder="Nose gear and APU positions checked"></label></div>
+      <div class="row"><span class="muted grow" id="pubInfo">Bakes in your position moves for that profile and goes out to everyone with the next app update.</span><button class="btn ok" data-act="publish" id="pubBtn">Publish</button></div>
+      <details><summary>GitHub token</summary><p class="muted">A fine-grained token with Contents: read and write on the WhiskeesFX repo. Kept only on this PC.</p>
+        <div class="row"><input id="pubTok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1"><button class="btn" data-act="savetoken">Save</button></div></details></div>
+  </div></div>
 </section>
 
 <!-- ADVANCED -->
 <section id="adv" class="hidden" aria-label="Advanced settings">
   <nav aria-label="Effects">
-    <input class="search" type="search" id="search" placeholder="Find an effect…" aria-label="Find an effect">
+    <button class="btn" data-act="view" data-v="fx">Back to the aircraft</button>
+    <input class="search" type="search" id="search" placeholder="Find an effect" aria-label="Find an effect">
     <div id="list"></div>
   </nav>
   <main id="detail"><div class="muted">Pick an effect on the left.</div></main>
@@ -393,29 +301,29 @@ body.compact .gitem .switch{display:block}
 <!-- PROFILES -->
 <section id="profv" class="hidden" aria-label="Aircraft profiles">
   <nav aria-label="Profiles">
-    <button class="btn" id="impBtn" data-act="pimport">Import a profile…</button>
+    <button class="btn" id="impBtn" data-act="pimport">Import a profile</button>
     <div id="plist"></div>
   </nav>
   <main>
-    <div class="row" style="flex-wrap:wrap;align-items:flex-end" id="phead">
-      <div class="grow" style="display:flex;flex-direction:column;gap:3px"><span class="small muted" id="pkind"></span><h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.5px" id="pname"></h1></div>
+    <div class="band" id="phead"><h1 id="pname"></h1><span id="pkind"></span><img id="pPlane" data-pl="" alt="" draggable="false"></div>
+    <div class="pin">
       <div id="pacts">
       <button class="btn" data-act="pdup">Duplicate</button>
-      <button class="btn" data-act="pcopy">Copy to another aircraft…</button>
-      <button class="btn" data-act="pexport">Export…</button>
+      <button class="btn" data-act="pcopy">Copy to another aircraft</button>
+      <button class="btn" data-act="pexport">Export</button>
       <button class="btn own" data-act="prename">Rename</button>
       <button class="btn own" data-act="pdelete">Delete</button>
       <button class="btn" data-act="pdefault" id="pDefBtn">★ Default</button>
       <button class="btn" data-act="preset-prof" id="presetProfBtn">Reset my changes</button>
       </div>
-    </div>
     <div id="pcheck"></div>
     <div id="pnotes"></div>
     <div class="seg" style="max-width:540px" id="psub"><button data-act="psub" data-v="features">Features</button><button data-act="psub" data-v="positions">Positions</button></div>
     <div id="pbody"></div>
+    </div>
   </main>
   <aside aria-label="Test mode">
-    <div class="row"><strong class="grow" style="font-size:15px">Show in sim</strong><button class="switch" data-act="testmode" id="testSw" aria-label="Show position dots in the sim"></button></div>
+    <div class="row"><h2 class="grow">Show in sim</h2><button class="switch" data-act="testmode" id="testSw" aria-label="Show position dots in the sim"></button></div>
     <div class="small muted" id="testNote">Dots appear in the sim at every position (effects pause). Pick one and nudge it until it sits on the aircraft; the numbers in Positions update as you go.</div>
     <div id="testPanel"></div>
   </aside>
@@ -423,8 +331,7 @@ body.compact .gitem .switch{display:block}
 
 <section id="terms" class="hidden" role="dialog" aria-modal="true" aria-labelledby="termsT">
   <div class="box">
-    <span style="font-size:13px;font-weight:700;color:var(--acc2)">Welcome to WhiskeesFX</span>
-    <h1 id="termsT" style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.4px">Before you start</h1>
+        <h1 id="termsT">Before you start</h1>
     <p>WhiskeesFX is a free, unofficial add-on for Microsoft Flight Simulator 2024. It isn't made, endorsed or supported by Microsoft, Asobo, Fenix Simulations or any other developer.</p>
     <p>It adds visual effects only, and it installs files into your sim's Community and WASM folders. It's provided as it is, without any warranty. You use it at your own risk: the author isn't responsible for any crash, loss of data, damage or other problem with your sim, add-ons or computer. Keep a backup of anything you care about.</p>
     <p>It's for fun in a simulator, never for real-world flight training.</p>
@@ -435,7 +342,6 @@ body.compact .gitem .switch{display:block}
 </section>
 <section id="welcome" class="hidden" aria-label="Welcome">
   <div class="box">
-    <div class="logo" id="wLogo"></div>
     <h1>Welcome to WhiskeesFX</h1>
     <p class="muted" style="margin:0">Real-world weather and airflow effects for MSFS 2024. Let's check everything is in place: it takes a few seconds.</p>
     <div id="wChecks" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -458,7 +364,12 @@ document.addEventListener("pointerdown", (e) => { if (e.target.type === "range")
 document.addEventListener("pointerup", () => { if (dragging) { dragging = false; setTimeout(() => refresh(false), 350); } });
 function paint(id, html) {
   if (dragging && (id === "fxMain" || id === "detail")) return;
-  if (painted[id] !== html) { painted[id] = html; $(id).innerHTML = html; }
+  if (painted[id] !== html) {
+    // keep the keyboard's place when the button it's on is redrawn
+    const el = $(id), a = document.activeElement, d = a && a !== el && el.contains(a) ? a.dataset : null, key = d && ["act", "k", "g", "v", "id", "sec", "lx", "cx", "lb", "lg", "lw", "cs"].filter((n) => d[n] !== undefined).map((n) => `[data-${n}="${CSS.escape(d[n])}"]`).join("");
+    painted[id] = html; el.innerHTML = html; $(id).querySelectorAll("input[type=range]").forEach(fill);
+    if (key) { const b = el.querySelector(key); if (b) b.focus({preventScroll: true}); }
+  }
 }
 
 async function api(path, body) {
@@ -512,12 +423,98 @@ function schedule() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(false); } schedule(); });
 
+
+// ---- the aircraft scene: our own drawings (ui/planes, to scale from published dimensions), one for each profile ----
+// Each drawing is repainted once for day or night and kept; the pointers are worked out from the same measurements as the test dots.
+let PLANES = null;
+const painters = {}; // "a320-fences-iae-side|dark|1" -> the repainted drawing's address, or a promise while it loads
+const night = () => document.documentElement.dataset.theme === "dark";
+function repaint(svg, dark, look) {
+  const lo = dark ? [43, 58, 71] : [109, 122, 132], hi = dark ? [185, 199, 210] : [255, 255, 255], g = dark ? 0.8 : 0.55;
+  svg = svg.replace(/<ellipse[^>]*filter="[^"]*"[^>]*\/>/g, look ? "" : "$&").replace(/<line[^>]*stroke-dasharray[^>]*\/>/g, "");
+  if (look === 2) svg = svg.replace(/<(rect|circle)[^>]*fill="#(7F8F85|0E1511|C9D3CB)"[^>]*\/>/g, ""); // wheels up
+  return svg.replace(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi, (m, h) => {
+    if (h.length === 3) h = h.replace(/./g, "$&$&");
+    const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    if (L < 0.11) return m; // windows and tyres stay dark
+    const t = Math.pow(Math.min(1, (L - 0.11) / 0.5), g);
+    return "#" + lo.map((v, i) => Math.round(v + (hi[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  });
+}
+// look: 0 on the ground, 1 flying (no shadow), 2 flying with the wheels up
+function drawing(name, look) {
+  const k = name + "|" + night() + "|" + (look || 0);
+  if (!painters[k]) painters[k] = fetch("/planes/" + name + ".svg").then((r) => { if (!r.ok) throw 0; return r.text(); }).then((t) => {
+    painters[k] = URL.createObjectURL(new Blob([repaint(t, night(), look || 0)], {type: "image/svg+xml"})); fillPlanes();
+  }).catch(() => { delete painters[k]; });
+  return typeof painters[k] === "string" ? painters[k] : "";
+}
+function fillPlanes() {
+  document.querySelectorAll("img[data-pl]").forEach((im) => {
+    const u = im.dataset.pl ? drawing(im.dataset.pl, +im.dataset.look || 0) : "";
+    if (u ? im.getAttribute("src") !== u : im.hasAttribute("src")) { if (u) im.src = u; else im.removeAttribute("src"); }
+    im.style.visibility = u ? "" : "hidden";
+  });
+}
+const planeKey = () => { const k = ((S && S.profile) || {}).drawing || ""; return PLANES && PLANES[k] ? k : ""; };
+const anyPlane = () => planeKey() || "a320-sharklets-cfm";
+const pImg = (key, cls) => `<img class="${cls || ""}" data-pl="${key}-side" alt="" draggable="false">`;
+// the sky strip at the top of every page that isn't the aircraft itself
+const band = (t, sub, key) => `<div class="band"><h1>${t}</h1><p>${sub}</p>${pImg(key || anyPlane())}</div>`;
+
+let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// what each effect looks like, in metres from the nose and above the ground; only drawn while it's really playing
+const SHOW = {
+  rain: (d, q) => { let h = ""; for (const [x, n, L] of [[d.main_gear[0] + 0.5, 30, 7], [d.nose_gear[0] + 0.4, 9, 3.2]]) for (let i = 0; i < n; i++) { const a = rnd(), l = L * (0.35 + rnd() * 0.75), y = 0.15 + a * 1.4, x0 = x + rnd() * 2.2; h += q([x0, y], [x0 + l / 2, y + 0.35 + a * 0.7], [x0 + l, y + 0.2 + a * 0.9], 0.35 + 0.5 * rnd()); } return h; },
+  engines: (d, q) => [-0.45, -0.15, 0.15, 0.45].map((o) => q([d.nozzle[0] + 0.1, d.nozzle[1] + o], [d.nozzle[0] + 2.4, d.nozzle[1] + o * 1.2], [d.nozzle[0] + 5, d.nozzle[1] + o * 1.8], 0.7)).join(""),
+  vortex: (d, q) => [0, 0.14, 0.28].map((o, i) => q([d.wingtip_top[0] + 0.2, d.wingtip_top[1] - o], [d.wingtip_top[0] + 7, d.wingtip_top[1] - o - 0.3], [d.wingtip_top[0] + 16 - i * 1.5, d.wingtip_top[1] - o * 1.6], 0.95 - i * 0.25)).join(""),
+  landing: (d, q, dot) => { let h = ""; for (let i = 0; i < 12; i++) h += dot([d.main_gear[0] + 0.6 + i * 0.5 + rnd() * 0.4, 0.4 + rnd() * 0.9 + i * 0.05], 0.35 + rnd() * 0.45, 0.4); return h; },
+  winter: (d, q, dot) => { let h = ""; for (let i = 0; i < 46; i++) h += dot([rnd() * d.L, rnd() * d.top * 1.9], 0.07 + rnd() * 0.06, 0.9); return h; },
+  beam: (d, q, dot, tri) => tri([d.nose_gear[0] - 0.3, 1.9], [-70, 7], [-70, -4]),
+};
+function partsOf(D) { const p = D.pts, at = (k, x, y) => p[k] || [x * D.L, y, 0]; return Object.assign({}, p, {L: D.L, top: at("apu", 1, 5)[1] * 1.15, nose_gear: at("nose_gear", 0.13, 0), main_gear: at("main_gear", 0.47, 0), nozzle: at("nozzle", 0.42, 1.7), intake_lip: at("intake_lip", 0.3, 1.7), wingtip_top: at("wingtip_top", 0.6, 6)}); }
+// marks: [{k, at(parts) -> [x, y], live, on}]  show: names from SHOW
+const sceneState = {};
+function drawScene(id, o) {
+  sceneState[id] = o;
+  const el = $(id); if (!el || !el.offsetWidth) return;
+  const W = el.clientWidth, compact = document.body.classList.contains("compact"), D = PLANES && PLANES[o.key], narrow = W < 1060;
+  const infoH = el.querySelector(".info").offsetHeight + 14, vh = innerHeight;
+  const H = compact ? infoH + 130 : !o.key ? infoH + 76 : Math.max(infoH + 170, Math.min(640, Math.round(vh * (o.tall || 0.55))));
+  el.style.height = H + "px"; el.classList.toggle("air", !!o.air);
+  const img = el.querySelector("img.pl"), svg = el.querySelector("svg");
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (!D) { img.dataset.pl = ""; fillPlanes(); if (svg.dataset.h !== "") { svg.dataset.h = ""; svg.innerHTML = ""; } return; }
+  const v = D.side, room = H - (compact ? infoH : infoH - 8) - 34, pw = Math.min(W - (compact ? 20 : narrow ? 40 : 170), room * v.W / v.H), k = pw / v.W;
+  const left = (W - pw) / 2, foot = H - (o.air ? 62 : 33), top = foot - v.oy * k;
+  Object.assign(img.style, {left: left + "px", top: top + "px", width: pw + "px"}); img.dataset.pl = o.key + "-side"; img.dataset.look = o.air || 0;
+  const px = ([x, y]) => [(left + (v.ox + x * v.s) * k), (top + (v.oy - y * v.s) * k)].map((n) => n.toFixed(1)), m = v.s * k, d = partsOf(D);
+  d.air = o.air; seed = 7;
+  const q = (a, b, c, op) => `<path d="M${px(a)} Q${px(b)} ${px(c)}" stroke-opacity="${op.toFixed(2)}"/>`;
+  const dot = (a, r, op) => { const [x, y] = px(a); return `<circle cx="${x}" cy="${y}" r="${(r * m).toFixed(1)}" fill="var(--white)" fill-opacity="${op}" stroke="none"/>`; };
+  const tri = (a, b, c) => `<path d="M${px(a)} L${px(b)} L${px(c)} Z" fill="#FFF3C4" fill-opacity=".45" stroke="none"/>`;
+  let h = `<g fill="none" stroke="var(--white)" stroke-width="${compact ? 1.2 : 2}" stroke-linecap="round">${(o.show || []).map((n) => SHOW[n](d, q, dot, tri)).join("")}</g>`;
+  const tabs = o.tabs && $(o.tabs);
+  if (!compact && tabs) for (const mk of (o.marks || []).slice().sort((a, b) => a.on - b.on)) {
+    const b = [...tabs.children].find((x) => x.dataset.k === mk.k), at = mk.at(d, D); if (!b || !at) continue;
+    const [x, y] = px(at), cx = b.offsetLeft - el.offsetLeft + Math.min(b.offsetWidth / 2, 90);
+    h += `<path class="ld" d="M${cx} ${H} V${H - 20} L${x} ${y}" fill="none" stroke="${mk.on ? "var(--acc)" : "var(--lead)"}" stroke-width="${mk.on ? 3 : 1.25}"/><circle cx="${x}" cy="${y}" r="${mk.on ? 7 : 5}" fill="${mk.live || mk.on ? "var(--acc)" : "var(--bg)"}" stroke="${mk.live || mk.on ? "var(--onacc)" : "var(--lead)"}" stroke-width="1.5"/>`;
+  }
+  if (svg.dataset.h !== h) { svg.dataset.h = h; svg.innerHTML = h; }
+  fillPlanes();
+}
+let sceneT; addEventListener("resize", () => { clearTimeout(sceneT); sceneT = setTimeout(() => { for (const id in sceneState) drawScene(id, sceneState[id]); }, 60); });
+const sceneHTML = (info) => `<div class="ground"></div><div class="strip"></div><img class="pl" alt="" draggable="false"><svg aria-hidden="true"></svg><div class="info">${info}</div>`;
+fetch("/planes/index.json").then((r) => r.json()).then((j) => { PLANES = j; if (S) render(); if (P) drawProfiles(); }).catch(() => {});
+// a slider's coloured part
+const fill = (r) => r.style.setProperty("--p", (100 * (r.value - r.min) / ((r.max - r.min) || 1)).toFixed(1) + "%");
+document.addEventListener("input", (e) => { if (e.target.type === "range") fill(e.target); });
 // ---- rendering ---------------------------------------------------------------------------------
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
   const t = (S && S.settings.theme) || "auto";
   const dark = t === "dark" || (t === "auto" && darkQuery.matches);
-  if (document.documentElement.dataset.theme !== (dark ? "dark" : "light")) document.documentElement.dataset.theme = dark ? "dark" : "light";
+  if (document.documentElement.dataset.theme !== (dark ? "dark" : "light")) { document.documentElement.dataset.theme = dark ? "dark" : "light"; fillPlanes(); }
   document.querySelectorAll("#themeSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === t));
 }
 darkQuery.addEventListener("change", applyTheme);
@@ -528,12 +525,10 @@ function render() {
   applyTheme();
   view = s.view || "fx";
   if (!["fx", "advanced", "profiles", "settings", "audiofx", "lightingfx", "camerafx", "debug"].includes(view)) view = "fx";
-  const aero = view === "fx" || view === "advanced" || view === "profiles";
   const compact = !!s.settings.compact;
   if (compact) view = "fx"; // the compact window only shows the effects
   if (view !== "settings") prevView = view;
   document.body.classList.toggle("compact", compact);
-  $("backBtn").parentElement.classList.add("hidden"); // the tabs do this now
   $("fx").classList.toggle("hidden", view !== "fx");
   $("setv").classList.toggle("hidden", view !== "settings");
   $("adv").classList.toggle("hidden", view !== "advanced");
@@ -546,20 +541,17 @@ function render() {
   $("camTabs").classList.toggle("hidden", view !== "camerafx");
   $("tabCam").classList.toggle("on", view === "camerafx");
   $("tabDbg").classList.toggle("on", view === "debug");
-  $("aeroTabs").classList.toggle("hidden", !aero);
-  $("tabAero").classList.toggle("on", aero);
+  $("tabAero").classList.toggle("on", view === "fx" || view === "advanced");
   $("tabAudio").classList.toggle("on", view === "audiofx");
   $("tabLight").classList.toggle("on", view === "lightingfx");
-  $("tabFx").classList.toggle("on", view === "fx");
-  $("tabAdv").classList.toggle("on", view === "advanced");
   $("tabProf").classList.toggle("on", view === "profiles");
   $("tabSet").classList.toggle("on", view === "settings");
   $("hideBtn").classList.toggle("hidden", !s.settings.keepInTray);
-  $("compactBtn").textContent = compact ? "Full window" : "Compact window";
+  $("compactBtn").textContent = compact ? "Full window" : "Small window";
   $("onTopBtn").classList.toggle("hidden", !compact);
   $("onTopBtn").setAttribute("aria-pressed", s.settings.onTop ? "true" : "false");
   $("onTopBtn").classList.toggle("ok", !!s.settings.onTop);
-  $("verMini").textContent = "v" + s.version.replace(/^v/, "") + (s.settings.edition === "dev" ? " · personal build" : "");
+
   const p = s.profile || {};
   const dev = s.settings.edition === "dev";
   const b = [];
@@ -571,7 +563,7 @@ function render() {
   if (updOn && !u.busy && !dis["update:" + u.latest]) b.push(`<div class="banner"><div class="grow" style="display:flex;flex-direction:column;gap:4px"><strong>WhiskeesFX ${esc(u.latest)} is ready</strong><span class="notes small">${esc(u.notes || "")}</span></div><button class="btn small ok" data-act="update">Update now</button>${x("update:" + u.latest)}</div>`);
   if (s.tests.testMode) b.push(`<div class="banner"><span class="grow"><strong>Test mode is on.</strong> Position dots are showing in the sim and every effect is paused.</span><button class="btn small" data-act="leave-test">Leave test mode</button></div>`);
   if (s.progress && !dis["p:" + s.progress]) b.push(`<div class="banner"><span class="grow">${esc(s.progress)}</span>${x("p:" + s.progress)}</div>`);
-  if (p.generic && s.title && !dis["generic:" + s.title]) b.push(`<div class="banner"><span class="grow">No profile for “${esc(s.title)}” yet, so effects are off for it.</span><button class="btn small" data-act="newprofile">New profile for this aircraft</button><button class="btn small" data-act="view" data-v="fx">Choose a profile</button>${x("generic:" + s.title)}</div>`);
+  if (p.generic && s.title && !dis["generic:" + s.title]) b.push(`<div class="banner"><span class="grow">No profile for “${esc(s.title)}” yet, so effects are off for it.</span><button class="btn small" data-act="newprofile">New profile for this aircraft</button>${view === "fx" ? "" : '<button class="btn small" data-act="view" data-v="fx">Choose a profile</button>'}${x("generic:" + s.title)}</div>`);
   paint("banners", b.join(""));
   $("updBtn").classList.toggle("hidden", !updOn || compact);
   if (updOn) $("updBtn").textContent = u.busy ? "Updating…" : `Update to ${u.latest}`;
@@ -584,9 +576,12 @@ function render() {
   renderSettings();
   if (view === "fx") renderFx(); else if (view === "advanced") renderAdv(); else if (view === "profiles") renderProfiles();
   else if (view === "debug") renderDebug();
-  else if (view === "audiofx") renderPart("audiov", "audiofx", "AudioFX", "In testing", "A 10-band equaliser for the sim's sound.", "The equaliser is still being tested as a separate program. Its controls will appear here, and its profiles will use the same import and export as AeroFX's.");
+  else if (view === "audiofx") renderPart("audiov", "audiofx", "AudioFX", "A 10-band equaliser for the sim's sound.", "The equaliser is still being tested as a separate program. Its controls will appear here, and its profiles will use the same import and export as AeroFX's.");
   else if (view === "lightingfx") renderLighting();
   else if (view === "camerafx") camLoad();
+  paint("dbgBand", band("Log", "What the app and the effects are doing, for tracking down freezes and other problems."));
+  paint("setBand", band("Settings", "Changes are saved as you make them."));
+  fillPlanes();
 }
 // ---- Debug: how the sim is doing, and the log (newest first). Only new lines are asked for each second.
 let dbgLog = [], dbgN = 0, dbgFilter = "", dbgBusy = false;
@@ -598,16 +593,16 @@ async function renderDebug() {
   drawDebug(d);
 }
 function drawDebug(d) {
-  const s = d.sim, st = (k, v, u, bad) => `<div class="stat ${bad ? "bad" : ""}"><span class="k">${k}</span><span class="v">${esc(v)}${u ? `<small> ${esc(u)}</small>` : ""}</span></div>`;
+  const s = d.sim, st = (k, v, u, bad) => `<div class="${bad ? "bad" : ""}"><span>${k}</span><b>${esc(v)}${u ? " " + esc(u) : ""}</b></div>`;
   const state = {ok: "Running", quiet: "Not responding", closed: "Closed", none: "Not started"}[s.state];
-  paint("dbgNow", st("Sim", state, "", s.state === "quiet") + st("Last heard from", s.heard ? s.heard + " ago" : "—") + st("Frames", s.state === "ok" && s.fps ? Math.round(s.fps) : "—", s.state === "ok" && s.fps ? "a second" : "") +
-    st("Effects playing", s.state === "ok" ? s.playing : "—") + st("Dropped by the sim", s.module ? `${s.refused} of ${s.starts}` : "—", s.module ? "starts" : "needs module v15", s.module && s.refused > 200) + st("Settings last sent", d.sent || "Not yet"));
+  paint("dbgNow", st("Sim", state, "", s.state === "quiet") + st("Last heard from", s.heard ? s.heard + " ago" : "Not yet") + st("Frames", s.state === "ok" && s.fps ? Math.round(s.fps) : "None", s.state === "ok" && s.fps ? "a second" : "") +
+    st("Effects playing", s.state === "ok" ? s.playing : "None") + st("Dropped by the sim", s.module ? `${s.refused} of ${s.starts}` : "Unknown,", s.module ? "starts" : "needs module v15", s.module && s.refused > 200) + st("Settings last sent", d.sent || "Not yet"));
   $("dbgOff").textContent = S.master.off ? "Turn all effects back on" : "Turn all effects off";
   $("dbgFile").textContent = "Also saved in " + d.file;
   document.querySelectorAll("#dbgSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === dbgFilter));
   const day = new Date().toDateString(), name = {app: "App", sim: "Sim", effects: "Effects", camera: "Camera"};
   const rows = dbgLog.filter((e) => !dbgFilter || (dbgFilter === "warn" ? e.warn : e.kind === dbgFilter)).slice(-400).reverse();
-  paint("dbgList", rows.map((e) => { const t = new Date(e.t); return `<div class="lg ${e.warn ? "w" : ""}"><span class="mono" title="${esc(t.toLocaleString())}">${t.toDateString() === day ? t.toLocaleTimeString("en-GB") : t.toLocaleDateString("en-GB", {day: "numeric", month: "short"})}</span><span>${name[e.kind] || ""}</span><span>${esc(e.text)}</span></div>`; }).join("") || '<div class="muted" style="padding:10px 16px">Nothing here yet.</div>');
+  paint("dbgList", rows.map((e) => { const t = new Date(e.t); return `<div class="lg ${e.warn ? "w" : ""}"><span class="mono" title="${esc(t.toLocaleString())}">${t.toDateString() === day ? t.toLocaleTimeString("en-GB") : t.toLocaleDateString("en-GB", {day: "numeric", month: "short"})}</span><span>${name[e.kind] || ""}</span><span>${esc(e.text)}</span></div>`; }).join("") || '<p class="muted">Nothing here yet.</p>');
   dbgLast = d;
 }
 let dbgLast = null;
@@ -632,11 +627,15 @@ function renderLighting(loaded) {
   $("lightTabs").classList.toggle("hidden", view !== "lightingfx" || !LFX);
   if (lfxHold || (document.activeElement && document.activeElement.closest("#lightv select, #lightv input[type=text], #lightv input[type=color]"))) return;
   if (!LFX) {
-    paint("lightv", `<h1>LightingFX</h1><div class="card muted">${lfxMissing ? "LightingFX's controls aren't in this version of the app yet." : "Loading…"}</div>`);
+    paint("lightv", `${band("LightingFX", "The lights on your aircraft, on the roads and at airports.")}<div class="body">${lfxMissing ? "LightingFX's controls aren't in this version of the app yet." : "Loading…"}</div>`);
     return;
   }
   document.querySelectorAll("#lightTabs button").forEach((b) => { const k = b.dataset.lx.slice(4); b.classList.toggle("on", k === lfxTab); b.querySelector("i").hidden = !lfxWaits[k](); });
-  paint("lightv", {aircraft: lfxAircraft, traffic: lfxTraffic, police: lfxPolice}[lfxTab]());
+  const scenic = lfxTab === "aircraft" && LFX.fenixFound;
+  $("lightv").classList.toggle("scenic", scenic);
+  paint("lightv", scenic ? lfxAircraft() : lfxTab === "aircraft" ? band("Aircraft lights", "For the Fenix A319, A320 and A321.") + `<div class="body">The Fenix A320 family isn't in your Community folder. LightingFX only works with it for now.</div>` : {traffic: lfxTraffic, police: lfxPolice}[lfxTab]());
+  if (scenic) lfxScene();
+  fillPlanes();
 }
 // one line that says where things stand, with the one button that moves them on
 function lfxBar(installed, canBuild, what) {
@@ -648,37 +647,45 @@ function lfxBar(installed, canBuild, what) {
   if (lfxBuilt) return `<div class="lxbar"><span class="gdot on"></span><span class="grow">Saved. Restart the sim to see it.</span></div>${err}`;
   return err;
 }
-const lfxHead = (t, sub, reset) => `<div class="row"><div class="grow" style="display:flex;flex-direction:column;gap:2px"><h1>${t}</h1><span class="muted">${sub}</span></div>${reset ? `<button class="btn" data-lx="reset-${reset}">Reset all</button>` : ""}</div>`;
-const lfxGone = (what) => `<div><button class="linkbtn" data-lx="remove-${what}">Uninstall</button></div>`;
+const lfxHead = (t, sub) => band(t, sub);
+
 
 const lfxTemps = [[0, "Fenix colour"], [2700, "Warm (2700 K)"], [3200, "Halogen (3200 K)"], [4000, "Neutral (4000 K)"], [5000, "LED (5000 K)"], [5600, "Daylight (5600 K)"], [6500, "Cold (6500 K)"]];
 const lfxChanged = (g) => +g.value !== 1 || +g.glow !== 1 || !!+g.kelvin || (g.slots || []).some((s) => s.custom);
-function lfxAircraft() {
-  const L = LFX;
-  if (!L.fenixFound) return lfxHead("Aircraft lights", "For the Fenix A319, A320 and A321.") + `<div class="card muted">The Fenix A320 family isn't in your Community folder. LightingFX only works with it for now.</div>`;
-  const rows = (L.groups || []).map((g) => {
-    const open = lfxOpen === g.id, sl = g.slots || [], custom = sl.some((x) => x.custom);
-    const more = !open ? "" : `<div class="lxmore">${lfxSlider("Glow", g.glow, `data-lg="${esc(g.id)}"`, "The bright spot on the light itself")}
+const LAT = { // where each light is on our drawing of the A320 family
+  landing: (d) => d.le_inner || d.intake_lip, taxi: (d) => [d.nose_gear[0], 1.9], turnoff: (d) => [d.nose_gear[0], 1.1], strobe: (d) => [d.L - 0.3, d.top * 0.86],
+  beacon: (d) => [d.L * 0.5, d.top * 1.01], nav: (d) => d.wingtip_bottom || d.wingtip_top, logo: (d) => [d.L * 0.93, d.top * 1.35]};
+const LORDER = ["taxi", "turnoff", "landing", "beacon", "nav", "logo", "strobe"];
+const LSHORT = {taxi: "Taxi and wing", turnoff: "Runway turn-off", landing: "Landing", beacon: "Beacons", nav: "Navigation", logo: "Logo", strobe: "Strobes"};
+function lfxAircraft() { // the scene: pick a light on the aircraft, set it underneath
+  const L = LFX, gs = (L.groups || []).slice().sort((a, b) => LORDER.indexOf(a.id) - LORDER.indexOf(b.id));
+  if (!gs.some((g) => g.id === lfxOpen)) lfxOpen = "landing";
+  const g = gs.find((x) => x.id === lfxOpen) || {slots: []}, sl = g.slots || [], custom = sl.some((x) => x.custom), any = gs.some(lfxChanged);
+  return `<div class="scene" id="lxScene">${sceneHTML(`<div><h1>Aircraft lights</h1><span>Fenix A319, A320 and A321</span></div><div class="now">${lfxBar(L.installed, true, "aircraft")}</div><div></div>`)}</div>
+    <div class="atabs" id="lxGroups">${gs.map((x) => `<button data-lx="open-${esc(x.id)}" data-k="${esc(x.id)}" class="${x.id === lfxOpen ? "on" : ""}" aria-pressed="${x.id === lfxOpen}"><b>${esc(LSHORT[x.id] || x.label)}</b><span>${pct(x.value)}${+x.glow !== 1 || +x.kelvin || (x.slots || []).some((c) => c.custom) ? ", changed" : ""}</span></button>`).join("")}</div>
+    <div class="panel"><div style="max-width:900px" class="col"><div class="big"><h2>${esc(g.label)}</h2></div>
+      ${lfxSlider("Brightness", g.value, `data-lb="${esc(g.id)}"`, "100% is the Fenix's own")}${lfxSlider("Glow", g.glow, `data-lg="${esc(g.id)}"`, "The bright spot on the light itself")}
       ${g.colourable || sl.length ? `<div class="lxs"><span>Colour</span><div class="row" style="flex-wrap:wrap;grid-column:2/4">${g.colourable ? `<select data-lk="${esc(g.id)}" aria-label="${esc(g.label)} colour">${lfxTemps.map(([k, n]) => `<option value="${k}" ${!custom && (+g.kelvin || 0) === k ? "selected" : ""}>${n}</option>`).join("")}${custom ? '<option value="x" selected>Your own colour</option>' : ""}</select>` : ""}
-        ${sl.map((x) => `<label class="row small"><input type="color" value="${esc(x.colour)}" data-lc="${esc(x.id)}" aria-label="${esc(g.label)} ${esc(x.label || "")} colour">${esc(x.label || "Pick a colour")}</label>`).join("")}</div></div>` : ""}
-      ${lfxChanged(g) ? `<div><button class="linkbtn" data-lx="reset1-${esc(g.id)}">Back to the Fenix's own</button></div>` : ""}</div>`;
-    return `<div class="lxrow"><div class="row">${lfxSlider(esc(g.label), g.value, `data-lb="${esc(g.id)}"`)}<button class="lxopen" data-lx="open-${esc(g.id)}" aria-expanded="${open}" aria-label="More for ${esc(g.label)}">${lfxChanged(g) && !open ? '<i></i>' : ""}${open ? "Less" : "More"}</button></div>${more}</div>`;
-  }).join("");
-  return lfxHead("Aircraft lights", "For the Fenix A319, A320 and A321. 100% is the Fenix's own brightness.", (L.groups || []).some(lfxChanged) ? "aircraft" : "") + lfxBar(L.installed, true, "aircraft") +
-    `<div class="card" style="padding:4px 16px">${rows}</div><span class="small muted">${L.installed ? "Dimming most lights works straight away in the sim. Going above 100%, glow and colour need a restart." : ""}</span>` + (L.installed ? lfxGone("aircraft") : "");
+        ${sl.map((x) => `<label class="row">${esc(x.label || "Pick a colour")}<input type="color" value="${esc(x.colour)}" data-lc="${esc(x.id)}" aria-label="${esc(g.label)} ${esc(x.label || "")} colour"></label>`).join("")}</div></div>` : ""}
+      <div class="row" style="flex-wrap:wrap;margin-top:6px"><span class="muted grow">${L.installed ? "Dimming works straight away for most lights. Going above 100%, glow and colour need a sim restart." : ""}</span>${lfxChanged(g) ? `<button class="btn" data-lx="reset1-${esc(g.id)}">Back to the Fenix's own</button>` : ""}${any ? '<button class="btn" data-lx="reset-aircraft">Reset every light</button>' : ""}${L.installed ? '<button class="linkbtn" data-lx="remove-aircraft">Uninstall</button>' : ""}</div></div></div>`;
+}
+function lfxScene() {
+  if (!$("lxScene")) return;
+  const k = planeKey(), key = /^a3(19|20|21)-/.test(k) ? k : "a320-sharklets-cfm";
+  drawScene("lxScene", {key, tall: 0.45, tabs: "lxGroups", air: 0, show: ["taxi", "landing", "turnoff"].includes(lfxOpen) ? ["beam"] : [], marks: LFX.groups.filter((g) => LAT[g.id]).map((g) => ({k: g.id, at: LAT[g.id], live: g.value > 0, on: g.id === lfxOpen}))});
 }
 function lfxTraffic() {
   const W = WLD, w = W.settings, all = ["headlights", "roadLight", "tailLights", "beacons"];
   const folder = `<label class="fbl" for="lxSim">MSFS 2024 Packages folder</label><input type="text" id="lxSim" class="lxtext" data-ls="1" value="${esc(w.simPackages || "")}" placeholder="${esc(W.simPackages || "The folder with fs-base-effects-legacy in it")}">`;
-  return lfxHead("Roads and airports", "Cars on the roads and vehicles at airports, at night. 100% is the WhiskeesFX setting.", all.some((k) => +w[k] !== 1) ? "traffic" : "") + lfxBar(W.installed, !!W.simPackages, "traffic") +
-    (W.simPackages ? "" : `<div class="card"><strong>The sim's files weren't found</strong><span class="muted" style="display:block">LightingFX makes these lights from your own copy of the sim, so it needs to know where that is.</span>${folder}</div>`) +
-    `<div class="card" style="padding:4px 16px">${[["headlights", "Headlights", "The white points you see from the air"], ["roadLight", "Light on the road", "How much the headlights light it up"], ["tailLights", "Tail lights", "The red points"], ["beacons", "Rotating beacons", "Airport, emergency and police vehicles"]].map(([k, l, t]) => `<div class="lxrow">${lfxSlider(l, w[k], `data-lw="${k}"`, t, 0.05)}</div>`).join("")}</div>` +
-    (W.installed ? `<span class="small muted">These all need a sim restart.</span>${lfxGone("traffic")}` : "");
+  return lfxHead("Roads and airports", "Cars on the roads and vehicles at airports, at night.") + `<div class="body">` + lfxBar(W.installed, !!W.simPackages, "traffic") +
+    (W.simPackages ? "" : `<div><h2>The sim's files weren't found</h2><span class="muted">LightingFX makes these lights from your own copy of the sim, so it needs to know where that is.</span>${folder}</div>`) +
+    `<div class="rows">${[["headlights", "Headlights", "The white points you see from the air"], ["roadLight", "Light on the road", "How much the headlights light it up"], ["tailLights", "Tail lights", "The red points"], ["beacons", "Rotating beacons", "Airport, emergency and police vehicles"]].map(([k, l, t]) => `<div class="lxrow">${lfxSlider(l, w[k], `data-lw="${k}"`, t, 0.05)}</div>`).join("")}</div>
+    <div class="row"><span class="muted grow">${W.installed ? "These all need a sim restart." : ""}</span>${all.some((k) => +w[k] !== 1) ? '<button class="btn" data-lx="reset-traffic">Reset all</button>' : ""}${W.installed ? '<button class="linkbtn" data-lx="remove-traffic">Uninstall</button>' : ""}</div></div>`;
 }
 function lfxPolice() {
   const W = WLD, out = !!W.policeStatus;
-  return lfxHead("Police car", "A test of blue lights on one of the sim's own cars.") + lfxBar(W.police, true, "police") +
-    (W.police ? `<div class="card" style="display:flex;flex-direction:column;gap:12px"><span>Park one 35 m in front of your aircraft. It's best at night, on the ground.</span><div class="row"><button class="btn ok" data-lx="spawn" ${lfxWork ? "disabled" : ""}>Park a police car</button><button class="btn" data-lx="clear" ${out && !lfxWork ? "" : "disabled"}>Take it away</button></div>${out ? `<span class="small muted" role="status">${esc(W.policeStatus)}</span>` : ""}<span class="small muted">Its brightness follows Rotating beacons, under Roads and airports.</span></div>${lfxGone("police")}` : "");
+  return lfxHead("Police car", "A test of blue lights on one of the sim's own cars.") + `<div class="body">` + lfxBar(W.police, true, "police") +
+    (W.police ? `<span>Park one 35 m in front of your aircraft. It's best at night, on the ground.</span><div class="row"><button class="btn ok" data-lx="spawn" ${lfxWork ? "disabled" : ""}>Park a police car</button><button class="btn" data-lx="clear" ${out && !lfxWork ? "" : "disabled"}>Take it away</button></div>${out ? `<span role="status">${esc(W.policeStatus)}</span>` : ""}<span class="muted">Its brightness follows Rotating beacons, under Roads and airports.</span><div><button class="linkbtn" data-lx="remove-police">Uninstall</button></div>` : "") + "</div>";
 }
 
 let lfxT = {};
@@ -698,7 +705,7 @@ $("lightv").addEventListener("click", async (ev) => {
   const b = ev.target.closest("[data-lx]"); if (!b) return;
   const i = b.dataset.lx.indexOf("-"), a = i < 0 ? b.dataset.lx : b.dataset.lx.slice(0, i), id = i < 0 ? "" : b.dataset.lx.slice(i + 1);
   const build = {aircraft: "lighting/build", traffic: "world/build", police: "police/install"}, gone = {aircraft: "lighting/remove", traffic: "world/remove", police: "police/remove"};
-  if (a === "open") { lfxOpen = lfxOpen === id ? "" : id; renderLighting(true); }
+  if (a === "open") { lfxOpen = id; renderLighting(true); }
   else if (a === "install") lfxDo([build[id]]);
   else if (a === "apply") lfxDo(["aircraft", "traffic"].filter((k) => lfxWaits[k]()).map((k) => build[k]));
   else if (a === "spawn") { await lfxDo(["police/spawn"]); setTimeout(() => lfxLoad(true), 1500); }
@@ -754,18 +761,18 @@ function drawCam() {
   const c = CAM, s = c.settings, bad = (c.files || []).some((f) => f.need && !f.path) || c.tracking.level !== "ok";
   document.querySelectorAll("#camTabs button").forEach((b) => { const k = b.dataset.cx.slice(4); b.classList.toggle("on", k === camTab); if (k === "setup") b.querySelector("i").hidden = !bad; });
   if (camFocus()) return;
-  const surf = c.telemetry.OnGround > 0.5 ? ` · ${Math.round(c.telemetry.GroundSpeedKt)} kt on ${String(c.surface || "").toLowerCase()}` : " · in the air";
-  const now = !c.on ? "Off" : c.simErr ? c.simErr : !c.connected ? "On · waiting for the sim" : !c.fresh ? "On · the sim is paused or loading" : c.active ? "Running" + surf : !s.enabled ? "Cockpit motion is off" : "On · you're not in the cockpit view";
+  const surf = c.telemetry.OnGround > 0.5 ? `, ${Math.round(c.telemetry.GroundSpeedKt)} knots on ${String(c.surface || "").toLowerCase()}` : ", in the air";
+  const now = !c.on ? "Off" : c.simErr ? c.simErr : !c.connected ? "On, waiting for the sim" : !c.fresh ? "On, the sim is paused or loading" : c.active ? "Running" + surf : !s.enabled ? "Cockpit motion is off" : "On, you're not in the cockpit view";
   const err = camErr || c.startErr;
-  const top = `<div class="row"><div class="grow" style="display:flex;flex-direction:column;gap:2px"><h1>${{motion: "Cockpit motion", head: "Head tracking", setup: "Setup"}[camTab]}</h1><span class="muted">${{motion: "Bumps, braking and touchdowns you can feel in the cockpit.", head: "Look around the cockpit by moving your head.", setup: "What CameraFX needs on your PC."}[camTab]}</span></div>${camTab === "setup" ? "" : `<button class="btn" data-cx="reset-${camTab}">Reset all</button>`}</div>
-    <div class="lxbar ${c.on ? "" : "wait"}"><button class="switch ${c.on ? "on" : ""}" data-cx="on" aria-pressed="${!!c.on}" aria-label="CameraFX"></button><span class="grow"><strong>CameraFX</strong> <span class="muted">${esc(now)}</span></span>${bad && camTab !== "setup" ? '<button class="btn" data-cx="tab-setup">Finish setting up</button>' : ""}</div>
-    ${err ? `<div class="small warnline" role="alert">${esc(err)}</div>` : ""}`;
-  paint("camv", top + {motion: camDrawMotion, head: camDrawHead, setup: camDrawSetup}[camTab](c, s));
+  const head = {motion: ["Cockpit motion", "Bumps, braking and touchdowns you can feel in the cockpit."], head: ["Head tracking", "Look around the cockpit by moving your head."], setup: ["Setup", "What CameraFX needs on your PC."]}[camTab];
+  const top = `${band(head[0], head[1])}<div class="body"><div class="lxbar"><button class="switch ${c.on ? "on" : ""}" data-cx="on" aria-pressed="${!!c.on}" aria-label="CameraFX"></button><span class="grow"><strong>CameraFX</strong> <span class="muted">${esc(now)}</span></span>${bad && camTab !== "setup" ? '<button class="btn" data-cx="tab-setup">Finish setting up</button>' : ""}${camTab === "setup" ? "" : `<button class="btn" data-cx="reset-${camTab}">Reset all</button>`}</div>
+    ${err ? `<div class="warnline" role="alert">${esc(err)}</div>` : ""}`;
+  paint("camv", top + {motion: camDrawMotion, head: camDrawHead, setup: camDrawSetup}[camTab](c, s) + "</div>"); fillPlanes();
 }
 function camDrawMotion(c, s) {
-  return `<div class="card" style="display:flex;flex-direction:column;gap:14px">${camSwitch("set-enabled", s.enabled, "Cockpit motion")}${camSl("master", "Overall strength", "", 3, 0.05)}<div class="row"><button class="btn" data-cx="test-bump" ${c.on ? "" : "disabled"}>Try a bump</button><button class="btn" data-cx="test-lurch" ${c.on ? "" : "disabled"}>Try braking</button></div></div>
-    ${camMotion.map(([t, r]) => `<div class="card" style="padding:12px 16px 4px"><h2 style="margin:0">${t}</h2>${camRows(r)}</div>`).join("")}
-    <div class="card" style="display:flex;flex-direction:column;gap:14px"><h2 style="margin:0">Options</h2>
+  return `<div class="col" style="gap:16px">${camSwitch("set-enabled", s.enabled, "Cockpit motion")}${camSl("master", "Overall strength", "", 3, 0.05)}<div class="row"><button class="btn" data-cx="test-bump" ${c.on ? "" : "disabled"}>Try a bump</button><button class="btn" data-cx="test-lurch" ${c.on ? "" : "disabled"}>Try braking</button></div></div>
+    ${camMotion.map(([t, r]) => `<div><h2 style="margin-bottom:8px">${t}</h2><div class="rows">${camRows(r)}</div></div>`).join("")}
+    <div class="col" style="gap:16px"><h2>Options</h2>
       ${camSwitch("set-onlyInCockpit", s.onlyInCockpit, "Only in the cockpit view", "ChasePlane's views always count as the cockpit.")}
       ${camSwitch("set-invertPitch", s.invertPitch, "Nod the other way", "Turn this on if braking makes the view tilt up.")}
       ${camSwitch("set-wheelbaseAuto", s.wheelbaseAuto, "Wheel spacing from the aircraft's profile", s.wheelbaseAuto ? (c.profWheel ? `${c.profWheel.toFixed(1)} m between nose and main wheels, so bumps reach each in turn.` : `No profile for this aircraft, so it uses ${(+s.wheelbase).toFixed(1)} m.`) : "")}
@@ -775,15 +782,15 @@ function camDrawHead(c, s) {
   const st = !c.on ? "Turn CameraFX on to use it." : !s.headEnabled ? "Off" : c.headLive ? (c.headDirect ? "Following your Tobii" : "Following your head tracker") : c.tobiiOK ? "The Tobii can't see you right now" : (c.tobiiStatus || c.headErr || "Looking for a head tracker");
   const joy = (d, b) => d >= 0 ? `Joystick ${d + 1}, button ${b + 1}` : "None";
   const key = (id, label, hint, k, t, d, b) => `<div class="lxs"><span>${label}<small>${hint}</small></span><div class="row" style="grid-column:2/4;flex-wrap:wrap"><input type="text" class="lxtext" style="width:150px" data-ck="${k}" value="${esc(s[k])}" placeholder="Like F9 or Ctrl+H" aria-label="${label} key"><button class="btn" data-cx="bind-${t}" ${c.on ? "" : "disabled"}>${c.joyBinding === t ? "Press a button now…" : s[d] >= 0 ? joy(s[d], s[b]) : "Add a joystick button"}</button>${s[d] >= 0 ? `<button class="linkbtn" data-cx="unbind-${t}">Remove</button>` : ""}</div></div>`;
-  return `<div class="card" style="display:flex;flex-direction:column;gap:14px"><div class="row"><div class="grow">${camSwitch("head", s.headEnabled, "Follow my head", esc(st))}</div><button class="btn" data-cx="recenter" ${c.on && c.headLive ? "" : "disabled"}>Re-centre</button></div><span class="small muted">Use this switch, not the one in MSFS or ChasePlane: theirs turns off cockpit motion as well.</span></div>
-    <div class="card" style="padding:4px 16px">${camRows(camHead)}</div>
-    ${camMore ? camHeadMore.map(([t, r]) => `<div class="card" style="padding:12px 16px 4px"><h2 style="margin:0">${t}</h2>${camRows(r)}</div>`).join("") : ""}
+  return `<div class="col" style="gap:16px"><div class="row"><div class="grow">${camSwitch("head", s.headEnabled, "Follow my head", esc(st))}</div><button class="btn" data-cx="recenter" ${c.on && c.headLive ? "" : "disabled"}>Re-centre</button></div><span class="small muted">Use this switch, not the one in MSFS or ChasePlane: theirs turns off cockpit motion as well.</span></div>
+    <div class="rows">${camRows(camHead)}</div>
+    ${camMore ? camHeadMore.map(([t, r]) => `<div><h2 style="margin-bottom:8px">${t}</h2><div class="rows">${camRows(r)}</div></div>`).join("") : ""}
     <div><button class="linkbtn" data-cx="more" aria-expanded="${camMore}">${camMore ? "Fewer settings" : "More settings"}</button></div>
-    <div class="card" style="display:flex;flex-direction:column;gap:14px"><h2 style="margin:0">Keys</h2>${key("k1", "On and off", "Works while you're in the sim", "headHotkey", "toggle", "joyDevice", "joyButton")}${key("k2", "Re-centre", "Look straight ahead, then press it", "recenterHotkey", "recenter", "joyRecDevice", "joyRecButton")}${c.hotkeyErr ? `<div class="small warnline">${esc(c.hotkeyErr)}</div>` : ""}</div>`;
+    <div class="col" style="gap:16px"><h2>Keys</h2>${key("k1", "On and off", "Works while you're in the sim", "headHotkey", "toggle", "joyDevice", "joyButton")}${key("k2", "Re-centre", "Look straight ahead, then press it", "recenterHotkey", "recenter", "joyRecDevice", "joyRecButton")}${c.hotkeyErr ? `<div class="small warnline">${esc(c.hotkeyErr)}</div>` : ""}</div>`;
 }
 function camDrawSetup(c) {
   const t = c.tracking, ok = (y, n) => `<span class="gdot ${y ? "on" : n ? "" : "bad"}"></span>`, miss = (c.files || []).filter((f) => !f.path);
-  return `<div class="card" style="padding:4px 16px">${(c.files || []).map((f) => `<div class="lxrow row" style="align-items:flex-start">${ok(!!f.path, !f.need)}<div class="grow" style="display:flex;flex-direction:column;min-width:0"><strong>${esc(f.name)}</strong><span class="small muted">${esc(f.what)}</span><span class="small muted" style="overflow-wrap:anywhere">${f.path ? "Found in " + esc(f.path.replace(/[\\/][^\\/]+$/, "")) : esc(f.where) + "."}</span></div><span class="small muted">${f.path ? "Found" : f.need ? "Missing" : "Optional"}</span></div>`).join("")}
+  return `<div class="rows">${(c.files || []).map((f) => `<div class="lxrow row" style="align-items:flex-start">${ok(!!f.path, !f.need)}<div class="grow" style="display:flex;flex-direction:column;min-width:0"><strong>${esc(f.name)}</strong><span class="small muted">${esc(f.what)}</span><span class="small muted" style="overflow-wrap:anywhere">${f.path ? "Found in " + esc(f.path.replace(/[\\/][^\\/]+$/, "")) : esc(f.where) + "."}</span></div><span class="small muted">${f.path ? "Found" : f.need ? "Missing" : "Optional"}</span></div>`).join("")}
       <div class="lxrow row" style="align-items:flex-start">${ok(t.level === "ok")}<div class="grow" style="display:flex;flex-direction:column;min-width:0"><strong>MSFS head tracking</strong><span class="small muted" style="overflow-wrap:anywhere">${esc(t.message)}${t.path ? " " + esc(t.path) : ""}</span></div>${t.canFix ? '<button class="btn ok" data-cx="hook">Set up</button>' : ""}</div></div>
     ${miss.length ? `<div class="card"><strong>Adding a missing file</strong><span class="muted" style="display:block;margin-top:4px">These belong to other companies, so WhiskeesFX can't include them. If you have one, copy it into this folder. CameraFX finds it within a few seconds; turn it off and on again to use it.</span><div class="mono small" style="margin-top:8px;overflow-wrap:anywhere;user-select:all">${esc(c.folder)}</div></div>` : ""}
     <span class="small muted">After setting up head tracking, restart the sim once. Close opentrack and the old CameraFX program while you use this.</span>`;
@@ -814,15 +821,10 @@ $("camv").addEventListener("input", (ev) => {
 });
 $("camv").addEventListener("change", (ev) => { const t = ev.target; if (t.dataset.ck) { camSave(t.dataset.ck, t.value.trim()); t.blur(); } });
 // the page for a part of the suite that has no controls in the app yet: what it is, and whether it's installed
-function renderPart(id, key, name, tag, what, next) {
+function renderPart(id, key, name, what, next) {
   const pk = (S.suite || {})[key] || [];
-  paint(id, `<div class="row"><div class="grow" style="display:flex;flex-direction:column;gap:2px"><h1>${name}</h1><span class="muted">${what}</span></div>${tag ? `<span class="tagp">${tag}</span>` : ""}</div>
-    <div class="card"><h2>Installed</h2>${pk.length ? pk.map((p) => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="gdot on"></span><span class="grow" style="overflow-wrap:anywhere">${esc(p.name)}</span><span class="small muted">${esc(p.version || "")}</span></div>`).join("") : `<span class="muted">No ${name} package in your Community folder.</span>`}</div>
-    <div class="card"><h2>Controls</h2><span class="muted">${next}</span></div>`);
+  paint(id, `${band(name, what)}<div class="body"><span style="max-width:62ch">${next}</span><div><h2>Installed</h2>${pk.length ? pk.map((p) => `<div class="row lxrow"><span class="grow" style="overflow-wrap:anywhere">${esc(p.name)}</span><span class="muted">${esc(p.version || "")}</span></div>`).join("") : `<span class="muted">No ${name} package in your Community folder.</span>`}</div></div>`);
 }
-// the header is one or two rows: the full-height panels below it need to know how tall it is
-new ResizeObserver(() => document.documentElement.style.setProperty("--top", document.querySelector("header").offsetHeight + "px")).observe(document.querySelector("header"));
-
 function renderTerms() {
   const show = !S.settings.accepted;
   $("terms").classList.toggle("hidden", !show);
@@ -834,7 +836,6 @@ function renderWelcome() {
   const st = S.settings, show = !st.welcomed && st.accepted;
   $("welcome").classList.toggle("hidden", !show);
   if (!show) return;
-  if (!$("wLogo").innerHTML) $("wLogo").innerHTML = document.querySelector("header .logo").innerHTML;
   const pk = st.pkgModule && st.pkgEffects;
   const c = (ok, title, text, extra) => `<div class="check"><span class="mark ${ok === true ? "ok" : ok === false ? "bad" : ""}">${ok === true ? "✓" : ok === false ? "!" : "·"}</span><div style="display:flex;flex-direction:column;gap:4px"><strong>${esc(title)}</strong><span class="small muted">${text}</span>${extra || ""}</div></div>`;
   paint("wChecks", [
@@ -854,82 +855,79 @@ const GNOTE = {"RAIN / WET RUNWAY": "Spray from the wheels and engines, rain on 
   "LANDING": "Touchdown tyre smoke and splash, brake heat.", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Wing vapour, wingtip and flap vortices, pylon vapour, in humid air.",
   "SNOW": "Snow kicked up by the engines, wheels and reversers.", "WINTER": "Snow and frost lying on the wings, and GSX de-icing fluid.", "LIGHTS IN WEATHER (AeroFX)": "Landing and strobe lights in rain, snow, fog and cloud."};
 function groupStatus(g) { return g.off ? "Off" : g.strength === 0 || S.master.strength === 0 ? "At 0%" : g.playing ? `${g.playing} playing` : (S.sim.fresh ? GIDLE[g.name] || "Ready" : "Waiting for the sim"); }
+// names people can read: "flap_vortex_2_ribs" -> "Flap vortex 2 ribs"
+const ENAME = {intake_swirl: "Ground vortex", heat_haze_asobo: "Heat haze (the sim's own)", engine_start_puff: "Start-up puff", reverse_dust_dry: "Dry reverser dust", apu_steam: "APU steam", wing_water_nacelle: "Wing water by the engine"};
+const ename = (n) => ENAME[n] || (n.charAt(0).toUpperCase() + n.slice(1)).replace(/_/g, " ").replace(/\bapu\b/gi, "APU");
+// the numbered parts of one effect ("wing_vapour_1" to "_12") are one line here; Fine-tune still has each of them
+function families(list) {
+  const m = new Map();
+  for (const e of list) { const b = e.name.replace(/_\d+(?=_|$)/, ""); if (!m.has(b)) m.set(b, []); m.get(b).push(e); }
+  return [...m].map(([b, es]) => ({name: ename(b), es}));
+}
+const pname = (n) => String(n || "").replace(/ · /g, ", ");
+const GKEY = {"RAIN / WET RUNWAY": "rain", "ENGINES": "engines", "LANDING": "landing", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "vortex", "WINTER": "winter", "LIGHTS IN WEATHER (AeroFX)": "beam"};
+const GSHORT = {"RAIN / WET RUNWAY": "Rain and runway", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Vortices", "WINTER": "Winter"};
+const GAT = {beam: (d) => [d.nose_gear[0], 1.8], engines: (d) => d.intake_lip, landing: (d) => [d.main_gear[0], d.air ? d.top * 0.3 : 0.1], rain: (d) => [d.main_gear[0] + d.L * 0.1, d.air ? d.top * 0.32 : 0.5], vortex: (d) => d.wingtip_top, winter: (d) => [d.L * 0.86, d.top * 0.93]};
+const GORDER = ["beam", "engines", "landing", "rain", "vortex", "winter"]; // nose to tail, so the pointers don't cross
+const gsort = (gs) => gs.slice().sort((a, b) => (GORDER.indexOf(GKEY[a.name]) + 1 || 9) - (GORDER.indexOf(GKEY[b.name]) + 1 || 9));
 function renderFx() {
-  const s = S, sim = s.sim, p = s.profile || {};
-  $("fxName").textContent = s.title ? (p.generic ? "Not supported yet" : p.name) : "No aircraft yet";
-  const cond = !sim.fresh ? "Sim not running" : [sim.onGround ? (sim.gs > 2 ? "Taxiing" : "On the ground") : "Flying · " + Math.round(sim.agl) + " ft",
-    sim.raining ? "raining" : sim.wet ? "wet runway" : "dry runway", sim.humid ? "humid air" : "clear air"].join(" · ");
-  $("fxCond").textContent = s.title && !s.supported ? s.title + " isn't supported yet" : cond;
-  $("hPick").classList.toggle("hidden", !s.title);
+  const s = S, sim = s.sim, p = s.profile || {}, compact = s.settings.compact;
+  const bits = pname(p.name).split(", ");
+  $("fxName").textContent = !s.title ? "No aircraft yet" : p.generic ? "Not supported yet" : bits[0];
+  const air = sim.fresh && !sim.onGround;
+  $("fxNow").textContent = !sim.fresh ? "The sim isn't running" : air ? `${Math.round(sim.agl).toLocaleString("en-GB")} ft up, ${Math.round(sim.gs)} knots` : sim.gs > 2 ? `${Math.round(sim.gs)} knots${sim.reverser > 5 ? ", reversers out" : " on the ground"}` : "On the ground";
+  $("fxCond").textContent = !sim.fresh ? "Effects show on the aircraft as they play." : s.title && !s.supported ? s.title + " has no profile yet." : `${sim.raining ? "It's raining." : sim.wet ? "Runway is wet." : "Runway is dry."} Air is ${sim.humid ? "humid" : "dry"}.`;
+  $("hSel").classList.toggle("hidden", !s.title);
   if (s.title) {
     // the app guesses the profile from the aircraft's title; picking another one saves it for this title
     const chosen = (s.assign || {})[s.title] || "", auto = s.autoProfile || {};
-    const sel = $("hSel"), opts = `<option value="">Automatic${auto.name ? " (" + esc(auto.name) + ")" : ""}</option>` + (s.profiles || []).filter((q) => !q.generic).map((q) => `<option value="${esc(q.id)}">${esc(q.name)}${q.official ? "" : q.user ? " (yours)" : ""}</option>`).join("");
+    const sel = $("hSel"), opts = `<option value="">${auto.name ? esc(pname(auto.name)) + " (automatic)" : "Choose a profile"}</option>` + (s.profiles || []).filter((q) => !q.generic).map((q) => `<option value="${esc(q.id)}">${esc(pname(q.name))}${q.user ? " (yours)" : ""}</option>`).join("");
     if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }
     if (document.activeElement !== sel) sel.value = chosen && (s.profiles || []).some((q) => q.id === chosen) ? chosen : "";
-    $("hHow").textContent = chosen ? "Your choice for this aircraft, remembered for next time" : "Picked automatically. Wrong? Choose the right one and it's remembered.";
+    sel.title = chosen ? "Your choice for this aircraft, remembered for next time" : "Picked automatically. Wrong? Choose the right one and it's remembered.";
   }
-  $("masterSw").classList.toggle("on", !s.master.off);
-  $("masterBtn").setAttribute("aria-pressed", s.master.off ? "false" : "true");
-  $("masterTxt").textContent = s.master.off ? "All effects paused" : "All effects on";
-  const playing = effects.filter((e) => s.states[e.section] === "playing").map((e) => e.name);
-  paint("fxPlaying", playing.length ? playing.slice(0, 8).map((n) => `<span class="pchip">${esc(n)}</span>`).join("") + (playing.length > 8 ? `<span class="pchip">+${playing.length - 8} more</span>` : "")
-    : `<span class="small muted">${sim.fresh ? "Nothing right now" : "Start a flight and effects show here"}</span>`);
-  paint("fxGroups", (s.groups || []).map((g) => `<div class="gitem ${fxSel === g.name && !s.settings.compact ? "sel" : ""}">
-      <button class="go" data-act="fxgroup" data-g="${esc(g.name)}"><span class="gdot ${g.off ? "off" : g.playing ? "on" : ""}"></span><strong style="font-weight:600">${esc(nice(g.name))}</strong></button>
-      <span class="st">${esc(groupStatus(g))}</span>
-      <button class="switch ${g.off ? "" : "on"}" data-act="group-off" data-g="${esc(g.name)}" aria-label="${esc(nice(g.name))} on or off" aria-pressed="${g.off ? "false" : "true"}"></button></div>`).join(""));
-  $("fxFoot").textContent = `v${s.version.replace(/^v/, "")} · ${s.settings.pkgModule && s.settings.pkgEffects ? "everything installed and working" : "effects not installed yet"}`;
-  if (s.settings.compact) return;
-  const g = (s.groups || []).find((x) => x.name === fxSel);
+  $("masterBtn").textContent = s.master.off ? "Turn effects back on" : "Turn all effects off";
+  const gs = gsort(s.groups || []);
+  if (fxSel && !gs.some((g) => g.name === fxSel)) fxSel = "";
+  paint("fxTabs", `<button data-act="fxgroup" data-g="" data-k="" class="${fxSel ? "" : "on"}" aria-pressed="${!fxSel}"><b>Everything</b><span>${s.master.off ? "Off" : Math.round(s.master.strength * 100) + "%"}</span></button>` + gs.map((g) => `<button data-act="fxgroup" data-g="${esc(g.name)}" data-k="${esc(g.name)}" class="${fxSel === g.name ? "on" : ""}" aria-pressed="${fxSel === g.name}"><b title="${esc(nice(g.name))}">${esc(GSHORT[g.name] || nice(g.name))}</b><span>${esc(groupStatus(g))}</span></button>`).join(""));
+  paint("fxGroups", gs.map((g) => `<div class="gitem"><button class="go" data-act="fxgroup" data-g="${esc(g.name)}"><b>${esc(nice(g.name))}</b><span>${esc(groupStatus(g))}</span></button>
+      <button class="switch ${g.off ? "" : "on"}" data-act="group-off" data-g="${esc(g.name)}" aria-label="${esc(nice(g.name))} on or off" aria-pressed="${!g.off}"></button></div>`).join(""));
+  const known = !p.generic;
+  drawScene("fxScene", {key: s.title ? (known ? planeKey() : "") : anyPlane(), tabs: "fxTabs", air: air ? (sim.agl > 2000 ? 2 : 1) : 0,
+    marks: gs.filter((g) => GAT[GKEY[g.name]]).map((g) => ({k: g.name, at: GAT[GKEY[g.name]], live: g.playing > 0 && !g.off, on: fxSel === g.name})),
+    show: gs.filter((g) => sim.fresh && g.playing && !g.off && !s.master.off && GKEY[g.name]).map((g) => GKEY[g.name])});
+  if (compact) return;
+  const g = gs.find((x) => x.name === fxSel);
   paint("fxMain", g ? groupHTML(g) : overviewHTML());
 }
+const tSeg = (k, opts) => `<div class="seg" data-test="${k}">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(S.tests[k]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
+const HUMID = [[-1, "As it is"], [1, "Always"], [0, "Never"]], RUNWAY = [["auto", "As it is"], ["wet", "Wet"], ["dry", "Dry"]];
 function overviewHTML() {
   const s = S, sim = s.sim, ms = s.master.strength, pr = ms === 0.6 ? "subtle" : ms === 1 ? "realistic" : ms === 1.5 ? "cinematic" : "";
   const segb = (v, t) => `<button data-act="preset" data-v="${v}" class="${pr === v ? "on" : ""}">${t}</button>`;
-  const tb = (k, v, t) => `<button data-v="${v}" class="${String(s.tests[k]) === String(v) ? "on" : ""}">${t}</button>`;
-  const st = (k, v, u) => `<div class="stat"><span class="k">${k}</span><span class="v">${v}${u ? `<small> ${u}</small>` : ""}</span></div>`;
-  const opts = [`<option value="">Automatic${s.manualProfile ? "" : " (" + esc((s.profile || {}).name || "") + ")"}</option>`]
-    .concat((s.profiles || []).map((p) => `<option value="${esc(p.id)}" ${s.manualProfile === p.id ? "selected" : ""}>${esc(p.name)}${p.user ? " (yours)" : p.official ? " (Whiskee official)" : ""}</option>`)).join("");
-  return `<div style="display:flex;flex-direction:column;gap:2px"><h1>Overview</h1><span class="muted">How strong everything is, and a way to see the effects without changing the weather. Pick a group on the left for its own settings.</span></div>
-  <div class="fxgrid">
-    <section class="sec"><h2>Style</h2>
-      <div class="seg">${segb("subtle", "Subtle")}${segb("realistic", "Realistic")}${segb("cinematic", "Cinematic")}</div>
-      <label class="field">Overall strength <span class="mono">${Math.round(ms * 100)}%</span>
-        <input type="range" min="0" max="200" step="5" value="${Math.round(ms * 100)}" data-act="master-strength" aria-label="Overall strength"></label>
-      <span class="small muted">Changes reach the sim within 2 seconds. No restart.</span></section>
-    <section class="sec"><h2>Try effects on the ground</h2>
-      <div class="field">Humid air<div class="seg" data-test="humid">${tb("humid", -1, "Auto")}${tb("humid", 1, "Always")}${tb("humid", 0, "Never")}</div></div>
-      <div class="field">Runway<div class="seg" data-test="runway">${tb("runway", "auto", "Auto")}${tb("runway", "wet", "Wet")}${tb("runway", "dry", "Dry")}</div></div>
-      <span class="small muted">Forgotten when the app closes.</span></section>
-    <section class="sec"><h2>Right now</h2>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${sim.fresh ? st("Speed", Math.round(sim.gs), "kt") + st("N1", Math.round(sim.n1), "%") + st("Runway water", Math.round(sim.water), "%") + st("Spray", sim.spray >= 0 ? Math.round(sim.spray) : "—", sim.spray >= 0 ? "%" : "")
-        : st("Speed", "—") + st("N1", "—") + st("Runway water", "—") + st("Spray", "—")}</div></section>
-    <section class="sec"><h2>Aircraft profile</h2>
-      <span class="small muted">${s.title ? "Loaded: " + esc(s.title) : "No aircraft loaded yet"}</span>
-      <label class="field">Profile<select data-act="profile" aria-label="Profile">${opts}</select></label>
-      <div class="row"><button class="btn small" data-act="newprofile">New profile for this aircraft</button><button class="btn small" data-act="view" data-v="profiles">All profiles</button></div></section>
-  </div>`;
+  const rd = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`, n = (v, u) => sim.fresh && v >= 0 ? Math.round(v) + u : "Waiting for the sim";
+  return `<div class="three">
+    <div class="col"><div class="big"><h2>Everything</h2><output>${Math.round(ms * 100)}%</output></div>
+      <input type="range" min="0" max="200" step="5" value="${Math.round(ms * 100)}" data-act="master-strength" aria-label="Overall strength">
+      <div class="scale"><span>None</span><span>As designed</span><span>Double</span></div>
+      <div class="seg">${segb("subtle", "Subtle")}${segb("realistic", "Realistic")}${segb("cinematic", "Cinematic")}</div></div>
+    <div class="col"><h2>Try it without the weather</h2><div class="field">Humid air${tSeg("humid", HUMID)}</div><div class="field">Runway${tSeg("runway", RUNWAY)}</div><span class="muted small">Goes back to normal when the app closes.</span></div>
+    <div class="col"><h2>Right now</h2><dl class="reads">${rd("Engine speed", n(sim.n1, "% N1"))}${rd("Runway water", n(sim.water, "%"))}${rd("Spray", n(sim.spray, "%"))}${rd("Playing", sim.fresh ? effects.filter((e) => s.states[e.section] === "playing").length + " now" : "Waiting for the sim")}</dl>
+      <div class="row" style="flex-wrap:wrap;margin-top:4px"><button class="btn" data-act="fxadv">Every setting</button>${s.title ? '<button class="btn" data-act="newprofile">New profile for this aircraft</button>' : ""}</div></div></div>`;
 }
 function groupHTML(g) {
-  const s = S;
-  const efx = effects.filter((e) => e.group === g.name && !e.marker);
-  const stt = (e) => { const st = s.states[e.section] || e.state; return !e.on ? "off" : st === "playing" ? "playing" : "ready"; };
-  let html = `<div class="row" style="align-items:center;gap:14px">
-      <div class="grow" style="display:flex;flex-direction:column;gap:2px"><h1>${esc(nice(g.name))}</h1><span class="muted">${esc(GNOTE[g.name] || "")}</span></div>
-      <span class="tagp ${g.playing && !g.off ? "on" : ""}">${esc(groupStatus(g))}</span>
-      <button class="switch ${g.off ? "" : "on"}" data-act="group-off" data-g="${esc(g.name)}" aria-label="${esc(nice(g.name))} on or off" aria-pressed="${g.off ? "false" : "true"}"></button></div>
-    <div class="fxgrid">
-      <section class="sec"><h2>Strength</h2>
-        <label class="field">How strong this group is <span class="mono">${Math.round(g.strength * 100)}%</span>
-          <input type="range" min="0" max="200" step="5" value="${Math.round(g.strength * 100)}" data-act="group-strength" data-g="${esc(g.name)}" aria-label="${esc(nice(g.name))} strength"></label></section>`;
-  if (g.name === "WINTER") html += wingSections(s.wing || {});
-  html += `</div>
-    <section class="sec"><div class="row"><h2 class="grow">Effects in this group</h2><a href="#" data-act="fxadv" data-sec="${esc((efx[0] || {}).section || "")}">Fine-tune in Advanced →</a></div>
-      <div class="efxl">${efx.map((e) => `<label><input type="checkbox" data-act="efx-on" data-sec="${esc(e.section)}" ${e.on ? "checked" : ""}><span style="display:flex;flex-direction:column"><span>${esc(e.name)}</span><span class="s">${stt(e)}</span></span></label>`).join("") || '<span class="muted">Loading…</span>'}</div></section>`;
-  return html;
+  const s = S, k = GKEY[g.name], efx = effects.filter((e) => e.group === g.name && !e.marker), st = (e) => !e.on ? "Off" : (s.states[e.section] || e.state) === "playing" ? "Playing" : "Ready";
+  const test = k === "rain" ? `<div class="field">Try it: runway${tSeg("runway", RUNWAY)}</div>` : k === "vortex" || k === "engines" ? `<div class="field">Try it: humid air${tSeg("humid", HUMID)}</div>` : "";
+  const line = (f) => {
+    const on = f.es.filter((e) => e.on).length, sts = f.es.map(st), now = sts.includes("Playing") ? "Playing" : on ? "Ready" : "Off";
+    return `<label><input type="checkbox" data-act="efx-on" data-sec="${esc(f.es.map((e) => e.section).join(" "))}" ${on ? "checked" : ""}><span class="grow">${esc(f.name)}${f.es.length > 1 && on && on < f.es.length ? ` <span class="s">(${on} of ${f.es.length})</span>` : ""}</span><span class="s ${now === "Playing" ? "play" : ""}">${now}</span></label>`;
+  };
+  return `<div class="two"><div class="col"><div class="big"><h2>${esc(nice(g.name))}</h2><output>${Math.round(g.strength * 100)}%</output></div>
+      <input type="range" min="0" max="200" step="5" value="${Math.round(g.strength * 100)}" data-act="group-strength" data-g="${esc(g.name)}" aria-label="${esc(nice(g.name))} strength">
+      <div class="scale"><span>None</span><span>As designed</span><span>Double</span></div>${test}
+      <div class="row" style="flex-wrap:wrap"><button class="btn" data-act="group-off" data-g="${esc(g.name)}">${g.off ? "Turn on" : "Turn off"}</button><button class="btn" data-act="fxadv" data-sec="${esc((efx[0] || {}).section || "")}">Fine-tune</button></div></div>
+    <div class="col"><span class="muted">${esc(GNOTE[g.name] || "")}</span><div class="efxl">${families(efx).map(line).join("") || '<span class="muted">Loading…</span>'}</div></div></div>${g.name === "WINTER" ? `<div class="wing">${wingSections(s.wing || {})}</div>` : ""}`;
 }
-
 
 function renderSettings() {
   const s = S;
@@ -938,11 +936,10 @@ function renderSettings() {
   $("sTop").checked = s.settings.onTop;
   $("sUpd").checked = s.settings.autoUpdate;
   const u = s.update || {};
-  $("verLine").textContent = `App ${s.version} · effects ${s.settings.pkgEffects || "not installed"} · module ${s.settings.pkgModule || "not installed"}` +
-    (u.latest ? ` · latest ${u.latest}` : "") + (u.error ? ` · update check: ${u.error}` : "");
+  paint("verLine", [["App", s.version.replace(/^v/, "") + (s.settings.edition === "dev" ? ", personal build" : "")], ["Effects", s.settings.pkgEffects || "Not installed"], ["Module", s.settings.pkgModule || "Not installed"], ["Latest", u.latest], ["Update check", u.error]].filter((x) => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join(""));
   const mem = Object.entries(s.assign || {});
   const pn = (id) => ((s.profiles || []).find((p) => p.id === id) || {}).name || id;
-  paint("memList", mem.length ? mem.map(([t, id]) => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="grow" style="display:flex;flex-direction:column"><strong style="font-size:13px">${esc(t)}</strong><span class="small muted">→ ${esc(pn(id))}</span></span><button class="btn small" data-act="forget" data-t="${esc(t)}">Forget</button></div>`).join("") : '<div class="small muted">Nothing yet: every aircraft is matched automatically.</div>');
+  paint("memList", mem.length ? mem.map(([t, id]) => `<div class="row lxrow"><span class="grow"><strong>${esc(t)}</strong> uses ${esc(pname(pn(id)))}</span><button class="btn small" data-act="forget" data-t="${esc(t)}">Forget</button></div>`).join("") : '<span class="muted">None. Every aircraft is matched automatically.</span>');
   $("pubBox").classList.toggle("hidden", !s.devMode);
   if (s.devMode) {
     const sel = $("pubProf"), ap = s.profile || {}, firstOff = ((s.profiles || []).find((p) => p.official) || {}).id;
@@ -968,41 +965,12 @@ function wingSections(w) {
       <input type="range" min="${lo}" max="${hi}" step="${step}" value="${v}" data-act="wing-val" data-k="${k}" data-mul="${mul}" data-unit="${unit}" aria-label="${esc(label)}"></label>`;
   }).join("");
   const head = (t, k) => `<div class="row"><h2 class="grow">${t}</h2><button class="switch ${on(k) ? "on" : ""}" data-act="wing-on" data-k="${k}" aria-label="${t} on or off" aria-pressed="${on(k)}"></button></div>`;
-  return `<section class="sec">${head("Frost on the wings", "frost_object")}<span class="small muted">When parked below 0°C with no snow falling.</span>${sliders(WING_FROST)}</section>
-    <section class="sec">${head("Snow on the wings", "snow_object")}<span class="small muted">When parked in falling snow below +3°C.</span>${sliders(WING_SNOW)}</section>
+  return `<section class="sec">${head("Frost on the wings", "frost_object")}<span class="muted">When parked below 0°C with no snow falling.</span>${sliders(WING_FROST)}</section>
+    <section class="sec">${head("Snow on the wings", "snow_object")}<span class="muted">When parked in falling snow below +3°C.</span>${sliders(WING_SNOW)}</section>
     <section class="sec"><h2>When you start moving</h2><span class="small muted">Snow, frost and fluid fade away gently; nothing blows off.</span>${sliders(WING_MOVE)}</section>
     <section class="sec">${head("GSX de-icing", "deice_object")}<span class="small muted">De-icing turns the snow or frost into fluid on the wing.</span>${sliders(WING_DEICE)}</section>`;
 }
 
-// Top-down silhouettes of the A320 family to scale (metres): same wing and tail, different fuselage lengths.
-function planSVG(type, fill, extra) {
-  const L = {A319: 33.84, A320: 37.57, A321: 44.51}[type] || 37.57;
-  const wingLE = {A319: 12.9, A320: 14.6, A321: 18.3}[type] || 14.6; // wing root leading edge, from the nose
-  const R = 1.98, W = 18.2, pad = 1;
-  const X = (x) => (W + x).toFixed(2), Y = (y) => (y + pad).toFixed(2);
-  const half = (s) => [[0, 0], [s * 0.9, 0.6], [s * 1.55, 1.7], [s * 1.9, 3.2], [s * R, 5.2]];
-  const f = [];
-  // fuselage right side, nose to tail, then left side back up
-  const right = [...half(1), [R, L - 9], [1.6, L - 5], [0.9, L - 2], [0.35, L - 0.2], [0, L]];
-  const fus = right.map(([x, y]) => X(x) + " " + Y(y)).join(" L ") + " L " + right.slice().reverse().slice(1).map(([x, y]) => X(-x) + " " + Y(y)).join(" L ");
-  f.push("M " + fus + " Z");
-  const wing = (s) => {
-    const rootTE = wingLE + 7.0, kinkX = 6.3 * s, kinkLE = wingLE + 2.9, kinkTE = wingLE + 6.6;
-    const tipX = 16.9 * s, tipLE = wingLE + 8.5, tipTE = wingLE + 10.0;
-    return `M ${X(R * s)} ${Y(wingLE)} L ${X(kinkX)} ${Y(kinkLE)} L ${X(tipX)} ${Y(tipLE)} L ${X(17.6 * s)} ${Y(tipLE + 0.3)} L ${X(17.6 * s)} ${Y(tipTE)} L ${X(tipX)} ${Y(tipTE)} L ${X(kinkX)} ${Y(kinkTE)} L ${X(R * s)} ${Y(rootTE)} Z`;
-  };
-  f.push(wing(1), wing(-1));
-  const nac = (s) => { const x = 5.75 * s, le = wingLE + 2.9 * (5.75 - R) / (6.3 - R), y0 = le - 3.0, y1 = le + 1.4, w = 1.1;
-    return `M ${X(x - w)} ${Y(y0 + 0.3)} Q ${X(x)} ${Y(y0 - 0.4)} ${X(x + w)} ${Y(y0 + 0.3)} L ${X(x + w * 0.8)} ${Y(y1)} L ${X(x - w * 0.8)} ${Y(y1)} Z`; };
-  f.push(nac(1), nac(-1));
-  const stab = (s) => { const r0 = L - 8.2, tip = 6.3 * s;
-    return `M ${X(0.9 * s)} ${Y(r0)} L ${X(tip)} ${Y(r0 + 3.6)} L ${X(tip)} ${Y(r0 + 5.0)} L ${X(0.7 * s)} ${Y(r0 + 6.2)} Z`; };
-  f.push(stab(1), stab(-1));
-  const vb = `0 0 ${2 * W} ${L + 2 * pad}`;
-  return `<svg viewBox="${vb}" aria-hidden="true" ${extra || ""}><g fill="${fill}">${f.map((d) => `<path d="${d}"/>`).join("")}</g></svg>`;
-}
-
-const planType = (p) => ((p && p.type) || "").replace("Fenix ", "") || "A320";
 let prevView = "fx";   // where Settings' Back button returns to
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && view === "settings" && !document.querySelector("dialog[open]")) post("/api/settings", {view: prevView || "fx"});
@@ -1029,19 +997,19 @@ function renderAdv() {
   const q = $("search").value.trim().toLowerCase();
   const groups = {};
   for (const e of effects) {
-    if (q && !e.name.toLowerCase().includes(q)) continue;
+    if (q && !(e.name + " " + ename(e.name)).toLowerCase().includes(q)) continue;
     (groups[e.group] = groups[e.group] || []).push(e);
   }
   let html = "";
   for (const g in groups) {
-    html += `<div class="label" style="padding:6px 8px 2px">${esc(nice(g))}</div>`;
+    html += `<div class="label" style="padding:12px 9px 3px">${esc(nice(g))}</div>`;
     for (const e of groups[g]) {
       const st = s.states[e.section] || e.state;
-      html += `<button class="item ${sel === e.section ? "sel" : ""}" data-act="pick" data-sec="${esc(e.section)}"><span class="dot ${st}"></span><span class="grow">${esc(e.name)}</span>${e.tweaked ? '<span class="tw">●</span>' : ""}<span class="st">${st}</span></button>`;
+      html += `<button class="item ${sel === e.section ? "sel" : ""}" data-act="pick" data-sec="${esc(e.section)}"><span class="dot ${st}"></span><span class="grow">${esc(ename(e.name))}</span>${e.tweaked ? '<span class="tw">changed</span>' : ""}</button>`;
     }
   }
   paint("list", html);
-  const playing = effects.filter((e) => s.states[e.section] === "playing").map((e) => `<div class="row"><span class="dot playing"></span>${esc(e.name)}</div>`);
+  const playing = effects.filter((e) => s.states[e.section] === "playing").map((e) => `<div class="row"><span class="dot playing"></span>${esc(ename(e.name))}</div>`);
   paint("playing", playing.join("") || `<span class="muted">Nothing right now${s.sim.fresh ? "" : " (sim not running)"}</span>`);
   paint("events", (s.sim.events || []).slice(-12).reverse().map((x) => `<div>${esc(x)}</div>`).join(""));
   paint("soloLine", s.tests.solo ? `Solo: <strong>${esc(s.tests.solo.replace("effect.", ""))}</strong> <button class="btn small" data-act="unsolo">Stop solo</button>` : "");
@@ -1065,12 +1033,12 @@ const tailMul = (v) => { const m = String(v).match(/^(.*\s)(-?\d*\.?\d+)\s+\*\s*
 
 function renderDetail() {
   const e = effects.find((x) => x.section === sel);
-  if (!e) { paint("detail", `<div class="muted">Pick an effect on the left. A gold dot marks effects you've changed.</div>`); return; }
+  if (!e) { paint("detail", `<div class="muted">Pick an effect on the left. </div>`); return; }
   const st = S.states[e.section] || e.state;
   let html = `<div class="row" style="flex-wrap:wrap;align-items:flex-start">
       <div class="grow" style="display:flex;flex-direction:column;gap:4px">
-        <div class="small muted">${esc(nice(e.group))} · <span class="dot ${st}" style="display:inline-block"></span> ${st}</div>
-        <div style="font-size:24px;font-weight:700">${esc(e.name)}</div>
+        <h1>${esc(ename(e.name))}</h1>
+        <div class="muted"><span class="dot ${st}"></span> ${st.charAt(0).toUpperCase() + st.slice(1)}. In the settings file it's <span style="user-select:all">${esc(e.name)}</span></div>
         <div class="muted" style="max-width:720px">${esc(e.note)}</div>
       </div>
       <div class="row">
@@ -1143,7 +1111,7 @@ document.addEventListener("click", (ev) => {
     case "ontop": post("/api/settings", {onTop: !S.settings.onTop}); break;
     case "compact": post("/api/settings", {compact: !S.settings.compact}); break;
     case "fxgroup": fxSel = t.dataset.g || ""; if (S.settings.compact) post("/api/settings", {compact: false, view: "fx"}); else if (view !== "fx") post("/api/settings", {view: "fx"}); else render(); break;
-    case "fxadv": ev.preventDefault(); if (sec) sel = sec; post("/api/settings", {view: "advanced"}); break;
+    case "fxadv": ev.preventDefault(); if (sec) sel = sec.split(" ")[0]; post("/api/settings", {view: "advanced"}); break;
     case "terms-accept": if ($("termsChk").checked) post("/api/settings", {acceptTerms: true}); break;
     case "terms-quit": api("/api/quit", {}); break;
     case "leave-test": post("/api/tests", Object.assign({}, S.tests, {testMode: false})); break;
@@ -1177,9 +1145,9 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("input", (ev) => {
   const t = ev.target, a = t.dataset && t.dataset.act;
   if (t.id === "search") { renderAdv(); return; }
-  if (a === "master-strength") { t.previousElementSibling.textContent = t.value + "%"; throttle("m", () => post("/api/group", {Name: "*", Strength: t.value / 100})); }
+  if (a === "master-strength") { t.previousElementSibling.querySelector("output").textContent = t.value + "%"; throttle("m", () => post("/api/group", {Name: "*", Strength: t.value / 100})); }
   else if (a === "wing-val") { t.previousElementSibling.textContent = t.value + " " + t.dataset.unit; const v = +t.value / +t.dataset.mul; throttle("w" + t.dataset.k, () => post("/api/set", {Section: "", Key: t.dataset.k, Value: String(Math.round(v * 1000) / 1000)})); }
-  else if (a === "group-strength") { t.previousElementSibling.textContent = t.value + "%"; throttle("g" + t.dataset.g, () => post("/api/group", {Name: t.dataset.g, Strength: t.value / 100})); }
+  else if (a === "group-strength") { t.previousElementSibling.querySelector("output").textContent = t.value + "%"; throttle("g" + t.dataset.g, () => post("/api/group", {Name: t.dataset.g, Strength: t.value / 100})); }
   else if (a === "dial") { const v = +t.value; t.closest(".dial").querySelector(".top .mono").textContent = v; throttle(t.dataset.sec + t.dataset.k, () => setDial(t.dataset.sec, "param:" + t.dataset.k, v)); }
   else if (a === "mul") { const v = (+t.value).toPrecision(3); throttle(t.dataset.sec + t.dataset.k, () => setDial(t.dataset.sec, "param:" + t.dataset.k, t.dataset.head + v + " *")); }
 });
@@ -1191,7 +1159,7 @@ document.addEventListener("change", (ev) => {
     return;
   }
   if (t.id === "termsChk") { $("termsOk").disabled = !t.checked; return; }
-  if (a === "efx-on") { setDial(t.dataset.sec, "on", t.checked ? "1" : "0"); return; }
+  if (a === "efx-on") { (async (secs, v) => { for (const x of secs) await api("/api/set", {Section: x, Key: "on", Value: v}); refresh(true); })(t.dataset.sec.split(" "), t.checked ? "1" : "0"); return; }
   if (a === "expr") setDial(t.dataset.sec, "param:" + t.dataset.k, t.value);
   else if (a === "field") setDial(t.dataset.sec, t.dataset.k, t.value);
   else if (a === "profile") post("/api/profile", {Manual: t.value});
@@ -1211,6 +1179,7 @@ async function loadProfiles(force) {
   const n = ++pAsk, got = await api("/api/profiles" + (pSel ? "?id=" + encodeURIComponent(pSel) : ""));
   if (n !== pAsk) return; // a newer request is on its way: this answer is already out of date
   P = got;
+  for (const l of [P.points, P.testPoints]) for (const q of l || []) q.label = q.label.replace(/ · /g, ", ");
   if (!pSel && P.selected) pSel = P.selected;
 }
 // the points the test panel shows and moves: always those of the profile in use, as its dots are the ones in the sim
@@ -1224,28 +1193,29 @@ function renderProfiles() {
 function drawProfiles() {
   const sel = P.profiles.find((p) => p.id === pSel) || {};
   const pitem = (p) => `<button class="pitem ${p.id === pSel ? "sel" : ""} ${p.official ? "off" : ""}" data-act="ppick" data-id="${esc(p.id)}">
-    <span class="n">${esc(p.name.replace(/^Fenix A3\d\d · /, ""))}${p.isDefault ? ' <span title="Default for the ' + esc(p.type || "") + '" style="color:#D9B04A">★</span>' : ""}${p.active ? '<span class="tag">IN USE</span>' : ""}${p.changed ? '<span class="tag alt">EDITED</span>' : ""}${p.check ? '<span class="tag alt">CHECK POSITIONS</span>' : ""}</span>
-    <span class="small muted">${p.official ? '<span title="Read-only: make your own copy to change it" aria-label="Read-only">🔒</span> Tuned by Whiskee' + (p.version ? " · v" + esc(p.version) : "") : p.user ? (p.importedFrom ? "Imported from " + esc(p.importedFrom) : p.basedOn ? "From " + esc(p.basedOn.replace(/ \(Whiskee official.*\)$/, "")) : "Yours") : p.generic ? "Fallback for anything unknown" : "Shipped (a best guess)"}</span></button>`;
+    <span class="n">${esc(pname(p.name.replace(/^Fenix A3\d\d · /, "")))}${p.isDefault ? '<span class="tag alt">Default</span>' : ""}${p.active ? '<span class="tag">In use</span>' : ""}${p.changed ? '<span class="tag alt">Edited</span>' : ""}${p.check ? '<span class="tag alt">Check positions</span>' : ""}</span>
+    <span class="small muted">${p.official ? "Official" + (p.version ? ", version " + esc(p.version) : "") : p.user ? (p.importedFrom ? "Imported from " + esc(p.importedFrom) : p.basedOn ? "From " + esc(p.basedOn.replace(/ \(Whiskee official.*\)$/, "")) : "Yours") : p.generic ? "Fallback for anything unknown" : "Shipped (a best guess)"}</span></button>`;
   const shown = P.profiles.filter((p) => !p.generic);
   if (!shown.some((p) => p.id === pSel)) pSel = ((shown.find((p) => p.active) || shown[0]) || {}).id || "";
-  const types = [...new Set(shown.map((p) => p.type || "Other"))].sort().reverse();
-  const sec = (title) => `<div class="psec"><span class="label">${esc(title)}</span><span class="grow" style="height:1px;background:var(--line)"></span></div>`;
+  const types = [...new Set(shown.map((p) => p.type || "Other"))].sort(), mine = (shown.find((p) => p.active) || {}).type;
+  if (mine) types.sort((a, b) => (b === mine) - (a === mine)); // the aircraft you're flying first
+  const sec = (title) => { const d = (shown.find((p) => (p.type || "Other") === title && p.drawing) || {}).drawing; const D = d && PLANES && PLANES[d], one = shown.filter((p) => (p.type || "Other") === title).length === 1;
+    return `<div class="psec">${D ? `<img style="width:${Math.round(D.L * 3.4)}px" data-pl="${d}-side" alt="" draggable="false">` : ""}${one && D ? "" : esc(title)}</div>`; }; // all at one scale, so a 777 is bigger than an A319
   paint("plist", types.map((ty) => sec(ty) + shown.filter((p) => (p.type || "Other") === ty).sort((a, b) => (b.official - a.official) || a.name.localeCompare(b.name)).map(pitem).join("")).join("") +
     '<div class="small muted" style="padding:10px 6px">Effects only play on the aircraft listed here, and on any you make a profile for. More to come.</div>');
-  $("pname").textContent = sel.name || "";
+  $("pname").textContent = pname(sel.name);
+  $("pPlane").dataset.pl = sel.drawing ? sel.drawing + "-side" : ""; fillPlanes();
   const ro = sel.official && !(S && S.devMode);
-  $("phead").classList.toggle("wkcard", !!sel.official);
   const pd = document.querySelector('[data-act="pdup"]');
   pd.textContent = sel.official ? "Make a copy to edit" : "Duplicate"; pd.classList.toggle("ok", !!sel.official);
   const db = $("pDefBtn"); db.classList.toggle("hidden", !sel.type || !!sel.hidden);
-  db.textContent = sel.isDefault ? "★ Default for " + (sel.type || "").replace("Fenix ", "") : "☆ Make default for " + (sel.type || "").replace("Fenix ", "");
+  db.textContent = sel.isDefault ? "Default for " + (sel.type || "").replace("Fenix ", "") : "Make default for " + (sel.type || "").replace("Fenix ", "");
   db.classList.toggle("ok", !!sel.isDefault); db.title = "Use this profile for every " + (sel.type || "") + " you haven't chosen one for";
   document.querySelectorAll("#pacts .own").forEach((e) => e.classList.toggle("hidden", !sel.user));
   paint("pcheck", sel.check ? `<div class="banner" style="margin:0"><span class="grow"><strong>Positions not checked yet.</strong> ${sel.active ? "Go through them with the test dots before relying on them." : "Load an aircraft that uses this profile, then go through them with the test dots."}</span>${sel.active ? '<button class="btn small ok" data-act="pcheckdots">Check with test dots</button>' : ""}<button class="btn small" data-act="pchecked">Mark as checked</button></div>` : "");
-  paint("pnotes", (sel.official || sel.importedFrom) && (sel.notes || []).length ? `<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px"><strong style="font-size:14px">${sel.official ? "Whiskee's notes" : "Notes"}</strong>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">${sel.notes.map((n) => { const k = n.indexOf(":"); return `<div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:3px">${k > 0 ? `<strong style="font-size:13px">${esc(n.slice(0, k))}</strong><span class="small muted" style="line-height:1.45">${esc(n.slice(k + 1).trim())}</span>` : `<span class="small" style="line-height:1.45">${esc(n)}</span>`}</div>`; }).join("")}</div></div>` : "");
-  if (sel.official) $("pkind").innerHTML = `<span class="row" style="gap:6px"><span class="seal" aria-hidden="true">✓</span><span class="wk" style="font-size:13px">Whiskee official</span><span class="muted">${sel.version ? "· v" + esc(sel.version) + " " : ""}· ${ro ? "read-only: make your own copy to move anything. Updates arrive with the app." : "developer mode: you can edit it"}</span></span>`;
-  else $("pkind").textContent = sel.hidden ? "Not shown anywhere else. Switch a filter off or remove it to bring them back" : sel.user ? "Your profile" + (sel.importedFrom ? " · imported from " + sel.importedFrom : sel.basedOn ? " · from " + sel.basedOn : "") : sel.generic ? "Used for any aircraft without its own profile" : "Shipped profile · your changes are kept separately and survive updates";
+  paint("pnotes", (sel.official || sel.importedFrom) && (sel.notes || []).length ? `<div class="notesl">${sel.notes.map((n) => { const k = n.indexOf(":"); return `<div>${k > 0 ? `<strong>${esc(n.slice(0, k))}</strong><span class="muted">${esc(n.slice(k + 1).trim())}</span>` : esc(n)}</div>`; }).join("")}</div>` : "");
+  if (sel.official) $("pkind").textContent = "Whiskee official" + (sel.version ? ", version " + sel.version : "") + (ro ? ". To move anything, make your own copy." : ". Developer mode: you can edit it.");
+  else $("pkind").textContent = sel.hidden ? "Not shown anywhere else. Switch a filter off or remove it to bring them back" : sel.user ? "Your profile" + (sel.importedFrom ? ", imported from " + sel.importedFrom : sel.basedOn ? ", from " + sel.basedOn : "") : sel.generic ? "Used for any aircraft without its own profile" : "Shipped profile. Your changes are kept separately and survive updates";
   $("presetProfBtn").disabled = !sel.changed;
   document.querySelectorAll('[data-act="pdup"],[data-act="preset-prof"],#psub').forEach((e) => e.classList.toggle("hidden", !!sel.hidden));
   document.querySelectorAll("#psub button").forEach((b) => b.classList.toggle("on", b.dataset.v === pSub));
@@ -1257,10 +1227,10 @@ function drawProfiles() {
 function drawFeatures(sel) {
   const ro = sel.official && !(S && S.devMode);
   const fs = P.features || [];
-  paint("pbody", `<div class="card" style="display:flex;flex-direction:column;gap:2px">
-    <div class="small muted" style="margin-bottom:6px">What this aircraft has. Switch off anything it doesn't, and those effects never play for it.${ro ? " This official profile is read-only: make your own copy to change it." : ""}</div>
+  paint("pbody", `<div>
+    <div class="muted" style="margin-bottom:10px">What this aircraft has. Switch off anything it doesn't, and those effects never play for it.${ro ? " This official profile is read-only: make your own copy to change it." : ""}</div>
     ${fs.map((f) => `<div class="row" style="padding:10px 0;border-top:1px solid var(--line);align-items:flex-start;gap:14px">
-      <div class="grow" style="display:flex;flex-direction:column;gap:3px"><strong style="font-size:14px">${esc(f.label)}</strong><span class="small muted" style="line-height:1.45">${esc(f.hint)}</span></div>
+      <div class="grow" style="display:flex;flex-direction:column;gap:3px"><strong>${esc(f.label)}</strong><span class="muted">${esc(f.hint)}</span></div>
       <button class="switch ${f.on ? "on" : ""}" data-act="pfeature" data-id="${esc(f.id)}" data-on="${f.on ? 0 : 1}" ${ro ? "disabled" : ""} aria-label="${esc(f.label)} on or off" aria-pressed="${f.on}"></button></div>`).join("") || '<div class="muted">Nothing to switch for this profile.</div>'}
   </div>`);
 }
@@ -1268,7 +1238,7 @@ function drawPositions(sel) {
   const pts = P.points || [];
   const ro = sel.official && !(S && S.devMode);
   const cell = (pt, i) => `<input type="number" step="0.01" value="${pt.value[i]}" ${pt.editable[i] && !ro ? "" : "disabled"} data-act="pset" data-id="${pt.id}" data-axis="${i}" aria-label="${esc(pt.label)} ${AX[i]}">`;
-  let html = `<div class="card"><div class="ptab label" style="border-bottom:1px solid var(--line)"><span>Position (m)</span><span style="text-align:right">Side</span><span style="text-align:right">Up</span><span style="text-align:right">Fwd</span><span></span></div>`;
+  let html = `<div class="card"><div class="ptab label"><span>Position (m)</span><span style="text-align:right">Side</span><span style="text-align:right">Up</span><span style="text-align:right">Fwd</span><span></span></div>`;
   let g = "";
   for (const pt of pts) {
     if (pt.group !== g) { g = pt.group; html += `<div class="label" style="padding:10px 0 2px">${esc(g)}</div>`; }
@@ -1285,9 +1255,6 @@ const FRONT = {engine_centre:[400,190], engine_top:[400,156], engine_bottom:[400
   // wing points are drawn on the left wing (the effects are mirrored on both) so they don't crowd the engine
   wingtip_top:[40,58], wingtip_bottom:[46,112], le_outer:[92,82], le_inner:[188,98], flap_end:[16,150], flap_2:[16,170], flap_3:[16,190], flap_4:[16,210], flap_5:[16,230]};
 const SIDE = {intake_lip:[205,150,1], engine_centre:[252,150], nozzle:[300,150], engine_top:[252,132], engine_bottom:[252,168], nose_gear:[110,200,1], main_gear:[330,200], flap_end:[386,104], flap_2:[396,110], flap_3:[406,116], flap_4:[416,122], flap_5:[426,128], le_inner:[292,112], le_outer:[352,104], strake_in:[226,136], strake_out:[232,141,1], apu:[540,62,1], pylon_top:[268,112]};
-// our own drawings of the aircraft (from published dimensions), with the dots where they really are
-let PLANES = null;
-fetch("/planes/index.json").then((r) => r.json()).then((j) => { PLANES = j; if (P) drawProfiles(); }).catch(() => {});
 function planeViewsHTML(key) {
   // shows only the point picked in the list, where it belongs on the real aircraft (not where the profile has it now)
   const D = PLANES && PLANES[key], t = P.tests || {}, pts = testPoints();
@@ -1309,10 +1276,10 @@ function planeViewsHTML(key) {
       const [x, y] = proj[name](at);
       dot = `<span class="pdot sel ${x > 0.62 ? "l" : ""}" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%"><span>${esc(sel.label)}</span></span>`;
     }
-    return `<div class="dg plane"><img src="/planes/${key}-${name}.svg" alt="" draggable="false">${dot}</div>`;
+    return `<div class="dg plane"><img data-pl="${key}-${name}" alt="" draggable="false">${dot}</div>`;
   };
   const head = sel ? (at ? `Where “${esc(sel.label)}” belongs` : `“${esc(sel.label)}” isn't on this aircraft`) : "Pick a point in the list to see where it belongs";
-  return `<div class="card"><div class="label">Side · ${head}</div>${view("side")}</div>
+  return `<div class="card"><div class="label">${head}</div>${view("side")}</div>
     <div class="planes2"><div class="card"><div class="label">Head-on</div>${view("front")}</div><div class="card"><div class="label">From above</div>${view("top")}</div></div>`;
 }
 function testViewHTML(sel) {
@@ -1337,7 +1304,7 @@ function testViewHTML(sel) {
     <rect x="205" y="132" width="95" height="36" rx="17" stroke-width="2"/><line x1="268" y1="112" x2="268" y2="132" stroke-width="3"/><line x1="110" y1="124" x2="110" y2="200" stroke-width="3"/><line x1="330" y1="124" x2="330" y2="200" stroke-width="3"/></svg>${dots(SIDE, true)}</div>`;
   let html = "";
   if (sel.id && !sel.active) html += `<div class="banner" style="margin:0">Test mode shows the profile in use (${esc(profName((P.profiles.find((p) => p.active) || {}).id))}). Load an aircraft that uses “${esc(sel.name)}” to check its dots.</div>`;
-  html += `<div class="card"><div class="label">Head-on · tap a dot to pick it</div>${front}</div><div class="card"><div class="label">Side · hover a dot for its name</div>${side}</div>`;
+  html += `<div class="card"><div class="label">Head-on. Tap a dot to pick it</div>${front}</div><div class="card"><div class="label">Side. Hover over a dot for its name</div>${side}</div>`;
   return html;
 }
 function drawTestPanel(sel) {
@@ -1352,17 +1319,17 @@ function drawTestPanel(sel) {
   const ax = ro ? [false, false, false] : pt.editable;
   const b = (lab, a, d, aria) => `<button data-act="nudge" data-axis="${a}" data-dir="${d}" aria-label="${aria}" ${ax[a] ? "" : "disabled"}>${lab}</button>`;
   const steps = [0.01, 0.05, 0.1, 0.5].map((v) => `<button data-act="pstep" data-v="${v}" class="${v === pStep ? "on" : ""}">${Math.round(v * 100)} cm</button>`).join("");
-  paint("testPanel", `<div class="card grp" style="padding:14px">
-      <span class="small muted">Step ${i + 1} of ${pts.length} · moving${sel.active ? "" : " in " + esc(ap.name || "the profile in use")}</span><strong style="font-size:17px">${esc(pt.label)}</strong>
+  paint("testPanel", `<div class="grp">
+      <span class="small muted">Step ${i + 1} of ${pts.length}, moving${sel.active ? "" : " in " + esc(ap.name || "the profile in use")}</span><h2>${esc(pt.label)}</h2>
       <span class="small muted" style="line-height:1.5">${esc(pt.hint)}</span>
       <div class="row" style="align-items:center"><div class="nud"><span></span>${b("↑", 1, 1, "Up")}<span></span>${b(pt.outSign ? "In" : "←", 0, -1, "In")}<span class="c"></span>${b(pt.outSign ? "Out" : "→", 0, 1, "Out")}<span></span>${b("↓", 1, -1, "Down")}<span></span></div>
         <div style="display:flex;flex-direction:column;gap:4px"><button class="btn small" data-act="nudge" data-axis="2" data-dir="1" ${ax[2] ? "" : "disabled"}>Fwd</button><button class="btn small" data-act="nudge" data-axis="2" data-dir="-1" ${ax[2] ? "" : "disabled"}>Back</button></div></div>
       <div class="seg">${steps}</div>
-      <span class="mono small">side ${pt.value[0]} · up ${pt.value[1]} · fwd ${pt.value[2]}</span>
-      ${ro ? `<div class="small" style="line-height:1.5">${esc(ap.name)} is one of <span class="wk">Whiskee</span>'s official profiles, so its dots are locked. <button class="btn small ok" data-act="pdup" data-id="${esc(ap.id)}">Make my own copy</button></div>` : `<span class="small muted">Keys: arrows, PgUp/PgDn fore and aft, Shift for 5× steps. Saved as you go.</span>`}
-      <div class="row"><button class="btn" data-act="pprev" ${i === 0 ? "disabled" : ""}>Back</button><button class="btn ok grow" data-act="pnext">${i === pts.length - 1 ? "Finish" : "Looks right · next"}</button></div>
+      <span class="mono small">Side ${pt.value[0]}, up ${pt.value[1]}, forward ${pt.value[2]}</span>
+      ${ro ? `<div class="small" style="line-height:1.5">${esc(ap.name)} is one of Whiskee's official profiles, so its dots are locked. <button class="btn small ok" data-act="pdup" data-id="${esc(ap.id)}">Make my own copy</button></div>` : `<span class="small muted">Keys: arrows, PgUp/PgDn fore and aft, Shift for 5× steps. Saved as you go.</span>`}
+      <div class="row"><button class="btn" data-act="pprev" ${i === 0 ? "disabled" : ""}>Back</button><button class="btn ok grow" data-act="pnext">${i === pts.length - 1 ? "Finish" : "Looks right, next"}</button></div>
     </div>
-    <div class="steps">${pts.map((p, k) => `<button data-act="ppoint" data-id="${p.id}"><span class="b ${k < i ? "done" : k === i ? "cur" : ""}">${k < i ? "✓" : k + 1}</span><span style="${k === i ? "font-weight:800" : ""}">${esc(p.label)}</span></button>`).join("")}</div>`);
+    <div class="steps">${pts.map((p, k) => `<button data-act="ppoint" data-id="${p.id}"><span class="b ${k < i ? "done" : k === i ? "cur" : ""}">${k < i ? "✓" : k + 1}</span><span style="${k === i ? "font-weight:700" : ""}">${esc(p.label)}</span></button>`).join("")}</div>`);
 }
 async function nudge(axis, dir) {
   const pt = testPoint();
@@ -1488,7 +1455,7 @@ function saveFile(name, text) {
 }
 function exportDialog() {
   const p = selProfile();
-  shDialog("Export profile", `<span class="muted">Saves one file you can share, with your position moves and the effect changes you've made in Advanced.</span>
+  shDialog("Export profile", `<span class="muted">Saves one file you can share, with your position moves and the effect changes you've made in Every setting.</span>
     ${shKV([["Part", "AeroFX"], ["Profile", p.name], ["For", p.type], ["App version", S.version.replace(/^v/, "")]])}
     <label class="fbl" for="exNote">Note for whoever uses it <span class="small">(optional)</span></label><input id="exNote" maxlength="300" autocomplete="off">`,
   [CANCEL, {text: "Save file", cls: "ok", main: true, go: async () => {

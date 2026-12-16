@@ -1,6 +1,6 @@
 # WhiskeesFX app
 
-A small Windows tray app for the VisualFX module: Basic and Advanced settings, automatic aircraft profiles,
+A small Windows tray app for the VisualFX module: a window built around a drawing of your aircraft, automatic aircraft profiles,
 test switches, live status, and automatic updates from GitHub Releases.
 
 ## How it runs
@@ -53,6 +53,20 @@ for this aircraft" saves the current positions under the aircraft's title.
 **Sharing:** "Copy to another aircraft" starts another aircraft's profile from an existing one, and "Export" and "Import"
 turn a profile into one file and back. The format, shared with AudioFX, is described in [PROFILES.md](PROFILES.md).
 
+## The window
+
+`ui/index.html` is the whole window. The scene at the top is one of our own drawings (`ui/planes`, to scale from published
+dimensions), chosen by the profile's `drawing=` line and repainted in the page for day (light theme) or night (dark). The
+pointers and the spray, vapour and smoke use the measurements in `ui/planes/index.json`, so a new aircraft needs only its
+drawings and its entry there. Nothing is animated: the sim needs the processor more than this does. The typeface is Barlow
+(SIL Open Font License, `ui/fonts/LICENSE.txt`), built in so nothing is fetched from the internet.
+
+## LightingFX
+
+`lighting.go` (Fenix lights), `world.go` (road and airport lights), `police.go` and `spawn_windows.go` (the test police car)
+and `lightroutes.go` (the page's requests). The light packages are built on the PC from the person's own sim and Fenix files
+and never leave it; the release workflow stops if any such file is in the repo. `lights.ini` is written by the app.
+
 ## CameraFX
 
 `camera/` is CameraFX (it used to be a separate program). `service.go` switches it on and off, `effects.go` turns what the
@@ -66,7 +80,7 @@ so they're never included: `files.go` looks for them on the PC, and the Setup ta
 
 ## Debug page and log
 
-The Debug tab shows whether the sim is drawing frames, how many effects are playing and how many the sim dropped, and a
+The Log page shows whether the sim is drawing frames, how many effects are playing and how many the sim dropped, and a
 log of what the app did and what the module reported. "Save report" puts all of it, with your changes, in one text file
 (never the GitHub token). The log is also kept in `%APPDATA%\WhiskeesFX\log\log.txt`, so it survives a freeze.
 

@@ -48,20 +48,21 @@ control inputs.
 
 WhiskeesFX comes with a small tray app.
 
-- **Basic view:** switch each group on or off, set its strength, or pick a style: Subtle, Realistic or Cinematic.
-- **Advanced view:** every dial of every effect, changed live while you fly, with no restarts.
+- **Your aircraft is the menu:** the window shows a drawing of the aircraft you're flying, with effects marked on it as
+  they play. Pick a part to set its strength and switch its effects on or off.
+- **Every setting:** every dial of every effect, changed live while you fly, with no restarts.
 - **Aircraft profiles:** picked automatically from the aircraft you load. Profiles are included for the Fenix A319,
   A320 and A321 (CFM or IAE, wingtip fences or sharklets), the PMDG 737-800, 777-300ER and 777F, the iFly 737 MAX 8,
   and the iniBuilds A350-900 and A350-1000. Effects stay off on any other aircraft until you make a profile for it: use
   the position markers and "New profile for this aircraft" to make your own.
 - **Automatic updates:** new versions arrive from this page by themselves. Your own tweaks are kept.
-- **Light and dark:** follows your Windows setting.
+- **Light and dark:** day and night, following your Windows setting.
 - **Light on resources:** about 15 MB of memory and no graphics memory. Hiding the window to the tray closes it
   completely.
 
 <p align="center">
-  <img src="docs/images/app-basic-light.png" alt="Basic view, light" width="49%">
-  <img src="docs/images/app-advanced-dark.png" alt="Advanced view, dark" width="49%">
+  <img src="docs/images/app-basic-light.png" alt="The app, light theme" width="49%">
+  <img src="docs/images/app-basic-dark.png" alt="The app, dark theme" width="49%">
 </p>
 
 ## Install
@@ -80,7 +81,7 @@ from your Community folder, and the `%APPDATA%\WhiskeesFX` folder.
 ## Notes
 
 - **Profiles:** positions for aircraft other than the Fenix A321 are educated guesses from published dimensions.
-  If an effect sits in the wrong place, show the markers in the Advanced view, nudge the position, and save your
+  If an effect sits in the wrong place, show the markers under Every setting, nudge the position, and save your
   own profile.
 - **Fenix:** Fenix aircraft use their real N1 for the engine effects. Every other aircraft uses the sim's standard
   N1.

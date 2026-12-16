@@ -251,7 +251,7 @@ func writeShared(part *sharePart, f *Ini, aircraft, from, note string) string {
 	f = f.Clone()
 	f.removeSection("share")
 	f.deleteAll("profile", "official", "generic", "imported_from", "check_positions")
-	head := []string{"# A WhiskeesFX profile. To use it: WhiskeesFX > " + part.Name + " > Import a profile.",
+	head := []string{"# A WhiskeesFX profile. To use it: WhiskeesFX > Profiles > Import a profile.",
 		"[share]", "format=" + itoa(shareFormat), "part=" + part.ID, "app=" + oneLine(strings.TrimPrefix(version, "v"), 30),
 		"made=" + time.Now().Format("2006-01-02")}
 	for _, kv := range [][2]string{{"for", aircraft}, {"from", from}, {"note", note}} {
