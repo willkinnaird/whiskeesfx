@@ -39,6 +39,12 @@
     0.0,
     0.0
    ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0,
+    1.0
+   ],
    "children": [
     2,
     3,
@@ -90,9 +96,9 @@
   {
    "name": "Strobe_L1",
    "translation": [
-    -18.0,
     0,
-    0
+    0,
+    -18.0
    ],
    "extensions": {
     "ASOBO_street_light": {
@@ -123,9 +129,9 @@
   {
    "name": "Strobe_L2",
    "translation": [
-    -18.0,
     0,
-    0
+    0,
+    -18.0
    ],
    "extensions": {
     "ASOBO_street_light": {
@@ -156,9 +162,9 @@
   {
    "name": "Strobe_R1",
    "translation": [
-    18.0,
     0,
-    0
+    0,
+    18.0
    ],
    "extensions": {
     "ASOBO_street_light": {
@@ -189,9 +195,9 @@
   {
    "name": "Strobe_R2",
    "translation": [
-    18.0,
     0,
-    0
+    0,
+    18.0
    ],
    "extensions": {
     "ASOBO_street_light": {
@@ -222,9 +228,9 @@
   {
    "name": "Nav_L",
    "translation": [
-    -18.0,
+    -0.2,
     0,
-    0.2
+    -18.0
    ],
    "extensions": {
     "ASOBO_street_light": {
@@ -255,9 +261,9 @@
   {
    "name": "Nav_R",
    "translation": [
-    18.0,
+    -0.2,
     0,
-    0.2
+    18.0
    ],
    "extensions": {
     "ASOBO_street_light": {
@@ -326,6 +332,11 @@
      "input": 4,
      "output": 5,
      "interpolation": "LINEAR"
+    },
+    {
+     "input": 4,
+     "output": 6,
+     "interpolation": "LINEAR"
     }
    ],
    "channels": [
@@ -335,6 +346,13 @@
       "node": 1,
       "path": "translation"
      }
+    },
+    {
+     "sampler": 1,
+     "target": {
+      "node": 1,
+      "path": "rotation"
+     }
     }
    ]
   }
@@ -342,7 +360,7 @@
  "buffers": [
   {
    "uri": "WFX_SkyTraffic_A.bin",
-   "byteLength": 7840
+   "byteLength": 12320
   }
  ],
  "bufferViews": [
@@ -378,6 +396,11 @@
    "buffer": 0,
    "byteOffset": 4480,
    "byteLength": 3360
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7840,
+   "byteLength": 4480
   }
  ],
  "accessors": [
@@ -432,6 +455,12 @@
    "componentType": 5126,
    "count": 280,
    "type": "VEC3"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 280,
+   "type": "VEC4"
   }
  ]
 }

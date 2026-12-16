@@ -47,16 +47,31 @@ def circuit(leg, r, speed, dt=1.0):
 
 
 def aircraft_lamps():
+    """Local frame: nose along +X, up +Y, right wing +Z, left wing -Z (the Aircraft node turns to face its track)."""
     span = 18.0  # wingtip to centre, m
     return [
         lamp("Beacon", (0, 1.5, 0), RED, 6000, freq=60, dur=0.12, phase=0.5),
-        lamp("Strobe_L1", (-span, 0, 0), WHITE, 15000, freq=60, dur=0.05, phase=0.0),
-        lamp("Strobe_L2", (-span, 0, 0), WHITE, 15000, freq=60, dur=0.05, phase=0.15),
-        lamp("Strobe_R1", (span, 0, 0), WHITE, 15000, freq=60, dur=0.05, phase=0.0),
-        lamp("Strobe_R2", (span, 0, 0), WHITE, 15000, freq=60, dur=0.05, phase=0.15),
-        lamp("Nav_L", (-span, 0, 0.2), RED, 1500),
-        lamp("Nav_R", (span, 0, 0.2), GREEN, 1500),
+        lamp("Strobe_L1", (0, 0, -span), WHITE, 15000, freq=60, dur=0.05, phase=0.0),
+        lamp("Strobe_L2", (0, 0, -span), WHITE, 15000, freq=60, dur=0.05, phase=0.15),
+        lamp("Strobe_R1", (0, 0, span), WHITE, 15000, freq=60, dur=0.05, phase=0.0),
+        lamp("Strobe_R2", (0, 0, span), WHITE, 15000, freq=60, dur=0.05, phase=0.15),
+        lamp("Nav_L", (-0.2, 0, -span), RED, 1500),
+        lamp("Nav_R", (-0.2, 0, span), GREEN, 1500),
     ]
+
+
+def headings(pts):
+    """Unit quaternions (x, y, z, w) turning local +X onto each sample's direction of travel, sign-continuous."""
+    qs = []
+    for i in range(len(pts)):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        dx, dz = b[1] - a[1], b[2] - a[2]
+        th = math.atan2(-dz, dx)            # rotation about +Y that takes +X to (dx, 0, dz)
+        q = [0.0, math.sin(th / 2), 0.0, math.cos(th / 2)]
+        if qs and sum(p * r for p, r in zip(q, qs[-1])) < 0:
+            q = [-v for v in q]
+        qs.append(q)
+    return qs
 
 
 def build(name, leg, r, speed):
@@ -77,15 +92,21 @@ def build(name, leg, r, speed):
     v_off = len(blob)
     trans = b"".join(struct.pack("<3f", x, 0.0, z) for _, x, z in pts)
     blob += trans
+    r_off = len(blob)
+    qs = headings(pts)
+    rots = b"".join(struct.pack("<4f", *q) for q in qs)
+    blob += rots
     views = views + [{"buffer": 0, "byteOffset": t_off, "byteLength": len(times)},
-                     {"buffer": 0, "byteOffset": v_off, "byteLength": len(trans)}]
-    acc = acc + [{"bufferView": len(views) - 2, "componentType": 5126, "count": len(pts), "type": "SCALAR",
+                     {"buffer": 0, "byteOffset": v_off, "byteLength": len(trans)},
+                     {"buffer": 0, "byteOffset": r_off, "byteLength": len(rots)}]
+    acc = acc + [{"bufferView": len(views) - 3, "componentType": 5126, "count": len(pts), "type": "SCALAR",
                   "min": [0.0], "max": [total]},
-                 {"bufferView": len(views) - 1, "componentType": 5126, "count": len(pts), "type": "VEC3"}]
+                 {"bufferView": len(views) - 2, "componentType": 5126, "count": len(pts), "type": "VEC3"},
+                 {"bufferView": len(views) - 1, "componentType": 5126, "count": len(pts), "type": "VEC4"}]
 
     lamps = aircraft_lamps()
     nodes = [{"name": "Bounds", "mesh": 0, "extensions": {"ASOBO_unique_id": {"id": "Bounds"}}},
-             {"name": "Aircraft", "translation": [pts[0][1], 0.0, pts[0][2]],
+             {"name": "Aircraft", "translation": [pts[0][1], 0.0, pts[0][2]], "rotation": qs[0],
               "children": list(range(2, 2 + len(lamps))), "extensions": {"ASOBO_unique_id": {"id": "Aircraft"}}}] + lamps
     doc = {"asset": {"version": "2.0", "generator": "WhiskeesFX LightingFX sky_lights.py",
                      "extensions": {"ASOBO_normal_map_convention": {"tangent_space_convention": "DirectX"}}},
@@ -95,8 +116,10 @@ def build(name, leg, r, speed):
                           "metallicFactor": 0.0, "roughnessFactor": 1.0}}],
            "meshes": [{"name": "Bounds", "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2},
                                                           "indices": 3, "mode": 4, "material": 0}]}],
-           "animations": [{"name": "Fly", "samplers": [{"input": 4, "output": 5, "interpolation": "LINEAR"}],
-                           "channels": [{"sampler": 0, "target": {"node": 1, "path": "translation"}}]}],
+           "animations": [{"name": "Fly", "samplers": [{"input": 4, "output": 5, "interpolation": "LINEAR"},
+                                        {"input": 4, "output": 6, "interpolation": "LINEAR"}],
+                           "channels": [{"sampler": 0, "target": {"node": 1, "path": "translation"}},
+                                        {"sampler": 1, "target": {"node": 1, "path": "rotation"}}]}],
            "buffers": [{"uri": name + ".bin", "byteLength": len(blob)}], "bufferViews": views, "accessors": acc}
     return doc, bytes(blob), total
 
