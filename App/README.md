@@ -56,9 +56,9 @@ turn a profile into one file and back. The format, shared with AudioFX, is descr
 ## The window
 
 `ui/index.html` is the whole window. The scene at the top is one of our own drawings (`ui/planes`, to scale from published
-dimensions), chosen by the profile's `drawing=` line and repainted in the page for day (light theme) or night (dark). The
+dimensions), chosen by the profile's `drawing=` line in its own colours, dimmed in the page for the dark theme. The
 pointers and the spray, vapour and smoke use the measurements in `ui/planes/index.json`, so a new aircraft needs only its
-drawings and its entry there. Nothing is animated: the sim needs the processor more than this does. The typeface is Barlow
+drawings and its entry there. Nothing is animated: the sim needs the processor more than this does. The typeface is Manrope
 (SIL Open Font License, `ui/fonts/LICENSE.txt`), built in so nothing is fetched from the internet.
 
 ## LightingFX

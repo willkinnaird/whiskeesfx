@@ -154,7 +154,7 @@ func routes() *http.ServeMux {
 		w.Header().Set("Cache-Control", "max-age=3600")
 		w.Write(b)
 	})
-	// Barlow (SIL Open Font License, see ui/fonts/LICENSE.txt), so the window looks right with no internet
+	// Manrope (SIL Open Font License, see ui/fonts/LICENSE.txt), so the window looks right with no internet
 	m.HandleFunc("/fonts/", func(w http.ResponseWriter, r *http.Request) {
 		b, err := fontsFS.ReadFile("ui" + r.URL.Path)
 		if err != nil {
