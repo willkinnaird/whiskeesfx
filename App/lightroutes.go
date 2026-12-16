@@ -156,6 +156,20 @@ func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request
 		}
 		return police.Spawn([]string{PoliceCarTitle, PoliceBarTitle}, b.Dist)
 	})
+	post("/api/signals/install", func(r *http.Request) error {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		n, err := installSignals(app.cfg.Community)
+		if err == nil {
+			logf("app", false, "Traffic lights installed (%d files). They load when the sim restarts", n)
+		}
+		return err
+	})
+	post("/api/signals/remove", func(r *http.Request) error {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		return removeSignals(app.cfg.Community)
+	})
 	post("/api/police/clear", func(r *http.Request) error {
 		police.Clear()
 		return nil

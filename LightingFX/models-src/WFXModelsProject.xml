@@ -1,0 +1,7 @@
+<Project Version="2" Name="WFXModelsProject" FolderName="Packages">
+	<OutputDirectory>.</OutputDirectory>
+	<TemporaryOutputDirectory>_PackageInt</TemporaryOutputDirectory>
+	<Packages>
+		<Package>PackageDefinitions\z-whiskeesfx-lightingfx-models.xml</Package>
+	</Packages>
+</Project>

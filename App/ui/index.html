@@ -682,7 +682,15 @@ function lfxTraffic() {
   return lfxHead("Roads and airports", "Cars on the roads and vehicles at airports, at night.") + `<div class="body">` + lfxBar(W.installed, !!W.simPackages, "traffic") +
     (W.simPackages ? "" : `<div><h2>The sim's files weren't found</h2><span class="muted">LightingFX makes these lights from your own copy of the sim, so it needs to know where that is.</span>${folder}</div>`) +
     `<div class="rows">${[["headlights", "Headlights", "The white points you see from the air"], ["roadLight", "Light on the road", "How much the headlights light it up"], ["tailLights", "Tail lights", "The red points"], ["beacons", "Rotating beacons", "Airport, emergency and police vehicles"]].map(([k, l, t]) => `<div class="lxrow">${lfxSlider(l, w[k], `data-lw="${k}"`, t, 0.05)}</div>`).join("")}</div>
-    <div class="row"><span class="muted grow">${W.installed ? "These all need a sim restart." : ""}</span>${all.some((k) => +w[k] !== 1) ? '<button class="btn" data-lx="reset-traffic">Reset all</button>' : ""}${W.installed ? '<button class="linkbtn" data-lx="remove-traffic">Uninstall</button>' : ""}</div></div>`;
+    <div class="row"><span class="muted grow">${W.installed ? "These all need a sim restart." : ""}</span>${all.some((k) => +w[k] !== 1) ? '<button class="btn" data-lx="reset-traffic">Reset all</button>' : ""}${W.installed ? '<button class="linkbtn" data-lx="remove-traffic">Uninstall</button>' : ""}</div>${lfxSignals()}</div>`;
+}
+function lfxSignals() { // UK traffic lights: a ready-made package in the app, nothing to build
+  const W = WLD;
+  if (!W.signalsReady) return "";
+  const dis = lfxWork ? "disabled" : "";
+  return `<div><h2>Traffic lights</h2><span class="muted">Real junctions across the UK, running red, red and amber, green, amber. Positions © OpenStreetMap contributors.</span></div>
+    <div class="row">${W.signals ? '<span class="gdot on"></span><span class="grow">Installed. Restart the sim to see them.</span><button class="linkbtn" data-lx="remove-signals">Uninstall</button>'
+      : `<span class="grow muted">Not installed. You'll need to restart the sim once afterwards.</span><button class="btn ok" data-lx="install-signals" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>`;
 }
 function lfxPolice() {
   const W = WLD, out = !!W.policeStatus;
@@ -706,13 +714,13 @@ $("lightTabs").addEventListener("click", (ev) => { const b = ev.target.closest("
 $("lightv").addEventListener("click", async (ev) => {
   const b = ev.target.closest("[data-lx]"); if (!b) return;
   const i = b.dataset.lx.indexOf("-"), a = i < 0 ? b.dataset.lx : b.dataset.lx.slice(0, i), id = i < 0 ? "" : b.dataset.lx.slice(i + 1);
-  const build = {aircraft: "lighting/build", traffic: "world/build", police: "police/install"}, gone = {aircraft: "lighting/remove", traffic: "world/remove", police: "police/remove"};
+  const build = {aircraft: "lighting/build", traffic: "world/build", police: "police/install", signals: "signals/install"}, gone = {aircraft: "lighting/remove", traffic: "world/remove", police: "police/remove", signals: "signals/remove"};
   if (a === "open") { lfxOpen = id; renderLighting(true); }
   else if (a === "install") lfxDo([build[id]]);
   else if (a === "apply") lfxDo(["aircraft", "traffic"].filter((k) => lfxWaits[k]()).map((k) => build[k]));
   else if (a === "spawn") { await lfxDo(["police/spawn"]); setTimeout(() => lfxLoad(true), 1500); }
   else if (a === "clear") lfxDo(["police/clear"]);
-  else if (a === "remove") shDialog("Uninstall " + {aircraft: "the aircraft lights", traffic: "the road and airport lights", police: "the police car"}[id] + "?", `<span class="muted">The sim goes back to its own lights after a restart. ${id === "police" ? "" : "Your settings are kept."}</span>`, [CANCEL, {text: "Uninstall", cls: "ok", main: true, go: async () => { const r = await api("/api/" + gone[id], {}); if (!r.ok) return r.error; lfxBuilt = false; await lfxLoad(true); }}]);
+  else if (a === "remove") shDialog("Uninstall " + {aircraft: "the aircraft lights", traffic: "the road and airport lights", police: "the police car", signals: "the traffic lights"}[id] + "?", `<span class="muted">The sim goes back to its own lights after a restart. ${id === "police" || id === "signals" ? "" : "Your settings are kept."}</span>`, [CANCEL, {text: "Uninstall", cls: "ok", main: true, go: async () => { const r = await api("/api/" + gone[id], {}); if (!r.ok) return r.error; lfxBuilt = false; await lfxLoad(true); }}]);
   else if (a === "reset1" || (a === "reset" && id === "aircraft")) {
     for (const g of LFX.groups) if (a === "reset" || g.id === id) { lfxSet("groups", g.id, 1); lfxSet("glow", g.id, null); lfxSet("kelvin", g.id, null); lfxSet("rgb", g.id, null); for (const x of g.slots || []) lfxSet("rgb", x.id, null); }
     await lfxSend("lighting"); lfxLoad(true);

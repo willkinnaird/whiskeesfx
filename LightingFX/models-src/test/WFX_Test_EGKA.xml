@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WhiskeesFX LightingFX TEST placement: EGKA Shoreham. A row at each end of runway 02/20, 100-145 m from the end, 20 m right of the centreline. -->
+<FSData version="9.0">
+	<SceneryObject displayName="WFX test 02 traffic light A" lat="50.8325745" lon="-0.2986946" alt="0.0" pitch="0" bank="0" heading="202.0" altitudeIsAgl="TRUE" imageComplexity="SPARSE" snapToGround="TRUE" snapToNormal="FALSE">
+		<LibraryObject name="{7c1e3a52-5d0b-4f8e-9a61-1f2b7e4c9d01}" scale="1.0"/>
+	</SceneryObject>
+	<SceneryObject displayName="WFX test 02 traffic light B" lat="50.8326995" lon="-0.2986146" alt="0.0" pitch="0" bank="0" heading="202.0" altitudeIsAgl="TRUE" imageComplexity="SPARSE" snapToGround="TRUE" snapToNormal="FALSE">
+		<LibraryObject name="{7c1e3a52-5d0b-4f8e-9a61-1f2b7e4c9d02}" scale="1.0"/>
+	</SceneryObject>
+	<SceneryObject displayName="WFX test 02 traffic light C" lat="50.8328246" lon="-0.2985345" alt="0.0" pitch="0" bank="0" heading="202.0" altitudeIsAgl="TRUE" imageComplexity="SPARSE" snapToGround="TRUE" snapToNormal="FALSE">
+		<LibraryObject name="{7c1e3a52-5d0b-4f8e-9a61-1f2b7e4c9d03}" scale="1.0"/>
+	</SceneryObject>
+	<SceneryObject displayName="WFX test 02 police bar" lat="50.8329497" lon="-0.2984545" alt="0.0" pitch="0" bank="0" heading="202.0" altitudeIsAgl="TRUE" imageComplexity="SPARSE" snapToGround="TRUE" snapToNormal="FALSE">
+		<LibraryObject name="{3d9b0f6e-8a24-4c7d-b513-6e0a2f9c4b11}" scale="1.0"/>
+	</SceneryObject>
+	<SceneryObject displayName="WFX test 20 traffic light A" lat="50.8397445" lon="-0.2950196" alt="0.0" pitch="0" bank="0" heading="22.0" altitudeIsAgl="TRUE" imageComplexity="SPARSE" snapToGround="TRUE" snapToNormal="FALSE">
+		<LibraryObject name="{7c1e3a52-5d0b-4f8e-9a61-1f2b7e4c9d01}" scale="1.0"/>
+	</SceneryObject>
+	<SceneryObject displayName="WFX test 20 traffic light B" lat="50.8396195" lon="-0.2950996" alt="0.0" pitch="0" bank="0" heading="22.0" altitudeIsAgl="TRUE" imageComplexity="SPARSE" snapToGround="TRUE" snapToNormal="FALSE">
+		<LibraryObject name="{7c1e3a52-5d0b-4f8e-9a61-1f2b7e4c9d02}" scale="1.0"/>
+	</SceneryObject>
+	<SceneryObject displayName="WFX test 20 traffic light C" lat="50.8394944" lon="-0.2951796" alt="0.0" pitch="0" bank="0" heading="22.0" altitudeIsAgl="TRUE" imageComplexity="SPARSE" snapToGround="TRUE" snapToNormal="FALSE">
+		<LibraryObject name="{7c1e3a52-5d0b-4f8e-9a61-1f2b7e4c9d03}" scale="1.0"/>
+	</SceneryObject>
+	<SceneryObject displayName="WFX test 20 police bar" lat="50.8393693" lon="-0.2952596" alt="0.0" pitch="0" bank="0" heading="22.0" altitudeIsAgl="TRUE" imageComplexity="SPARSE" snapToGround="TRUE" snapToNormal="FALSE">
+		<LibraryObject name="{3d9b0f6e-8a24-4c7d-b513-6e0a2f9c4b11}" scale="1.0"/>
+	</SceneryObject>
+</FSData>
