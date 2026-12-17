@@ -189,8 +189,9 @@ input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line
   <button class="btn small" data-act="compact" id="compactBtn">Small window</button>
   <div class="tabs hidden" role="tablist" aria-label="LightingFX" id="lightTabs">
     <button role="tab" data-lx="tab-aircraft">Aircraft lights<i hidden></i></button>
-    <button role="tab" data-lx="tab-traffic">Roads and airports<i hidden></i></button>
-    <button role="tab" data-lx="tab-police">Police car<i hidden></i></button>
+    <button role="tab" data-lx="tab-traffic">Roads<i hidden></i></button>
+    <button role="tab" data-lx="tab-airport">Airports<i hidden></i></button>
+    <button role="tab" data-lx="tab-sky">Sky<i hidden></i></button>
   </div>
   <div class="tabs hidden" role="tablist" aria-label="CameraFX" id="camTabs">
     <button role="tab" data-cx="tab-motion">Cockpit motion</button>
@@ -250,11 +251,14 @@ input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line
     <div class="grp"><h2>This app</h2>
       <div class="field">Theme<div class="seg" id="themeSeg"><button data-act="theme" data-v="auto">Match Windows</button><button data-act="theme" data-v="light">Day</button><button data-act="theme" data-v="dark">Night</button></div></div>
       <label class="row"><input type="checkbox" data-act="set" data-k="onTop" id="sTop"> Keep this window on top of the sim (MSFS windowed or borderless)</label>
-      <label class="row"><input type="checkbox" data-act="set" data-k="startWithWindows" id="sWin"> Start with Windows, in the tray</label>
+      <div class="field">Open WhiskeesFX<div class="seg" id="openSeg"><button data-act="openwith" data-v="sim">With MSFS</button><button data-act="openwith" data-v="windows">With Windows</button><button data-act="openwith" data-v="manual">Only when I open it</button></div></div>
+      <span class="muted" id="openNote"></span>
+      <label class="row" id="sSimTrayRow"><input type="checkbox" data-act="set" data-k="simTray" id="sSimTray"> Stay in the tray when the sim opens it, without this window</label>
       <label class="row"><input type="checkbox" data-act="set" data-k="keepInTray" id="sTray"> Keep running in the tray when the window closes</label>
       <div class="row"><button class="btn" data-act="hide" id="hideBtn">Hide to the tray</button><button class="btn" data-act="quit">Quit WhiskeesFX</button></div></div>
     <div class="grp"><h2>Updates</h2>
-      <label class="row"><input type="checkbox" data-act="set" data-k="autoUpdate" id="sUpd"> Update automatically</label>
+      <label class="row"><input type="checkbox" data-act="set" data-k="autoUpdate" id="sUpd"> Update by itself each time it opens</label>
+      <span class="muted">New effects go in once the sim has closed, because it's using the old ones until then.</span>
       <dl class="reads" id="verLine"></dl>
       <div class="row"><button class="btn" data-act="check">Check for updates</button></div></div>
     <div class="grp" style="grid-column:1/-1"><h2>Aircraft you've chosen a profile for</h2><div id="memList"></div></div>
@@ -344,7 +348,7 @@ input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line
     <h1>Welcome to WhiskeesFX</h1>
     <p class="muted" style="margin:0">Real-world weather and airflow effects for MSFS 2024. Let's check everything is in place: it takes a few seconds.</p>
     <div id="wChecks" style="display:flex;flex-direction:column;gap:10px"></div>
-    <label class="row"><input type="checkbox" data-act="set" data-k="startWithWindows" id="wWin"> Start with Windows, in the tray, so aircraft profiles switch by themselves</label>
+    <label class="row"><input type="checkbox" id="wSim" checked> Open WhiskeesFX when MSFS opens, and close it when the sim closes</label>
     <div class="row"><button class="btn ok" data-act="welcome-done">Get started</button><span class="small muted">You can open this app any time from the tray icon.</span></div>
   </div>
 </section>
@@ -554,13 +558,13 @@ function render() {
   $("onTopBtn").classList.toggle("ok", !!s.settings.onTop);
 
   const p = s.profile || {};
-  const dev = s.settings.edition === "dev";
   const b = [];
   const dis = s.dismissed || {}, x = (k) => `<button class="bx" data-act="dismiss" data-k="${esc(k)}" aria-label="Close this notice" title="Close">✕</button>`;
   if (s.paused) b.push(`<div class="banner"><span class="grow">${esc(s.message)}</span><button class="btn small" data-act="resume">Resume</button></div>`);
   else if (s.message && !dis["msg:" + s.message]) b.push(`<div class="banner"><span class="grow">${esc(s.message)}</span>${x("msg:" + s.message)}</div>`);
   const u = s.update || {};
-  const updOn = (u.appNew || u.dataNew) && !dev;
+  const updOn = u.appNew || u.dataNew;
+  if (s.settings.openAsk && s.settings.welcomed && !dis.openask) b.push(`<div class="banner"><span class="grow">WhiskeesFX can now open when MSFS opens, and close when the sim closes.</span><button class="btn small ok" data-act="openwith" data-v="sim">Do that</button>${x("openask")}</div>`);
   if (updOn && !u.busy && !dis["update:" + u.latest]) b.push(`<div class="banner"><div class="grow" style="display:flex;flex-direction:column;gap:4px"><strong>WhiskeesFX ${esc(u.latest)} is ready</strong><span class="notes small">${esc(u.notes || "")}</span></div><button class="btn small ok" data-act="update">Update now</button>${x("update:" + u.latest)}</div>`);
   if (s.tests.testMode) b.push(`<div class="banner"><span class="grow"><strong>Test mode is on.</strong> Position dots are showing in the sim and every effect is paused.</span><button class="btn small" data-act="leave-test">Leave test mode</button></div>`);
   if (s.progress && !dis["p:" + s.progress]) b.push(`<div class="banner"><span class="grow">${esc(s.progress)}</span>${x("p:" + s.progress)}</div>`);
@@ -608,7 +612,7 @@ function drawDebug(d) {
   dbgLast = d;
 }
 let dbgLast = null;
-// ---- LightingFX: aircraft lights (lighting.go), traffic lights (world.go) and the police car (police.go) -----------
+// ---- LightingFX: aircraft lights (lighting.go), car lights (world.go) and the ready-made packages (prebuilt.go) -----------
 // Its packages are built from the person's own sim files and read when the sim starts. Everything that needs a restart
 // waits for one Apply button; dimming an aircraft light works straight away.
 let LFX = null, WLD = null, lfxAt = 0, lfxBusy = false, lfxMissing = false, lfxTab = "aircraft", lfxOpen = "", lfxHold = false, lfxBuilt = false, lfxWork = "", lfxErr = "";
@@ -621,7 +625,7 @@ async function lfxLoad(force) {
   if (view === "lightingfx") renderLighting(true);
 }
 const lfxOver = () => (LFX.groups || []).some((g) => g.live && g.value > g.max + 1e-6);
-const lfxWaits = {aircraft: () => !!LFX.installed && (LFX.needsBuild || lfxOver()), traffic: () => !!WLD.installed && WLD.needsBuild, police: () => false};
+const lfxWaits = {aircraft: () => !!LFX.installed && (LFX.needsBuild || lfxOver()), traffic: () => !!WLD.installed && WLD.needsBuild, airport: () => false, sky: () => false};
 const lfxSlider = (label, val, attr, hint, min) => `<label class="lxs"><span>${label}${hint ? `<small>${hint}</small>` : ""}</span><input type="range" min="${min || 0}" max="2" step="0.05" value="${val}" ${attr} aria-label="${label}"><output>${pct(val)}</output></label>`;
 
 function renderLighting(loaded) {
@@ -635,17 +639,17 @@ function renderLighting(loaded) {
   document.querySelectorAll("#lightTabs button").forEach((b) => { const k = b.dataset.lx.slice(4); b.classList.toggle("on", k === lfxTab); b.querySelector("i").hidden = !lfxWaits[k](); });
   const scenic = lfxTab === "aircraft" && LFX.fenixFound;
   $("lightv").classList.toggle("scenic", scenic);
-  paint("lightv", scenic ? lfxAircraft() : lfxTab === "aircraft" ? band("Aircraft lights", "For the Fenix A319, A320 and A321.") + `<div class="body">The Fenix A320 family isn't in your Community folder. LightingFX only works with it for now.</div>` : {traffic: lfxTraffic, police: lfxPolice}[lfxTab]());
+  paint("lightv", scenic ? lfxAircraft() : lfxTab === "aircraft" ? band("Aircraft lights", "For the Fenix A319, A320 and A321.") + `<div class="body">The Fenix A320 family isn't in your Community folder. LightingFX only works with it for now.</div>` : {traffic: lfxTraffic, airport: lfxAirport, sky: lfxSky}[lfxTab]());
   if (scenic) lfxScene();
   fillPlanes();
 }
 // one line that says where things stand, with the one button that moves them on
 function lfxBar(installed, canBuild, what) {
   const busy = (t) => lfxWork ? "Working…" : t, dis = lfxWork ? "disabled" : "";
-  const err = lfxErr ? `<div class="small warnline" role="alert">${esc(lfxErr)}</div>` : "";
+  const err = lfxErr ? `<div class="warnline" role="alert">${esc(lfxErr)}</div>` : "";
   if (!canBuild) return err;
   if (!installed) return `<div class="lxbar"><span class="grow">Not installed yet. You'll need to restart the sim once afterwards.</span><button class="btn ok" data-lx="install-${what}" ${dis}>${busy("Install")}</button></div>${err}`;
-  if (what !== "police" && (lfxWaits.aircraft() || lfxWaits.traffic())) return `<div class="lxbar wait"><span class="grow">You have changes that need a sim restart.</span><button class="btn ok" data-lx="apply" ${dis}>${busy("Apply changes")}</button></div>${err}`;
+  if ((lfxWaits.aircraft() || lfxWaits.traffic())) return `<div class="lxbar wait"><span class="grow">You have changes that need a sim restart.</span><button class="btn ok" data-lx="apply" ${dis}>${busy("Apply changes")}</button></div>${err}`;
   if (lfxBuilt) return `<div class="lxbar"><span class="gdot on"></span><span class="grow">Saved. Restart the sim to see it.</span></div>${err}`;
   return err;
 }
@@ -679,23 +683,31 @@ function lfxScene() {
 function lfxTraffic() {
   const W = WLD, w = W.settings, all = ["headlights", "roadLight", "tailLights", "beacons"];
   const folder = `<label class="fbl" for="lxSim">MSFS 2024 Packages folder</label><input type="text" id="lxSim" class="lxtext" data-ls="1" value="${esc(w.simPackages || "")}" placeholder="${esc(W.simPackages || "The folder with fs-base-effects-legacy in it")}">`;
-  return lfxHead("Roads and airports", "Cars on the roads and vehicles at airports, at night.") + `<div class="body">` + lfxBar(W.installed, !!W.simPackages, "traffic") +
+  return lfxHead("Roads", "Cars and traffic lights, at night.") + `<div class="body"><div><h2>Car lights</h2><span class="muted">Every car and truck in the sim's road traffic, and the vehicles at airports.</span></div>` + lfxBar(W.installed, !!W.simPackages, "traffic") +
     (W.simPackages ? "" : `<div><h2>The sim's files weren't found</h2><span class="muted">LightingFX makes these lights from your own copy of the sim, so it needs to know where that is.</span>${folder}</div>`) +
-    `<div class="rows">${[["headlights", "Headlights", "The white points you see from the air"], ["roadLight", "Light on the road", "How much the headlights light it up"], ["tailLights", "Tail lights", "The red points"], ["beacons", "Rotating beacons", "Airport, emergency and police vehicles"]].map(([k, l, t]) => `<div class="lxrow">${lfxSlider(l, w[k], `data-lw="${k}"`, t, 0.05)}</div>`).join("")}</div>
-    <div class="row"><span class="muted grow">${W.installed ? "These all need a sim restart." : ""}</span>${all.some((k) => +w[k] !== 1) ? '<button class="btn" data-lx="reset-traffic">Reset all</button>' : ""}${W.installed ? '<button class="linkbtn" data-lx="remove-traffic">Uninstall</button>' : ""}</div>${lfxSignals()}</div>`;
+    `<div class="rows">${[["headlights", "Headlights", "The white points you see from the air"], ["roadLight", "Light on the road", "How much the headlights light it up"], ["tailLights", "Tail lights", "The red points"], ["beacons", "Rotating beacons", "Airport and emergency vehicles"]].map(([k, l, t]) => `<div class="lxrow">${lfxSlider(l, w[k], `data-lw="${k}"`, t, 0.05)}</div>`).join("")}</div>
+    <div class="row"><span class="muted grow">${W.installed ? "These all need a sim restart." : ""}</span>${all.some((k) => +w[k] !== 1) ? '<button class="btn" data-lx="reset-traffic">Reset all</button>' : ""}${W.installed ? '<button class="linkbtn" data-lx="remove-traffic">Uninstall</button>' : ""}</div>${lfxPack("signals", "Traffic lights", "Real junctions across the UK, changing as they do in real life. Positions © OpenStreetMap contributors.")}</div>`;
 }
-function lfxSignals() { // UK traffic lights: a ready-made package in the app, nothing to build
-  const W = WLD;
-  if (!W.signalsReady) return "";
-  const dis = lfxWork ? "disabled" : "";
-  return `<div class="row" style="gap:24px"><div class="grow"><h2>Traffic lights</h2><span class="muted">Real junctions across the UK, changing as they do in real life. ${W.signals ? "Installed. If you can't see them yet, restart the sim." : "Needs a sim restart once installed."}<br>Positions © OpenStreetMap contributors.</span></div>${W.signals ? '<button class="linkbtn" data-lx="remove-signals">Uninstall</button>' : `<button class="btn ok" data-lx="install-signals" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>`;
+// a ready-made package the app carries: nothing to set, just Install or Uninstall
+function lfxPack(id, title, blurb) {
+  const p = (WLD.packs || {})[id];
+  if (!p || !p.ready) return "";
+  const dis = lfxWork ? "disabled" : "", clash = (p.clashes || []).length;
+  return `<div class="row" style="gap:32px"><div class="grow" style="max-width:74ch"><h2>${title}</h2><span class="muted">${blurb} ${p.installed ? "Installed. If you can't see it yet, restart the sim." : "Needs a sim restart once installed."}</span></div><span class="grow"></span>${p.installed ? `<button class="linkbtn" data-lx="remove-${id}">Uninstall</button>` : `<button class="btn ok" data-lx="install-${id}" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>
+    ${clash ? `<div class="warnline" role="alert">Also in your Community folder: ${p.clashes.map(esc).join(", ")}. Mods like that change the same lights, so only one of them works. Remove one.</div>` : ""}`;
 }
-function lfxPolice() {
-  const W = WLD, out = !!W.policeStatus;
-  return lfxHead("Police car", "A test of blue lights on one of the sim's own cars.") + `<div class="body">` + lfxBar(W.police, true, "police") +
-    (W.police ? `<span>Park one 35 m in front of your aircraft. It's best at night, on the ground.</span><div class="row"><button class="btn ok" data-lx="spawn" ${lfxWork ? "disabled" : ""}>Park a police car</button><button class="btn" data-lx="clear" ${out && !lfxWork ? "" : "disabled"}>Take it away</button></div>${out ? `<span role="status">${esc(W.policeStatus)}</span>` : ""}<span class="muted">Its brightness follows Rotating beacons, under Roads and airports.</span><div><button class="linkbtn" data-lx="remove-police">Uninstall</button></div>` : "") + "</div>";
+function lfxAirport() {
+  const p = (WLD.packs || {}).airport;
+  return lfxHead("Airports", "Runway and taxiway lights, at every airport.") + `<div class="body">` + (lfxErr ? `<div class="warnline" role="alert">${esc(lfxErr)}</div>` : "") +
+    (p && p.ready ? lfxPack("airport", "Runway and taxiway lights", "Small, clean points instead of big glowing blobs, with a pool of warm light on the tarmac around each one. Approach lights stay the sim's own.")
+      : `<span class="muted">Coming in the next version of the app.</span>`) + `</div>`;
 }
-
+function lfxSky() {
+  const p = (WLD.packs || {}).sky;
+  return lfxHead("Sky", "Other aircraft, far away, at night.") + `<div class="body">` + (lfxErr ? `<div class="warnline" role="alert">${esc(lfxErr)}</div>` : "") +
+    (p && p.ready ? lfxPack("sky", "Distant aircraft over the UK", "The strobes, beacons and navigation lights of aircraft far off: cruising, around the big airports and circling in Heathrow's holding stacks. They're always kilometres away and never land.")
+      : `<span class="muted">Coming in the next version of the app.</span>`) + `</div>`;
+}
 let lfxT = {};
 function lfxSend(part) { // at most one save every 150 ms while a slider moves
   clearTimeout(lfxT[part]);
@@ -705,20 +717,18 @@ const lfxSet = (k, id, v) => { const m = Object.assign({}, LFX.settings[k] || {}
 async function lfxDo(steps) {
   lfxWork = "1"; lfxErr = ""; renderLighting(true);
   await Promise.all([lfxSend("lighting"), lfxSend("world")]);
-  for (const s of steps) { const r = await api("/api/" + s, s === "police/spawn" ? {dist: 35} : {}).catch(() => ({ok: false, error: "That didn't work. Is the app still running?"})); if (!r.ok) { lfxErr = r.error; break; } if (/build|install/.test(s)) lfxBuilt = true; }
+  for (const s of steps) { const [u, id] = s.split("#"), r = await api("/api/" + u, id ? {id} : {}).catch(() => ({ok: false, error: "That didn't work. Is the app still running?"})); if (!r.ok) { lfxErr = r.error; break; } if (/build|install/.test(u)) lfxBuilt = true; }
   lfxWork = ""; await lfxLoad(true);
 }
 $("lightTabs").addEventListener("click", (ev) => { const b = ev.target.closest("[data-lx]"); if (b) { lfxTab = b.dataset.lx.slice(4); lfxErr = ""; renderLighting(true); } });
 $("lightv").addEventListener("click", async (ev) => {
   const b = ev.target.closest("[data-lx]"); if (!b) return;
   const i = b.dataset.lx.indexOf("-"), a = i < 0 ? b.dataset.lx : b.dataset.lx.slice(0, i), id = i < 0 ? "" : b.dataset.lx.slice(i + 1);
-  const build = {aircraft: "lighting/build", traffic: "world/build", police: "police/install", signals: "signals/install"}, gone = {aircraft: "lighting/remove", traffic: "world/remove", police: "police/remove", signals: "signals/remove"};
+  const build = {aircraft: "lighting/build", traffic: "world/build", signals: "pack/install#signals", airport: "pack/install#airport", sky: "pack/install#sky"}, gone = {aircraft: "lighting/remove", traffic: "world/remove", signals: "pack/remove#signals", airport: "pack/remove#airport", sky: "pack/remove#sky"};
   if (a === "open") { lfxOpen = id; renderLighting(true); }
   else if (a === "install") lfxDo([build[id]]);
   else if (a === "apply") lfxDo(["aircraft", "traffic"].filter((k) => lfxWaits[k]()).map((k) => build[k]));
-  else if (a === "spawn") { await lfxDo(["police/spawn"]); setTimeout(() => lfxLoad(true), 1500); }
-  else if (a === "clear") lfxDo(["police/clear"]);
-  else if (a === "remove") shDialog("Uninstall " + {aircraft: "the aircraft lights", traffic: "the road and airport lights", police: "the police car", signals: "the traffic lights"}[id] + "?", `<span class="muted">The sim goes back to its own lights after a restart. ${id === "police" || id === "signals" ? "" : "Your settings are kept."}</span>`, [CANCEL, {text: "Uninstall", cls: "ok", main: true, go: async () => { const r = await api("/api/" + gone[id], {}); if (!r.ok) return r.error; lfxBuilt = false; await lfxLoad(true); }}]);
+  else if (a === "remove") shDialog("Uninstall " + {aircraft: "the aircraft lights", traffic: "the car lights", signals: "the traffic lights", airport: "the airport lights", sky: "the distant aircraft"}[id] + "?", `<span class="muted">${id === "sky" ? "They're gone after a sim restart." : "The sim goes back to its own lights after a restart."} ${["aircraft", "traffic"].includes(id) ? "Your settings are kept." : ""}</span>`, [CANCEL, {text: "Uninstall", cls: "ok", main: true, go: async () => { const [u, pid] = gone[id].split("#"), r = await api("/api/" + u, pid ? {id: pid} : {}); if (!r.ok) return r.error; lfxBuilt = false; await lfxLoad(true); }}]);
   else if (a === "reset1" || (a === "reset" && id === "aircraft")) {
     for (const g of LFX.groups) if (a === "reset" || g.id === id) { lfxSet("groups", g.id, 1); lfxSet("glow", g.id, null); lfxSet("kelvin", g.id, null); lfxSet("rgb", g.id, null); for (const x of g.slots || []) lfxSet("rgb", x.id, null); }
     await lfxSend("lighting"); lfxLoad(true);
@@ -794,7 +804,7 @@ function camDrawHead(c, s) {
     <div class="rows">${camRows(camHead)}</div>
     ${camMore ? camHeadMore.map(([t, r]) => `<div><h2 style="margin-bottom:8px">${t}</h2><div class="rows">${camRows(r)}</div></div>`).join("") : ""}
     <div><button class="linkbtn" data-cx="more" aria-expanded="${camMore}">${camMore ? "Fewer settings" : "More settings"}</button></div>
-    <div class="col" style="gap:16px"><h2>Keys</h2>${key("k1", "On and off", "Works while you're in the sim", "headHotkey", "toggle", "joyDevice", "joyButton")}${key("k2", "Re-centre", "Look straight ahead, then press it", "recenterHotkey", "recenter", "joyRecDevice", "joyRecButton")}${c.hotkeyErr ? `<div class="small warnline">${esc(c.hotkeyErr)}</div>` : ""}</div>`;
+    <div class="col" style="gap:16px"><h2>Keys</h2>${key("k1", "On and off", "Works while you're in the sim", "headHotkey", "toggle", "joyDevice", "joyButton")}${key("k2", "Re-centre", "Look straight ahead, then press it", "recenterHotkey", "recenter", "joyRecDevice", "joyRecButton")}${c.hotkeyErr ? `<div class="warnline">${esc(c.hotkeyErr)}</div>` : ""}</div>`;
 }
 function camDrawSetup(c) {
   const t = c.tracking, ok = (y, n) => `<span class="gdot ${y ? "on" : n ? "" : "bad"}"></span>`, miss = (c.files || []).filter((f) => !f.path);
@@ -853,7 +863,6 @@ function renderWelcome() {
       pk ? "" : `<div><button class="btn small" data-act="install-packages">Install them now</button></div>`),
     c(S.sim.fresh ? true : null, "Sim connection", S.sim.fresh ? `Connected: ${esc(S.title || "aircraft loading")}` : "Start a flight and this turns green within a few seconds (not needed to finish setup)."),
   ].join(""));
-  $("wWin").checked = st.startWithWindows;
 }
 
 let fxSel = ""; // the group open on the right ("" = overview)
@@ -935,7 +944,9 @@ function groupHTML(g) {
 
 function renderSettings() {
   const s = S;
-  $("sWin").checked = s.settings.startWithWindows;
+  $("openSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.settings.openWith));
+  $("openNote").textContent = {sim: "The sim opens it, and it closes when the sim does. You can still open it yourself any time.", windows: "It waits in the tray from when you sign in.", manual: "Your effects still play without it. Aircraft profiles only switch while it's open."}[s.settings.openWith];
+  $("sSimTrayRow").classList.toggle("hidden", s.settings.openWith !== "sim"); $("sSimTray").checked = s.settings.simTray;
   $("sTray").checked = s.settings.keepInTray;
   $("sTop").checked = s.settings.onTop;
   $("sUpd").checked = s.settings.autoUpdate;
@@ -1119,7 +1130,8 @@ document.addEventListener("click", (ev) => {
     case "terms-accept": if ($("termsChk").checked) post("/api/settings", {acceptTerms: true}); break;
     case "terms-quit": api("/api/quit", {}); break;
     case "leave-test": post("/api/tests", Object.assign({}, S.tests, {testMode: false})); break;
-    case "welcome-done": post("/api/welcome"); break;
+    case "welcome-done": (async () => { if ($("wSim").checked) { const r = await api("/api/settings", {openWith: "sim"}); if (!r.ok) alert("WhiskeesFX can't open with MSFS yet: " + r.error + ". You can turn it on later in Settings."); } await post("/api/welcome"); })(); break;
+    case "openwith": (async () => { const r = await api("/api/settings", {openWith: t.dataset.v}); if (!r.ok) alert(r.error); refresh(true); })(); break;
     case "install-packages": post("/api/install-packages"); break;
     case "hide": api("/api/hide", {}); break;
     case "feedback": openFeedback(); break;
@@ -1397,7 +1409,7 @@ async function showProfile(id) { pSel = id; await loadProfiles(true); await refr
 // one dialog for all of them. go() runs the main button: it returns an error to show, or nothing when it's finished
 function shDialog(title, body, buttons) {
   const d = $("shDlg");
-  d.innerHTML = `<form method="dialog"><h2 id="shT">${esc(title)}</h2>${body}<div class="small warnline" id="shErr" role="alert" style="margin-top:12px"></div>
+  d.innerHTML = `<form method="dialog"><h2 id="shT">${esc(title)}</h2>${body}<div class="warnline" id="shErr" role="alert" style="margin-top:12px"></div>
     <div class="row fbbtns">${buttons.map((b, i) => `<button type="${b.main ? "submit" : "button"}" class="btn ${b.cls || ""}" data-i="${i}">${esc(b.text)}</button>`).join("")}</div></form>`;
   const run = async (b) => {
     if (!b.go) { d.close(); return; }

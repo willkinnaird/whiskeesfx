@@ -1,0 +1,466 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "WhiskeesFX LightingFX sky_lights.py",
+  "extensions": {
+   "ASOBO_normal_map_convention": {
+    "tangent_space_convention": "DirectX"
+   }
+  }
+ },
+ "extensionsUsed": [
+  "ASOBO_normal_map_convention",
+  "ASOBO_street_light",
+  "ASOBO_unique_id"
+ ],
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0,
+    1
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Bounds",
+   "mesh": 0,
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "Bounds"
+    }
+   }
+  },
+  {
+   "name": "Aircraft",
+   "translation": [
+    -6000.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0,
+    1.0
+   ],
+   "children": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "Aircraft"
+    }
+   }
+  },
+  {
+   "name": "Beacon",
+   "translation": [
+    0,
+    1.5,
+    0
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      1.0,
+      0.04,
+      0.0
+     ],
+     "intensity": 6000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 60.0,
+     "flash_duration": 0.12,
+     "flash_phase": 0.5,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 6000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Beacon"
+    }
+   }
+  },
+  {
+   "name": "Strobe_L1",
+   "translation": [
+    0,
+    0,
+    -18.0
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "intensity": 15000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 60.0,
+     "flash_duration": 0.05,
+     "flash_phase": 0.0,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 15000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Strobe_L1"
+    }
+   }
+  },
+  {
+   "name": "Strobe_L2",
+   "translation": [
+    0,
+    0,
+    -18.0
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "intensity": 15000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 60.0,
+     "flash_duration": 0.05,
+     "flash_phase": 0.15,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 15000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Strobe_L2"
+    }
+   }
+  },
+  {
+   "name": "Strobe_R1",
+   "translation": [
+    0,
+    0,
+    18.0
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "intensity": 15000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 60.0,
+     "flash_duration": 0.05,
+     "flash_phase": 0.0,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 15000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Strobe_R1"
+    }
+   }
+  },
+  {
+   "name": "Strobe_R2",
+   "translation": [
+    0,
+    0,
+    18.0
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "intensity": 15000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 60.0,
+     "flash_duration": 0.05,
+     "flash_phase": 0.15,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 15000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Strobe_R2"
+    }
+   }
+  },
+  {
+   "name": "Nav_L",
+   "translation": [
+    -0.2,
+    0,
+    -18.0
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      1.0,
+      0.04,
+      0.0
+     ],
+     "intensity": 1500.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 0.0,
+     "flash_duration": 0.2,
+     "flash_phase": 0.0,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 1500.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Nav_L"
+    }
+   }
+  },
+  {
+   "name": "Nav_R",
+   "translation": [
+    -0.2,
+    0,
+    18.0
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      1.0,
+      0.45
+     ],
+     "intensity": 1500.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 0.0,
+     "flash_duration": 0.2,
+     "flash_phase": 0.0,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 1500.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Nav_R"
+    }
+   }
+  }
+ ],
+ "materials": [
+  {
+   "name": "WFX_Bounds",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.02,
+     0.02,
+     0.02,
+     1.0
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 1.0
+   }
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Bounds",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "mode": 4,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "Fly",
+   "samplers": [
+    {
+     "input": 4,
+     "output": 5,
+     "interpolation": "LINEAR"
+    },
+    {
+     "input": 4,
+     "output": 6,
+     "interpolation": "LINEAR"
+    }
+   ],
+   "channels": [
+    {
+     "sampler": 0,
+     "target": {
+      "node": 1,
+      "path": "translation"
+     }
+    },
+    {
+     "sampler": 1,
+     "target": {
+      "node": 1,
+      "path": "rotation"
+     }
+    }
+   ]
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "WFX_SkyTraffic_A.bin",
+   "byteLength": 12320
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 1152,
+   "byteStride": 12
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 1152,
+   "byteLength": 1152,
+   "byteStride": 12
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 2304,
+   "byteLength": 768,
+   "byteStride": 8
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3072,
+   "byteLength": 288
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3360,
+   "byteLength": 1120
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 4480,
+   "byteLength": 3360
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7840,
+   "byteLength": 4480
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 96,
+   "type": "VEC3",
+   "min": [
+    -7550.02,
+    -0.02,
+    -50.02
+   ],
+   "max": [
+    7550.02,
+    0.02,
+    3050.02
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 96,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 96,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 144,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 280,
+   "type": "SCALAR",
+   "min": [
+    0.0
+   ],
+   "max": [
+    278.53981633974485
+   ]
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 280,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 280,
+   "type": "VEC4"
+  }
+ ]
+}

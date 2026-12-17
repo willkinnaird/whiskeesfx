@@ -57,6 +57,10 @@ type Config struct {
 	OnTop         bool                     `json:"onTop"`
 	KeepInTray    bool                     `json:"keepInTray"`
 	AutoUpdate    bool                     `json:"autoUpdate"`
+	OpenWith      string                   `json:"openWith,omitempty"` // "sim", "windows" or "manual" ("" = not chosen yet)
+	SimTray       bool                     `json:"simTray"`            // when it opens with the sim, stay in the tray
+	Personal      bool                     `json:"personal,omitempty"` // Whiskee's PC: keeps the developer tools when a release replaces the personal build
+	PkgHash       map[string]string        `json:"pkgHash,omitempty"`  // what each installed package held, so unchanged ones aren't downloaded again
 	DevMode       bool                     `json:"devMode"`
 	Compact       bool                     `json:"compact"`               // the small side window instead of the full one
 	AcceptedTerms string                   `json:"acceptedTerms"`         // version of the disclaimer accepted on first run
@@ -240,6 +244,10 @@ func (a *App) load() {
 	}
 	// Two builds (3 Dec): the personal one (edition "dev") always works from the master settings file when it's on
 	// this PC; the public one never has developer mode, whatever an old config says.
+	if edition == "dev" {
+		a.cfg.Personal = true
+	}
+	personal = a.cfg.Personal
 	if isDev() {
 		if a.cfg.SourceIni == "" && fileExists(devMaster) {
 			a.cfg.SourceIni, a.cfg.DevMode = devMaster, true
@@ -248,6 +256,17 @@ func (a *App) load() {
 		a.cfg.SourceIni, a.cfg.DevMode = "", false // (the token is left alone: only the personal build ever uses it)
 	}
 	ensureDefaults()
+	if exe, err := os.Executable(); err == nil && (a.cfg.OpenWith == "sim" || (a.cfg.OpenWith == "" && isDev())) {
+		// keep the sim's entry right if the app has moved; the personal build starts this way unless told otherwise
+		if a.cfg.OpenWith == "" {
+			err = a.setOpenWith("sim")
+		} else {
+			err = setStartWithSim(true, exe)
+		}
+		if err != nil {
+			logf("app", true, "Can't open with MSFS: %v", err)
+		}
+	}
 	a.saveConfig()
 }
 
@@ -359,6 +378,7 @@ func (a *App) tick() {
 		a.pkgMod = installedPackageVersion(a.cfg.Community, "whiskeesfx-visualfx")
 		a.pkgFx = installedPackageVersion(a.cfg.Community, "whiskeesfx-visualfx-effects")
 		a.suite = findSuite(a.cfg.Community)
+		removeRetired(a.cfg.Community)
 		a.writeLights() // keeps lights.ini in step, e.g. after the sim made its work folder again
 		a.workOK = dirExists(a.cfg.WorkDir) || dirExists(filepath.Dir(a.cfg.WorkDir))
 		a.commOK = dirExists(a.cfg.Community)

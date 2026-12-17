@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModelInfo guid="{805d3ed5-24ee-460a-8f0e-704cdce2d8a5}" version="1.1">
+	<LODS>
+		<LOD minSize="0" ModelFile="RUNWAY_Tips_Green_Red.gltf"/>
+	</LODS>
+</ModelInfo>

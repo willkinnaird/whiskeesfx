@@ -63,7 +63,7 @@ drawings and its entry there. Nothing is animated: the sim needs the processor m
 
 ## LightingFX
 
-`lighting.go` (Fenix lights), `world.go` (road and airport lights), `police.go` and `spawn_windows.go` (the test police car)
+`lighting.go` (Fenix lights), `world.go` (car lights), `prebuilt.go` (ready-made packages: traffic lights, airport lights, distant aircraft)
 and `lightroutes.go` (the page's requests). The light packages are built on the PC from the person's own sim and Fenix files
 and never leave it; the release workflow stops if any such file is in the repo. `lights.ini` is written by the app.
 

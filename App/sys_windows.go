@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sync"
+	"strings"
 	"syscall"
 	"time"
 	"unsafe"
@@ -24,14 +25,29 @@ func hiddenCmd(name string, args ...string) *exec.Cmd {
 	return c
 }
 
-func simRunning() bool {
-	out, err := hiddenCmd("tasklist", "/FO", "CSV", "/NH").Output()
+// simState: is the sim open, and could we tell? (a look at the process list: well under a millisecond or two)
+func simState() (running, sure bool) {
+	snap, err := syscall.CreateToolhelp32Snapshot(syscall.TH32CS_SNAPPROCESS, 0)
 	if err != nil {
-		return false
+		return false, false
 	}
-	s := string(out)
-	return contains(s, "FlightSimulator2024.exe") || contains(s, "\"FlightSimulator.exe\"")
+	defer syscall.CloseHandle(snap)
+	var e syscall.ProcessEntry32
+	e.Size = uint32(unsafe.Sizeof(e))
+	for err = syscall.Process32First(snap, &e); err == nil; err = syscall.Process32Next(snap, &e) {
+		sure = true
+		switch strings.ToLower(syscall.UTF16ToString(e.ExeFile[:])) {
+		case "flightsimulator2024.exe", "flightsimulator.exe":
+			return true, true
+		}
+	}
+	return false, sure
 }
+
+// simRunning errs on the safe side: if the process list can't be read, the sim counts as open.
+func simRunning() bool { r, sure := simState(); return r || !sure }
+
+func windowOpen() bool { return findAppWindow() != 0 }
 
 // ---- the app window ----------------------------------------------------------------------------
 

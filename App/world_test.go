@@ -127,102 +127,84 @@ func TestWorldSettingsNorm(t *testing.T) {
 	}
 }
 
-func TestInstallPolice(t *testing.T) {
-	comm := t.TempDir()
-	// the old hand-built test package is replaced
-	old := filepath.Join(comm, policeTestPkg)
-	os.MkdirAll(old, 0o755)
-	os.WriteFile(filepath.Join(old, "manifest.json"), []byte("{\n  \"creator\": \"WhiskeesFX\"\n}"), 0o644)
-	n, err := installPolice(comm)
-	if err != nil || n < 10 {
-		t.Fatalf("install %d %v", n, err)
-	}
-	if dirExists(old) {
-		t.Error("old test package left behind")
-	}
-	root := filepath.Join(comm, policePkgName)
-	pre := filepath.Join(root, "SimObjects", "GroundVehicles", "WFX_Police_Lightbar", "presets", "whiskeesfx", "Police", "config")
-	b, _ := os.ReadFile(filepath.Join(pre, "sim.cfg"))
-	if !strings.Contains(string(b), "title = "+PoliceBarTitle) {
-		t.Errorf("title: %s", b)
-	}
-	b, _ = os.ReadFile(filepath.Join(pre, "attached_objects.cfg"))
-	if strings.Count(string(b), "Gyrolight_blue.xml") != 2 || !strings.Contains(string(b), "attach_offset=0.45,1.30,0") {
-		t.Errorf("beacons: %s", b)
-	}
-	var man map[string]any
-	b, _ = os.ReadFile(filepath.Join(root, "manifest.json"))
-	json.Unmarshal(b, &man)
-	if man["package_order_hint"] != "CUSTOM_SIMOBJECTS" || man["builder"] != "Microsoft Flight Simulator 2024" {
-		t.Errorf("manifest %v", man)
-	}
-	var lay struct{ Content []map[string]any }
-	b, _ = os.ReadFile(filepath.Join(root, "layout.json"))
-	json.Unmarshal(b, &lay)
-	if len(lay.Content) != n {
-		t.Errorf("layout lists %d of %d", len(lay.Content), n)
-	}
-	for _, c := range lay.Content {
-		if strings.Contains(c["path"].(string), `\`) || c["size"].(float64) <= 0 {
-			t.Errorf("layout entry %v", c)
-		}
-	}
-	if err := removePolice(comm); err != nil || dirExists(root) {
-		t.Errorf("remove: %v", err)
-	}
-}
-
 // Nothing from Asobo or Fenix may ship inside the app.
-func TestPoliceAssetsAreOurs(t *testing.T) {
-	filepathWalk := func(dir string) (names []string) {
-		filepath.Walk(dir, func(p string, i os.FileInfo, err error) error {
-			if err == nil && !i.IsDir() {
-				names = append(names, filepath.Base(p))
+
+func TestPrebuiltPacks(t *testing.T) {
+	for _, p := range prebuilts {
+		t.Run(p.ID, func(t *testing.T) {
+			comm := t.TempDir()
+			if !p.available() {
+				if _, err := p.install(comm); err == nil {
+					t.Fatal("install with no assets should fail")
+				}
+				t.Skip("no compiled package in assets/" + p.ID + " yet")
 			}
-			return nil
+			for _, a := range p.assets() { // our own: no sim or Fenix files, no textures
+				l := strings.ToLower(a)
+				if strings.Contains(l, "fnx") || strings.Contains(l, "light_asobo") || strings.HasSuffix(l, ".ktx2") || strings.HasSuffix(l, ".fx") {
+					t.Fatal("unexpected file", a)
+				}
+			}
+			for _, d := range p.Dev { // the dev PC's SDK test package is replaced
+				os.MkdirAll(filepath.Join(comm, d), 0o755)
+				os.WriteFile(filepath.Join(comm, d, "manifest.json"), []byte(`{"creator":"WhiskeesFX"}`), 0o644)
+			}
+			other := filepath.Join(comm, "someone-elses-package")
+			os.MkdirAll(other, 0o755)
+			n, err := p.install(comm)
+			if err != nil || n == 0 {
+				t.Fatal(n, err)
+			}
+			for _, d := range p.Dev {
+				if dirExists(filepath.Join(comm, d)) {
+					t.Fatal("dev package left behind", d)
+				}
+			}
+			root := filepath.Join(comm, p.Pkg)
+			for _, f := range []string{"manifest.json", "layout.json"} {
+				if _, err := os.Stat(filepath.Join(root, f)); err != nil {
+					t.Fatal(f, err)
+				}
+			}
+			m, _ := os.ReadFile(filepath.Join(root, "manifest.json"))
+			for _, want := range []string{`"CUSTOM_AIRPORT"`, `"Microsoft Flight Simulator 2024"`, `"WhiskeesFX"`} {
+				if !strings.Contains(string(m), want) {
+					t.Fatal("manifest missing", want, string(m))
+				}
+			}
+			if !packViews(comm)[p.ID].Installed {
+				t.Fatal("view says not installed")
+			}
+			if err := p.remove(comm); err != nil || dirExists(root) || !dirExists(other) {
+				t.Fatal("remove", err)
+			}
 		})
-		return
-	}
-	for _, n := range filepathWalk("assets") {
-		u := strings.ToUpper(n)
-		if strings.HasPrefix(u, "LIGHT_ASOBO") || strings.HasPrefix(u, "FNX") || strings.HasSuffix(u, ".KTX2") || strings.HasSuffix(u, ".BIN") {
-			t.Errorf("assets contain %s", n)
-		}
 	}
 }
 
-func TestInstallSignals(t *testing.T) {
+func TestAirportLightClashes(t *testing.T) {
 	comm := t.TempDir()
-	if !signalsAvailable() {
-		if _, err := installSignals(comm); err == nil {
-			t.Fatal("install with no assets should fail")
-		}
-		t.Skip("no compiled traffic lights in assets/signals yet")
+	for _, n := range []string{"zz-photometric-airport-lights", "RunwayTaxiwayLightSpill", "z-whiskeesfx-lightingfx-airportlights", "fnx-aircraft-320"} {
+		os.MkdirAll(filepath.Join(comm, n), 0o755)
 	}
-	// the dev PC's SDK test package is replaced
-	dev := filepath.Join(comm, signalsDevPkg)
-	os.MkdirAll(dev, 0o755)
-	os.WriteFile(filepath.Join(dev, "manifest.json"), []byte(`{"creator":"WhiskeesFX"}`), 0o644)
-	n, err := installSignals(comm)
-	if err != nil || n == 0 {
-		t.Fatal(n, err)
+	got := airportLightClashes(comm)
+	if len(got) != 2 {
+		t.Fatal(got)
 	}
-	if dirExists(dev) {
-		t.Fatal("dev package left behind")
+}
+
+// The police car test is gone from the app: its packages go too, but nobody else's do.
+func TestRetiredPackagesGo(t *testing.T) {
+	comm := t.TempDir()
+	for name, creator := range map[string]string{retiredPkgs[0]: "WhiskeesFX", retiredPkgs[1]: "Someone else", "z-whiskeesfx-lightingfx-trafficlights": "WhiskeesFX"} {
+		os.MkdirAll(filepath.Join(comm, name), 0o755)
+		os.WriteFile(filepath.Join(comm, name, "manifest.json"), []byte(`{"creator": "`+creator+`"}`), 0o644)
 	}
-	root := filepath.Join(comm, signalsPkgName)
-	for _, f := range []string{"manifest.json", "layout.json", "scenery/whiskeesfx/modelLib.BGL"} {
-		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(f))); err != nil {
-			t.Fatal(f, err)
-		}
+	removeRetired(comm)
+	if dirExists(filepath.Join(comm, retiredPkgs[0])) {
+		t.Error("our old police package is still there")
 	}
-	m, _ := os.ReadFile(filepath.Join(root, "manifest.json"))
-	for _, want := range []string{`"CUSTOM_AIRPORT"`, `"Microsoft Flight Simulator 2024"`, `"WhiskeesFX"`} {
-		if !strings.Contains(string(m), want) {
-			t.Fatal("manifest missing", want, string(m))
-		}
-	}
-	if err := removeSignals(comm); err != nil || dirExists(root) {
-		t.Fatal("remove", err)
+	if !dirExists(filepath.Join(comm, retiredPkgs[1])) || !dirExists(filepath.Join(comm, "z-whiskeesfx-lightingfx-trafficlights")) {
+		t.Error("removed something it shouldn't have")
 	}
 }

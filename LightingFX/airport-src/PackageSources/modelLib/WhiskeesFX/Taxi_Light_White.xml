@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModelInfo guid="{305f1aac-21f5-4ad5-a118-1561ee060dde}" version="1.1">
+	<LODS>
+		<LOD minSize="0" ModelFile="Taxi_Light_White.gltf"/>
+	</LODS>
+</ModelInfo>

@@ -53,6 +53,19 @@ jobs:
           for p in whiskeesfx-visualfx whiskeesfx-visualfx-effects whiskeesfx-aerofx-objects; do
             if [ -d "packages/$p" ]; then (cd packages && zip -qr "../dist/$p.zip" "$p"); fi
           done
+          # what's in each package, so the app only downloads the ones that have changed
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          out = {}
+          for p in ("whiskeesfx-visualfx", "whiskeesfx-visualfx-effects", "whiskeesfx-aerofx-objects"):
+              root = pathlib.Path("packages", p)
+              if root.is_dir():
+                  h = hashlib.sha256()
+                  for f in sorted(x for x in root.rglob("*") if x.is_file()):
+                      h.update(f.relative_to(root).as_posix().encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
+                  out[p + ".zip"] = h.hexdigest()
+          pathlib.Path("dist/packages.json").write_text(json.dumps(out, indent=1))
+          PY
           ls -la dist
       - name: Publish the release
         env:
@@ -61,7 +74,7 @@ jobs:
           notes="${{ github.event.inputs.notes }}"
           [ -z "$notes" ] && notes="$(git tag -l --format='%(contents)' "$VER")"
           [ -z "$notes" ] && notes="WhiskeesFX $VER"
-          files="dist/WhiskeesFX.exe dist/defaults.zip"
+          files="dist/WhiskeesFX.exe dist/defaults.zip dist/packages.json"
           for p in whiskeesfx-visualfx whiskeesfx-visualfx-effects whiskeesfx-aerofx-objects; do [ -f "dist/$p.zip" ] && files="$files dist/$p.zip"; done
           if gh release view "$VER" >/dev/null 2>&1; then
             gh release upload "$VER" $files --clobber

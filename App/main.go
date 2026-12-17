@@ -29,10 +29,13 @@ func main() {
 	// keep the background program small: collect garbage early and cap the heap
 	debug.SetGCPercent(50)
 	debug.SetMemoryLimit(48 << 20)
-	tray, updated := false, false
+	tray, updated, withSim := false, false, false
 	for _, a := range os.Args[1:] {
 		if a == "--tray" {
 			tray = true
+		}
+		if a == "--with-sim" { // MSFS started us (exe.xml)
+			withSim = true
 		}
 		if a == "--updated" {
 			updated = true
@@ -45,6 +48,9 @@ func main() {
 		ln, err = net.Listen("tcp", "127.0.0.1:"+port)
 	}
 	if err != nil {
+		if tray || withSim {
+			return // already running, and nobody asked to see it
+		}
 		// already running: ask it to show its window, then leave
 		c := &http.Client{Timeout: 2 * time.Second}
 		if resp, err := c.Post(url+"api/show", "application/json", strings.NewReader("{}")); err == nil {
@@ -68,6 +74,7 @@ func main() {
 		t := time.NewTicker(2 * time.Second)
 		defer t.Stop()
 		n := 0
+		var watch simClosing
 		for {
 			select {
 			case <-stopTicker:
@@ -75,31 +82,27 @@ func main() {
 			case <-t.C:
 				app.tick()
 				n++
-				if n%5 == 0 { // every 10 s: put waiting packages in once the sim has closed
-					app.mu.Lock()
-					pending := app.cfg.PendingPkgs != ""
-					app.mu.Unlock()
-					if pending && !simRunning() {
-						app.installPendingPackages(setProgress)
-					}
+				if n%5 == 0 { // every 10 s
+					app.watchSim(&watch)
 				}
 			}
 		}
 	}()
 
-	go func() { // update check: at start and every 6 hours
+	go func() { // updates: installed at start, then only looked for every 6 hours
 		time.Sleep(5 * time.Second)
+		app.updateAtStart(updated)
 		for {
+			select {
+			case <-stopTicker:
+				return
+			case <-time.After(6 * time.Hour):
+			}
 			app.mu.Lock()
 			auto := app.cfg.AutoUpdate
 			app.mu.Unlock()
 			if auto {
 				app.checkUpdate()
-			}
-			select {
-			case <-stopTicker:
-				return
-			case <-time.After(6 * time.Hour):
 			}
 		}
 	}()
@@ -112,6 +115,15 @@ func main() {
 			shutdown()
 		}
 		hiding = false
+	}
+	if withSim {
+		app.mu.Lock()
+		tray = app.cfg.SimTray
+		app.mu.Unlock()
+		logf("app", false, "Opened by MSFS")
+	}
+	if updated {
+		logf("app", false, "Updated to %s", version)
 	}
 	if !tray {
 		showWindow()

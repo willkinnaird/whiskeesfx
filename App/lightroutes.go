@@ -1,6 +1,6 @@
 package main
 
-// LightingFX: the page's requests (see lighting.go, world.go, police.go and spawn_windows.go).
+// LightingFX: the page's requests (see lighting.go, world.go and prebuilt.go).
 
 import (
 	"net/http"
@@ -97,7 +97,7 @@ func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request
 		app.writeLights() // no dimmers: the module gives every light back to the Fenix
 		return err
 	})
-	// LightingFX world lights + police light bar (see world.go, police.go, spawn_windows.go)
+	// LightingFX car lights (see world.go)
 	m.HandleFunc("/api/world", func(w http.ResponseWriter, r *http.Request) {
 		app.mu.Lock()
 		defer app.mu.Unlock()
@@ -120,7 +120,7 @@ func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request
 		s := app.cfg.World.norm()
 		sim := findSimPackages(s.SimPackages)
 		if sim == "" {
-			return errf("MSFS 2024's install folder wasn't found. Set it on the Roads and airports page.")
+			return errf("MSFS 2024's install folder wasn't found. Set it on LightingFX's Roads page.")
 		}
 		rep, err := buildWorldLights(app.cfg.Community, sim, s)
 		if err != nil {
@@ -136,42 +136,30 @@ func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request
 		app.worldReport = nil
 		return removeWorldLights(app.cfg.Community)
 	})
-	post("/api/police/install", func(r *http.Request) error {
-		app.mu.Lock()
-		defer app.mu.Unlock()
-		_, err := installPolice(app.cfg.Community)
-		return err
-	})
-	post("/api/police/remove", func(r *http.Request) error {
-		police.Clear()
-		app.mu.Lock()
-		defer app.mu.Unlock()
-		return removePolice(app.cfg.Community)
-	})
-	post("/api/police/spawn", func(r *http.Request) error {
-		var b struct{ Dist float64 }
+	post("/api/pack/install", func(r *http.Request) error {
+		var b struct{ ID string }
 		readBody(r, &b)
-		if b.Dist < 10 || b.Dist > 500 {
-			b.Dist = 35
+		p, ok := findPrebuilt(b.ID)
+		if !ok {
+			return errf("bad request")
 		}
-		return police.Spawn([]string{PoliceCarTitle, PoliceBarTitle}, b.Dist)
-	})
-	post("/api/signals/install", func(r *http.Request) error {
 		app.mu.Lock()
 		defer app.mu.Unlock()
-		n, err := installSignals(app.cfg.Community)
+		n, err := p.install(app.cfg.Community)
 		if err == nil {
-			logf("app", false, "Traffic lights installed (%d files). They load when the sim restarts", n)
+			logf("app", false, "%s installed (%d files). It loads when the sim restarts", p.Title, n)
 		}
 		return err
 	})
-	post("/api/signals/remove", func(r *http.Request) error {
+	post("/api/pack/remove", func(r *http.Request) error {
+		var b struct{ ID string }
+		readBody(r, &b)
+		p, ok := findPrebuilt(b.ID)
+		if !ok {
+			return errf("bad request")
+		}
 		app.mu.Lock()
 		defer app.mu.Unlock()
-		return removeSignals(app.cfg.Community)
-	})
-	post("/api/police/clear", func(r *http.Request) error {
-		police.Clear()
-		return nil
+		return p.remove(app.cfg.Community)
 	})
 }
