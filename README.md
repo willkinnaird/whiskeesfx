@@ -72,7 +72,7 @@ WhiskeesFX comes with a small tray app.
 2. Run it. Windows may say "Windows protected your PC" because the app isn't code-signed yet: choose **More info**,
    then **Run anyway**.
 3. The welcome screen finds your sim and Community folder. Press **Install them now** to add the two WhiskeesFX
-   packages, tick **Start with Windows**, then press **Get started**.
+   packages, leave **Open WhiskeesFX when MSFS opens** ticked, then press **Get started**.
 4. Start a flight. The effects play by themselves; open the app from the tray icon to tune them.
 
 To uninstall, quit the app from the tray, then delete `whiskeesfx-visualfx` and `whiskeesfx-visualfx-effects`
