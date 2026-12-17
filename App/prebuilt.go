@@ -29,17 +29,18 @@ var prebuiltFiles embed.FS
 type prebuilt struct {
 	ID, Pkg, Title, Version string
 	Dev                     []string // our own test builds from the dev PC, replaced by this one
+	Type, Order             string   // manifest content_type and package_order_hint, as the SDK made them
 }
 
 var prebuilts = []prebuilt{
 	{"signals", "z-whiskeesfx-lightingfx-trafficlights", "WhiskeesFX LightingFX - Traffic lights (UK)", "0.1.0",
-		[]string{"z-whiskeesfx-lightingfx-models"}},
+		[]string{"z-whiskeesfx-lightingfx-models"}, "SCENERY", "CUSTOM_AIRPORT"},
 	{"airport", "z-whiskeesfx-lightingfx-airportlights", "WhiskeesFX LightingFX - Airport lights", "0.1.0",
-		[]string{"z-whiskeesfx-lightingfx-airport"}},
+		[]string{"z-whiskeesfx-lightingfx-airport"}, "SCENERY", "CUSTOM_AIRPORT"},
 	{"sky", "z-whiskeesfx-lightingfx-skytraffic", "WhiskeesFX LightingFX - Sky traffic (UK)", "0.1.0",
-		[]string{"z-whiskeesfx-lightingfx-sky"}},
+		[]string{"z-whiskeesfx-lightingfx-sky"}, "SCENERY", "CUSTOM_AIRPORT"},
 	{"emergency", "z-whiskeesfx-lightingfx-emergencyvehicles", "WhiskeesFX LightingFX - Emergency vehicles", "0.1.0",
-		[]string{"z-whiskeesfx-lightingfx-emergency"}},
+		[]string{"z-whiskeesfx-lightingfx-emergency"}, "MISC", "CUSTOM_WORLD_SCENERY"},
 }
 
 const SignalsNotice = "Traffic light positions © OpenStreetMap contributors (ODbL)"
@@ -102,9 +103,9 @@ func (p prebuilt) install(comm string) (int, error) {
 		}
 		content = append(content, layoutEntry(root, path.Clean(rel)))
 	}
-	// after add-on airports, so an airport's exclusion area can't remove ours; versions as the SDK (1.8.2) that
-	// compiled the BGLs stamps them
-	err := writeManifest(root, p.Title, p.Version, "SCENERY", content, map[string]any{"package_order_hint": "CUSTOM_AIRPORT",
+	// scenery loads after add-on airports, so an airport's exclusion area can't remove ours; versions as the SDK
+	// (1.8.2) that compiled the files stamps them
+	err := writeManifest(root, p.Title, p.Version, p.Type, content, map[string]any{"package_order_hint": p.Order,
 		"minimum_game_version": "1.9.37", "minimum_compatibility_version": "9.35.0.265"})
 	if err != nil {
 		return 0, err
