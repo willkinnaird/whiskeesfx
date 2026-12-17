@@ -9,6 +9,8 @@ package main
 //   airport  runway and taxiway lights: less glare, warm white, light on the pavement and the aircraft
 //            (LightingFX/airport-src, tools/airport_lights.py)
 //   sky      far-off aircraft lights over the UK (LightingFX/sky-src, tools/sky_lights.py, tools/sky_places.py)
+//   emergency police cars, ambulances and fire engines in the road traffic: our own vehicles, and a Living World
+//            config holding only the road traffic lists (LightingFX/emergency-src, tools/emergency_traffic.py)
 
 import (
 	"embed"
@@ -21,7 +23,7 @@ import (
 	"strings"
 )
 
-//go:embed all:assets/signals all:assets/airport all:assets/sky
+//go:embed all:assets/signals all:assets/airport all:assets/sky all:assets/emergency
 var prebuiltFiles embed.FS
 
 type prebuilt struct {
@@ -36,6 +38,8 @@ var prebuilts = []prebuilt{
 		[]string{"z-whiskeesfx-lightingfx-airport"}},
 	{"sky", "z-whiskeesfx-lightingfx-skytraffic", "WhiskeesFX LightingFX - Sky traffic (UK)", "0.1.0",
 		[]string{"z-whiskeesfx-lightingfx-sky"}},
+	{"emergency", "z-whiskeesfx-lightingfx-emergencyvehicles", "WhiskeesFX LightingFX - Emergency vehicles", "0.1.0",
+		[]string{"z-whiskeesfx-lightingfx-emergency"}},
 }
 
 const SignalsNotice = "Traffic light positions © OpenStreetMap contributors (ODbL)"
