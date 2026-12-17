@@ -291,8 +291,9 @@ func (a *App) openWith() string {
 
 // simClosing notices the sim closing. The sim has to have been seen first, so the app can be opened without it.
 type simClosing struct {
-	seen bool
-	gone int
+	seen      bool
+	refreshed bool // installed LightingFX packages checked against this app, once per run
+	gone      int
 }
 
 // closed is asked every 10 s and is true from the second time running that a sim we saw isn't there.
@@ -312,7 +313,7 @@ func (a *App) watchSim(w *simClosing) {
 	a.mu.Lock()
 	pending, follow := a.cfg.PendingPkgs != "", a.cfg.OpenWith == "sim"
 	a.mu.Unlock()
-	if !pending && !follow {
+	if !pending && !follow && w.refreshed {
 		return
 	}
 	running, sure := simState()
@@ -322,6 +323,12 @@ func (a *App) watchSim(w *simClosing) {
 	closed := w.closed(running)
 	if running {
 		return
+	}
+	if !w.refreshed {
+		w.refreshed = true
+		a.mu.Lock()
+		refreshPacks(a.cfg.Community)
+		a.mu.Unlock()
 	}
 	if pending {
 		a.installPendingPackages(setProgress)

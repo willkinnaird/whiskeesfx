@@ -13,6 +13,7 @@ package main
 //            config holding only the road traffic lists (LightingFX/emergency-src, tools/emergency_traffic.py)
 
 import (
+	"bytes"
 	"embed"
 	"io/fs"
 	"os"
@@ -120,6 +121,35 @@ func (p prebuilt) remove(comm string) error {
 		}
 	}
 	return nil
+}
+
+// stale: it's installed, but not as this app carries it (the app has been updated since).
+func (p prebuilt) stale(comm string) bool {
+	if comm == "" || !p.available() || !p.installed(comm) {
+		return false
+	}
+	for _, rel := range p.assets() {
+		want, _ := prebuiltFiles.ReadFile("assets/" + p.ID + "/" + rel)
+		have, err := os.ReadFile(filepath.Join(comm, p.Pkg, filepath.FromSlash(rel)))
+		if err != nil || !bytes.Equal(want, have) {
+			return true
+		}
+	}
+	return false
+}
+
+// refreshPacks brings installed packages up to date with this app. Only with the sim closed, as it holds their files.
+func refreshPacks(comm string) {
+	for _, p := range prebuilts {
+		if !p.stale(comm) {
+			continue
+		}
+		if _, err := p.install(comm); err != nil {
+			logf("app", true, "Couldn't update %s: %v", p.Title, err)
+		} else {
+			logf("app", false, "Updated %s to the one in this version of the app", p.Title)
+		}
+	}
 }
 
 // Other airport-light mods replace the same default light models: only one of them can win.

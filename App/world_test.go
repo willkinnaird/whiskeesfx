@@ -208,3 +208,24 @@ func TestRetiredPackagesGo(t *testing.T) {
 		t.Error("removed something it shouldn't have")
 	}
 }
+
+// After an app update, an installed package becomes the one the new app carries; one that isn't installed stays out.
+func TestInstalledPacksFollowTheApp(t *testing.T) {
+	comm := t.TempDir()
+	p, _ := findPrebuilt("airport")
+	if _, err := p.install(comm); err != nil {
+		t.Fatal(err)
+	}
+	if p.stale(comm) {
+		t.Fatal("stale straight after installing")
+	}
+	bgl := filepath.Join(comm, p.Pkg, "scenery", "whiskeesfx", "modelLib.BGL")
+	os.WriteFile(bgl, []byte("last version's"), 0644)
+	refreshPacks(comm)
+	if p.stale(comm) {
+		t.Fatal("not brought up to date")
+	}
+	if e, _ := os.ReadDir(comm); len(e) != 1 {
+		t.Fatal("put in something that wasn't installed", e)
+	}
+}
