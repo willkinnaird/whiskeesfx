@@ -167,7 +167,7 @@ func TestPrebuiltPacks(t *testing.T) {
 				}
 			}
 			m, _ := os.ReadFile(filepath.Join(root, "manifest.json"))
-			for _, want := range []string{`"CUSTOM_AIRPORT"`, `"Microsoft Flight Simulator 2024"`, `"WhiskeesFX"`} {
+			for _, want := range []string{`"` + p.Order + `"`, `"` + p.Type + `"`, `"Microsoft Flight Simulator 2024"`, `"WhiskeesFX"`} {
 				if !strings.Contains(string(m), want) {
 					t.Fatal("manifest missing", want, string(m))
 				}
