@@ -311,7 +311,6 @@ func (w *simClosing) closed(running bool) bool {
 func (a *App) watchSim(w *simClosing) {
 	a.mu.Lock()
 	pending, follow := a.cfg.PendingPkgs != "", a.cfg.OpenWith == "sim"
-	fresh := a.status.Fresh
 	a.mu.Unlock()
 	if !pending && !follow {
 		return
@@ -320,7 +319,7 @@ func (a *App) watchSim(w *simClosing) {
 	if !sure { // can't tell: never act on a guess
 		return
 	}
-	closed := w.closed(running || fresh)
+	closed := w.closed(running)
 	if running {
 		return
 	}

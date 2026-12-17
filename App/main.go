@@ -82,7 +82,7 @@ func main() {
 			case <-t.C:
 				app.tick()
 				n++
-				if n%5 == 0 { // every 10 s
+				if n%5 == 1 { // at the first tick, then every 10 s
 					app.watchSim(&watch)
 				}
 			}

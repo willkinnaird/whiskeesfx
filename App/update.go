@@ -25,7 +25,7 @@ import (
 )
 
 var defaultRepo = "willkinnaird/whiskeesfx" // set at build time with -ldflags "-X main.defaultRepo=owner/name"
-var apiBase = "https://api.github.com"       // changed only by tests
+var apiBase = "https://api.github.com"      // changed only by tests
 var version = "dev"                         // set at build time
 
 type Release struct {
@@ -281,7 +281,7 @@ func (a *App) applyUpdate(progress func(string)) error {
 		if u == "" || (want[name] != "" && want[name] == have[name] && dirExists(filepath.Join(comm, strings.TrimSuffix(name, ".zip")))) {
 			continue // not in this release, or exactly what's installed
 		}
-		progress("Downloading " + name + "…")
+		progress("Downloading " + plainName(name) + "…")
 		if err := download(u, filepath.Join(dlDir(), tag, name)); err != nil {
 			return err
 		}
@@ -330,7 +330,7 @@ func (a *App) installPendingPackages(progress func(string)) {
 			// and on his PC never swap his own build of the same version for the released one
 			continue
 		}
-		progress("Installing " + pkg + "…")
+		progress("Installing " + plainName(pkg) + "…")
 		if err := installPackage(z, comm); err != nil {
 			progress("Install failed: " + err.Error())
 			return
@@ -480,7 +480,7 @@ func (a *App) installPackagesNow(progress func(string)) error {
 	got := 0
 	for _, name := range releasePackages {
 		if u := r.asset(name); u != "" {
-			progress("Downloading " + name + "…")
+			progress("Downloading " + plainName(name) + "…")
 			if err := download(u, filepath.Join(dlDir(), r.Tag, name)); err != nil {
 				return err
 			}
@@ -496,4 +496,17 @@ func (a *App) installPackagesNow(progress func(string)) error {
 	a.mu.Unlock()
 	a.installPendingPackages(progress)
 	return nil
+}
+
+// plainName: what a package is, for people.
+func plainName(zip string) string {
+	switch strings.TrimSuffix(zip, ".zip") {
+	case "whiskeesfx-visualfx":
+		return "the effects module"
+	case "whiskeesfx-visualfx-effects":
+		return "the effects"
+	case "whiskeesfx-aerofx-objects":
+		return "wing snow and ice (about 80 MB)"
+	}
+	return zip
 }
