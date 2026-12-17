@@ -1,0 +1,7 @@
+<Project Version="2" Name="WFXEmergencyProject" FolderName="Packages">
+	<OutputDirectory>.</OutputDirectory>
+	<TemporaryOutputDirectory>_PackageInt</TemporaryOutputDirectory>
+	<Packages>
+		<Package>PackageDefinitions\z-whiskeesfx-lightingfx-emergency.xml</Package>
+	</Packages>
+</Project>

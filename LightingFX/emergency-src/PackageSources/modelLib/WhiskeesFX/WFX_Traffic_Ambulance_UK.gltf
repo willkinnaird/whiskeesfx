@@ -1,0 +1,542 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "WhiskeesFX LightingFX emergency_traffic.py",
+  "extensions": {
+   "ASOBO_normal_map_convention": {
+    "tangent_space_convention": "DirectX"
+   }
+  }
+ },
+ "extensionsUsed": [
+  "ASOBO_normal_map_convention",
+  "ASOBO_street_light",
+  "ASOBO_unique_id"
+ ],
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "Body",
+   "mesh": 0,
+   "extensions": {
+    "ASOBO_unique_id": {
+     "id": "Body"
+    }
+   }
+  },
+  {
+   "name": "Blue0_0",
+   "translation": [
+    -0.9,
+    2.55,
+    2.6
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.0,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue0_0"
+    }
+   }
+  },
+  {
+   "name": "Blue0_1",
+   "translation": [
+    -0.9,
+    2.55,
+    2.6
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.15,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue0_1"
+    }
+   }
+  },
+  {
+   "name": "Blue1_0",
+   "translation": [
+    0.9,
+    2.55,
+    2.6
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.4,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue1_0"
+    }
+   }
+  },
+  {
+   "name": "Blue1_1",
+   "translation": [
+    0.9,
+    2.55,
+    2.6
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.55,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue1_1"
+    }
+   }
+  },
+  {
+   "name": "Blue2_0",
+   "translation": [
+    -0.9,
+    2.55,
+    -2.6
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.0,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue2_0"
+    }
+   }
+  },
+  {
+   "name": "Blue2_1",
+   "translation": [
+    -0.9,
+    2.55,
+    -2.6
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.15,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue2_1"
+    }
+   }
+  },
+  {
+   "name": "Blue3_0",
+   "translation": [
+    0.9,
+    2.55,
+    -2.6
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.4,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue3_0"
+    }
+   }
+  },
+  {
+   "name": "Blue3_1",
+   "translation": [
+    0.9,
+    2.55,
+    -2.6
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.55,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue3_1"
+    }
+   }
+  },
+  {
+   "name": "Blue4_0",
+   "translation": [
+    -0.6,
+    0.9,
+    2.82
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.0,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue4_0"
+    }
+   }
+  },
+  {
+   "name": "Blue4_1",
+   "translation": [
+    -0.6,
+    0.9,
+    2.82
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.15,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue4_1"
+    }
+   }
+  },
+  {
+   "name": "Blue5_0",
+   "translation": [
+    0.6,
+    0.9,
+    2.82
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.4,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue5_0"
+    }
+   }
+  },
+  {
+   "name": "Blue5_1",
+   "translation": [
+    0.6,
+    0.9,
+    2.82
+   ],
+   "extensions": {
+    "ASOBO_street_light": {
+     "color": [
+      0.05,
+      0.25,
+      1.0
+     ],
+     "intensity": 3000.0,
+     "day_night_cycle": false,
+     "cone_angle": 360.0,
+     "has_symmetry": false,
+     "flash_frequency": 75.0,
+     "flash_duration": 0.08,
+     "flash_phase": 0.55,
+     "rotation_phase": 0.0,
+     "rotation_speed": 0.0,
+     "random_phase": false,
+     "flare_enabled": true,
+     "flare_only": false,
+     "daytime_intensity": 3000.0
+    },
+    "ASOBO_unique_id": {
+     "id": "Blue5_1"
+    }
+   }
+  }
+ ],
+ "materials": [
+  {
+   "name": "WFX_Traffic_Ambulance_UK_Body",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.8,
+     0.75,
+     0.02,
+     1.0
+    ],
+    "metallicFactor": 0.3,
+    "roughnessFactor": 0.4
+   }
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Body",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "mode": 4,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "WFX_Traffic_Ambulance_UK.bin",
+   "byteLength": 840
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 288,
+   "byteStride": 12
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 288,
+   "byteLength": 288,
+   "byteStride": 12
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 576,
+   "byteLength": 192,
+   "byteStride": 8
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 768,
+   "byteLength": 72
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC3",
+   "min": [
+    -1.0,
+    0.3,
+    -2.8
+   ],
+   "max": [
+    1.0,
+    2.5,
+    2.8
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 24,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 36,
+   "type": "SCALAR"
+  }
+ ]
+}
