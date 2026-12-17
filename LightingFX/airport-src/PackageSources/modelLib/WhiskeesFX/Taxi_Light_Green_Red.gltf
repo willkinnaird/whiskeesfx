@@ -51,7 +51,7 @@
       1.0,
       0.0
      ],
-     "intensity": 150.0,
+     "intensity": 60.0,
      "day_night_cycle": true,
      "cone_angle": 200.0,
      "has_symmetry": false,
@@ -127,7 +127,7 @@
       1.0,
       0.0
      ],
-     "intensity": 5.0,
+     "intensity": 20.0,
      "day_night_cycle": true,
      "cone_angle": 160.0,
      "has_symmetry": false,
@@ -165,7 +165,7 @@
       0.0,
       0.0
      ],
-     "intensity": 300.0,
+     "intensity": 100.0,
      "day_night_cycle": true,
      "cone_angle": 180.0,
      "has_symmetry": false,
@@ -241,7 +241,7 @@
       0.0,
       0.0
      ],
-     "intensity": 6.0,
+     "intensity": 24.0,
      "day_night_cycle": true,
      "cone_angle": 160.0,
      "has_symmetry": false,

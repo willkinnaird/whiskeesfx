@@ -17,13 +17,13 @@ HERE = os.path.dirname(__file__)
 DOWN = [0.70710678, 0.0, 0.0, 0.70710678]  # +90 deg about X: the light's +Z axis to straight down (sim street lamps)
 
 # brightness (cd) of the visible lamp, and of the ground spill, by colour; the default lamps glare as big blobs
-LAMP_CD = {"white": 500.0, "red": 300.0, "green": 150.0, "yellow": 220.0, "blue": 90.0}
+LAMP_CD = {"white": 150.0, "red": 100.0, "green": 60.0, "yellow": 70.0, "blue": 35.0}   # v3, 17 Dec: about 1/3 of v2, still blobs at 500
 SPILL_CD = {"white": 18.0, "red": 11.0, "green": 9.0, "yellow": 10.0, "blue": 6.0}
 SPILL_H = 1.2       # m above the fitting: a pool about 4 m across
 SPILL_CONE = 140.0
 # v2: a little light up onto aircraft passing over or beside the light (gear, belly, fuselage side), no glow sprite
 UP = [-0.70710678, 0.0, 0.0, 0.70710678]   # -90 deg about X: the light's +Z axis straight up
-UP_CD = {"white": 10.0, "red": 6.0, "green": 5.0, "yellow": 6.0, "blue": 3.0}
+UP_CD = {"white": 40.0, "red": 24.0, "green": 20.0, "yellow": 24.0, "blue": 12.0}   # x4 on 17 Dec: ~12 lux on an A320 belly at 1.8 m, like the pool on the ground (was ~3)
 UP_CONE = 160.0
 # v2: warm white (about 3000 K, halogen) instead of the sim's pure white; linear RGB
 WARM_WHITE = [1.0, 0.67, 0.40]
