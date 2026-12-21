@@ -698,7 +698,7 @@ function lfxPack(id, title, blurb) {
 }
 function lfxAirport() {
   const p = (WLD.packs || {}).airport;
-  return lfxHead("Airports", "Runway and taxiway lights, and the aircraft parked there.") + `<div class="body">` + (lfxErr ? `<div class="small warnline" role="alert">${esc(lfxErr)}</div>` : "") +
+  return lfxHead("Airports", "Runway and taxiway lights, and the aircraft parked there.") + `<div class="body">` + (lfxErr ? `<div class="warnline" role="alert">${esc(lfxErr)}</div>` : "") +
     (p && p.ready ? lfxPack("airport", "Runway and taxiway lights", "Small, clean points instead of big glowing blobs, a warm white, a pool of light on the tarmac around each one and a little light on your aircraft as you roll past. Approach lights stay the sim's own.")
       : `<span class="muted">Coming in the next version of the app.</span>`) + lfxAIBlock() + `</div>`;
 }

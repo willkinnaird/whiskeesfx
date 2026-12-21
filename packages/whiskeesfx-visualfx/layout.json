@@ -1,9 +1,9 @@
 {
-    "content":  [
-                    {
-                        "path":  "modules/visualfx.wasm",
-                        "size":  292877,
-                        "date":  134423695214810000
-                    }
-                ]
+    "content": [
+        {
+            "path": "modules/visualfx.wasm",
+            "size": 292877,
+            "date": 134423695214810000
+        }
+    ]
 }

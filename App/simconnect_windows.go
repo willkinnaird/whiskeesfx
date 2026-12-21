@@ -2,8 +2,8 @@
 
 package main
 
-// Shared SimConnect bits for the app's own connections (parked aircraft lights, parked_windows.go). CameraFX keeps
-// its own connection in package camera.
+// SimConnect bits shared by the parked AI lights (parked_windows.go). They used to live with the police car test
+// spawner, which was removed.
 
 import (
 	"fmt"
@@ -13,22 +13,13 @@ import (
 )
 
 const (
-	scRecvException = 1
-	scRecvQuit      = 3
-	scRecvSimObject = 8
-	scRecvAssigned  = 12
-	scFloat64       = 4
-	scPeriodOnce    = 1
-	scUnused        = 0xFFFFFFFF
-	scPriority      = 1    // SIMCONNECT_GROUP_PRIORITY_HIGHEST
-	scFlagPriority  = 0x10 // SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY
+	scRecvQuit     = 3
+	scRecvAssigned = 12
+	scFloat64      = 4
+	scUnused       = 0xFFFFFFFF
+	scPriority     = 1    // SIMCONNECT_GROUP_PRIORITY_HIGHEST
+	scFlagPriority = 0x10 // SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY
 )
-
-// scInitPos is SIMCONNECT_DATA_INITPOSITION.
-type scInitPos struct {
-	Lat, Lon, Alt, Pitch, Bank, Heading float64
-	OnGround, Airspeed                  uint32
-}
 
 func simConnectDLL() (*syscall.DLL, error) {
 	for _, p := range camera.FindAll("SimConnect.dll") {

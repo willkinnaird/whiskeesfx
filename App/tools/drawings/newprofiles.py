@@ -10,7 +10,7 @@ says they belong. Gear and ground come from the aircraft's own flight model / GS
 These are starting points to check with the test dots, not checked positions."""
 import os, re, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from geom import airbus, b738, b37m, b777, a350, ideal_airbus, ideal_b738, ideal_b37m, ideal_b777, ideal_a350, mirror
+from geom import airbus, b738, b37m, b777, a350, l1011, ideal_airbus, ideal_b738, ideal_b37m, ideal_b777, ideal_a350, ideal_l1011, mirror
 APP = os.path.normpath(os.path.join(HERE, '..', '..'))
 MASTER = os.path.normpath(os.path.join(APP, '..', 'VisualFX', 'visualfx.ini'))
 
@@ -148,6 +148,14 @@ NEW = [
        flaps='1,2,3,FULL', flap_when=None,
        src="iniBuilds' flight_model.cfg (nose gear) and gsx.cfg (engine height); main gear from Airbus's published wheelbase",
        notes=['Strakes: Off until checked on the Trent XWB.', "Flaps: The Fenix lever positions (1, 2, 3, FULL); check that the A350's lever reads the same."]),
+  dict(id='inibuilds-l1011-500', name='iniBuilds L-1011-500 TriStar', type='iniBuilds L-1011-500 TriStar', g=l1011(), I=ideal_l1011(), drawing='l1011-500', base=F_fnx, base_prof=FNX,
+       match=['L1011', 'L-1011', 'TriStar'], tip_ribs=True, mz=-2.81, nose_z=15.93, gy=-4.42, mx=-5.49, date='21 Dec 2026',
+       flaps='10,14,18,22,33', flap_when=['v3>1.5 v3<2.5', 'v3>2.5 v3<3.5', 'v3>3.5 v3<4.5', 'v3>4.5 v3<5.5', 'v3>5.5'],
+       src="iniBuilds' flight_model.cfg (ground, flap detents) and the gear and engine positions in their model",
+       notes=['Centre engine: The tail engine (number 2) gets no engine effects yet - the effects cover the two wing engines.',
+              'APU: Placed on the tail cone under the centre engine until checked in the sim.',
+              'Strakes: The RB211 nacelle has none we draw, so the strake vortices are off.',
+              'Flaps: Flap 4 has no vortex of its own (the editor has five flap slots: 10, 14, 18, 22, 33).']),
 ]
 
 WING_LINE = ['wing_vapour_%d' % i for i in range(1, 13)]
@@ -173,7 +181,7 @@ def build(n):
         W('note=' + t)
     W('note=Wing snow and frost: Our own wing surface from the drawing (no tailplane yet) - check that it sits on the wing.')
     for m in n['match']: W('match=' + m)
-    W('changes=v0.1: First version, from the drawing and the aircraft\'s config files (5 Dec 2026)')
+    W('changes=v0.1: First version, from the drawing and the aircraft\'s config files (%s)' % n.get('date', '5 Dec 2026'))
     W('drawing=' + n['drawing']); W('')
     W('[globals]')
     for k, v in (('engine_x', ex), ('engine_y', ey), ('engine_z', ez), ('main_gear_x', n['mx']), ('main_gear_z', n['mz']),
@@ -218,6 +226,8 @@ def build(n):
     # the points the editor knows go exactly where the drawing says
     side = lambda p: T.to_world(p)
     done['wingtip_vortex'] = done['wingtip_vortex_near'] = side(I['wingtip_top'])
+    if n.get('tip_ribs'):   # no winglet: the ribs ride with the tip vortex
+        done['wingtip_vortex_ribs'] = side(I['wingtip_top'])
     for e, pid in zip(FLAPS, FLAP_PTS):
         if pid in I: done[e] = side(I[pid])
     done['flap_vortex_near'] = side(I['flap_end'])
@@ -243,6 +253,8 @@ def build(n):
 
 if __name__ == '__main__':
     outdir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(APP, 'profiles')
+    only = sys.argv[2:]
     for n in NEW:
+        if only and n['id'] not in only: continue
         open(os.path.join(outdir, n['id'] + '.ini'), 'w', newline='').write(build(n))
         print('wrote', n['id'])

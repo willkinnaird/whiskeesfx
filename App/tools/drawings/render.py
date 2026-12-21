@@ -35,6 +35,7 @@ def views(g, st, pts, uid):
     o+=P(g['fin_side'],T,F('fin'))
     o+=P(g['fus_side'],T,F('fus'))
     o+=P(g['belly_side'],T,F('belly'))
+    for runs,fk in g.get('extra_side',[]): o+=P(runs,T,F(fk))
     if st.get('details'):
         dc=c['detail']
         x0,x1,h=g['windows'] or (0,0,0); xx=x0
@@ -80,8 +81,11 @@ def views(g, st, pts, uid):
     o+=f'<ellipse cx="{a[0]}" cy="{a[1]}" rx="{rx*s}" ry="{ry*s}" fill="{F("fusf")}" stroke="{stroke}" stroke-width="{sw}"/>'
     bx,by,brx,bry=g['belly_front']; a=T((bx,by))
     o+=f'<ellipse cx="{a[0]}" cy="{a[1]}" rx="{brx*s}" ry="{bry*s}" fill="{F("belly")}" stroke="{stroke}" stroke-width="{sw}"/>'
+    if g.get('eng2_front'):  # a centre engine's intake, above the fuselage
+        nx,ny,nr,fr=g['eng2_front']; a=T((nx,ny))
+        o+=f'<circle cx="{a[0]}" cy="{a[1]}" r="{nr*s}" fill="{F("nacf")}" stroke="{stroke}" stroke-width="{sw}"/><circle cx="{a[0]}" cy="{a[1]}" r="{fr*s}" fill="{F("fan")}"/><circle cx="{a[0]}" cy="{a[1]}" r="{0.18*s}" fill="{c["hub"]}"/>'
     if st.get('details'):  # windscreen
-        a=T((0,4.55)); o+=f'<path d="M{a[0]-1.45*s:.1f} {a[1]+0.1*s:.1f} Q{a[0]:.1f} {a[1]-0.55*s:.1f} {a[0]+1.45*s:.1f} {a[1]+0.1*s:.1f} L{a[0]+1.2*s:.1f} {a[1]+0.45*s:.1f} Q{a[0]:.1f} {a[1]+0.05*s:.1f} {a[0]-1.2*s:.1f} {a[1]+0.45*s:.1f} Z" fill="{c.get("glass",c["detail"])}"/>'
+        a=T((0,g.get('ws_h',4.55))); o+=f'<path d="M{a[0]-1.45*s:.1f} {a[1]+0.1*s:.1f} Q{a[0]:.1f} {a[1]-0.55*s:.1f} {a[0]+1.45*s:.1f} {a[1]+0.1*s:.1f} L{a[0]+1.2*s:.1f} {a[1]+0.45*s:.1f} Q{a[0]:.1f} {a[1]+0.05*s:.1f} {a[0]-1.2*s:.1f} {a[1]+0.45*s:.1f} Z" fill="{c.get("glass",c["detail"])}"/>'
     for TT in (T,Tm):
         o+=P(g['pylon_front'],TT,F('pylon'))
         nx,ny,nr,fr=g['nac_front']; a=TT((nx,ny))
@@ -101,8 +105,9 @@ def views(g, st, pts, uid):
     SP=g['span']+0.3; s=420/max(XM+0.5, 2*SP); ox=10; cy=SP*s; Wt=int(XM*s+20); Ht=int(2*SP*s+4)
     T=lambda p:(ox+p[0]*s, cy-p[1]*s)
     o=''
-    for k,fk in [('nac_top','nact'),('wing_top','wingt'),('ht_top','ht'),('fus_top','fust'),('fin_top','fin')]:
-        if k=='fus_top':
+    for k,fk in [('nac_top','nact'),('wing_top','wingt'),('ht_top','ht'),('fus_top','fust'),('eng2_top','nact'),('fin_top','fin')]:
+        if k not in g: continue
+        if k in ('fus_top','eng2_top'):
             o+=P(g[k]+mirror(g[k]),T,F(fk))
         else:
             o+=P(g[k],T,F(fk))+P(mirror(g[k]),T,F(fk))
