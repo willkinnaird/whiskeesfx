@@ -5,7 +5,7 @@
   "manufacturer": "",
   "creator": "WhiskeesFX",
   "package_version": "0.4.0",
-  "minimum_game_version": "1.9.36",
+  "minimum_game_version": "1.9.37",
   "minimum_compatibility_version": "9.35.0.265",
   "export_type": "Community",
   "builder": "Microsoft Flight Simulator 2024",
@@ -16,5 +16,5 @@
       "OlderHistory": ""
     }
   },
-  "total_package_size": "259005506"
+  "total_package_size": "291696514"
 }
