@@ -53,7 +53,8 @@ WhiskeesFX comes with a small tray app.
 - **Every setting:** every dial of every effect, changed live while you fly, with no restarts.
 - **Aircraft profiles:** picked automatically from the aircraft you load. Profiles are included for the Fenix A319,
   A320 and A321 (CFM or IAE, wingtip fences or sharklets), the PMDG 737-800, 777-300ER and 777F, the iFly 737 MAX 8,
-  and the iniBuilds A350-900 and A350-1000. Effects stay off on any other aircraft until you make a profile for it: use
+  the iniBuilds A350-900 and A350-1000, and the iniBuilds L-1011-500 TriStar (a first version, not yet checked in the
+  sim). Effects stay off on any other aircraft until you make a profile for it: use
   the position markers and "New profile for this aircraft" to make your own.
 - **Automatic updates:** new versions arrive from this page by themselves. Your own tweaks are kept.
 - **Light and dark:** day and night, following your Windows setting.

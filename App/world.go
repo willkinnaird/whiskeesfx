@@ -337,6 +337,7 @@ type WorldView struct {
 	NeedsBuild  bool                `json:"needsBuild"`
 	Report      *WorldReport        `json:"report"`
 	Packs       map[string]PackView `json:"packs"` // ready-made packages: signals, airport, sky (prebuilt.go)
+	AI          AITrafficView       `json:"ai"`    // FSLTL / FS Traffic lights (aitraffic.go)
 }
 
 // worldView: caller holds a.mu.
@@ -347,5 +348,6 @@ func (a *App) worldView() WorldView {
 	v.Installed = ok
 	v.NeedsBuild = !ok || sig != s.sig()
 	v.Packs = packViews(a.cfg.Community)
+	v.AI = aiTrafficView(a.cfg.Community, a.cfg.AIParked)
 	return v
 }

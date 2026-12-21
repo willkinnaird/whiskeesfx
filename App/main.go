@@ -63,6 +63,9 @@ func main() {
 	startLog()
 	app.load()
 	startCamera()
+	if app.cfg.AIParked {
+		parkedLights.Start()
+	}
 	app.tick()
 
 	mux := routes()
