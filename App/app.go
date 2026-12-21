@@ -64,6 +64,7 @@ type Config struct {
 	FeedbackURL   string                   `json:"feedbackUrl,omitempty"` // developer override for the feedback webhook
 	Lighting      LightingSettings         `json:"lighting"`              // LightingFX: aircraft lights
 	World         WorldSettings            `json:"world"`                 // LightingFX: road traffic and beacons
+	AIParked      bool                     `json:"aiParked"`              // LightingFX: lights on parked AI aircraft (aitraffic.go)
 	GitHubToken   string                   `json:"githubToken,omitempty"` // developer only: lets Publish write official profiles to the repo
 }
 

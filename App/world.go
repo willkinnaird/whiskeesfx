@@ -339,6 +339,7 @@ type WorldView struct {
 	Police       bool                `json:"police"`
 	PoliceStatus string              `json:"policeStatus"`
 	Packs        map[string]PackView `json:"packs"` // ready-made packages: signals, airport, sky (prebuilt.go)
+	AI           AITrafficView       `json:"ai"`    // FSLTL / FS Traffic lights (aitraffic.go)
 }
 
 // worldView: caller holds a.mu.
@@ -351,5 +352,6 @@ func (a *App) worldView() WorldView {
 	v.Police = policeInstalled(a.cfg.Community)
 	v.PoliceStatus = police.Status()
 	v.Packs = packViews(a.cfg.Community)
+	v.AI = aiTrafficView(a.cfg.Community, a.cfg.AIParked)
 	return v
 }

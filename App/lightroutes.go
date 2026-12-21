@@ -182,6 +182,33 @@ func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request
 		defer app.mu.Unlock()
 		return p.remove(app.cfg.Community)
 	})
+	post("/api/ai/install", func(r *http.Request) error {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		_, err := buildAITraffic(app.cfg.Community)
+		return err
+	})
+	post("/api/ai/remove", func(r *http.Request) error {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		return removeAITraffic(app.cfg.Community)
+	})
+	post("/api/ai/parked", func(r *http.Request) error {
+		var b struct{ On bool }
+		if !readBody(r, &b) {
+			return errf("bad request")
+		}
+		app.mu.Lock()
+		app.cfg.AIParked = b.On
+		app.saveConfig()
+		app.mu.Unlock()
+		if b.On {
+			parkedLights.Start()
+		} else {
+			parkedLights.Stop() // closing the connection takes our copies away
+		}
+		return nil
+	})
 	post("/api/police/clear", func(r *http.Request) error {
 		police.Clear()
 		return nil
