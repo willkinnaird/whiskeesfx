@@ -1,5 +1,5 @@
 """Wing top surfaces for the snow / frost / de-icing objects on aircraft whose models we never open (iFly 737 MAX 8,
-PMDG 777, iniBuilds A350): built from our own drawings of the aircraft (App/tools/drawings/geom.py, from the
+PMDG 777, iniBuilds A350 and TriStar): built from our own drawings of the aircraft (App/tools/drawings/geom.py, from the
 manufacturers' published dimensions) and placed in each aircraft's coordinates with its WhiskeesFX profile's gear
 and ground positions (from the aircraft's own config files) - the same frame the effects use.
 
@@ -46,6 +46,7 @@ VARIANTS = {
     'B37M': (lambda: geom.b37m(), 'ifly-737-max8', 1.93, 16.9),
     'B777': (lambda: geom.b777('300er'), 'pmdg-777-300er', 3.15, 32.2),   # the 777F has the same wing in the same place
     'A350': (lambda: geom.a350('900'), 'inibuilds-a350-900', 3.03, 30.9),  # so has the A350-1000
+    'L101': (lambda: geom.l1011(), 'inibuilds-l1011-500', 3.4, 24.6),      # clear of the belly fairing; rounded tip
 }
 YC_MAX = float(np.max(YC))
 
@@ -67,7 +68,7 @@ def frame(variant):
 
 def wing_triangles(variant, dx=None, ds=None):
     at, to_z, to_y, root, tip = frame(variant)
-    big = variant in ('B777', 'A350')   # 5 Dec: the widebody wings at the 737's mesh spacing are 10x as heavy
+    big = variant in ('B777', 'A350', 'L101')   # 5 Dec: the widebody wings at the 737's mesh spacing are 10x as heavy
     dx = dx or (0.3 if big else 0.15); ds = ds or (0.03 if big else 0.02)
     xs = np.arange(root, tip + 1e-9, dx); ss = np.arange(0, 1 + 1e-9, ds)
     P = np.empty((len(xs), len(ss), 3))
