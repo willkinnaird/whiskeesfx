@@ -44,6 +44,9 @@ const (
 	evBatteryOn       = 20
 	evBeaconSet       = 21
 	evStrobesSet      = 22
+	evFreezeLatLon    = 23 // v9: the helpers are ground vehicles and the sim slowly drifts them: hold them still
+	evFreezeAlt       = 24
+	evFreezeAtt       = 25
 	groupPriority     = 1               // SIMCONNECT_GROUP_PRIORITY_HIGHEST
 	eventFlagGroupID  = 0x10            // SIMCONNECT_EVENT_FLAG_GROUPID_IS_PRIORITY
 	fogVisM           = 1000.0          // v6: glows on in fog (visibility below this) or in cloud, as VisualFX's lights in weather
@@ -97,7 +100,7 @@ var papiOnly bool // -papionly: no runway edge glows
 
 // look (v8): which glow to place. "Fx" = the particle effects of v1-v7 (never drew); otherwise one of the model
 // looks from tools/fog_beams.py: WFX_FogPapi_<look> on each PAPI box, WFX_FogEdge_<look> on edge lights.
-var look = "Fan"
+var look = "Soft"
 
 func logf(f string, a ...any) {
 	fmt.Fprintf(logw, time.Now().Format("15:04:05 ")+f+"\n", a...)
@@ -197,8 +200,8 @@ func main() {
 			diag, always = true, true
 		case "-papionly":
 			papiOnly = true
-		case "fan", "fanbright", "lamp", "fanlamp", "fx":
-			look = map[string]string{"fan": "Fan", "fanbright": "FanBright", "lamp": "Lamp", "fanlamp": "FanLamp", "fx": "Fx"}[strings.ToLower(a)]
+		case "soft", "softbright", "softwide", "bands", "fx":
+			look = map[string]string{"soft": "Soft", "softbright": "SoftBright", "softwide": "SoftWide", "bands": "Bands", "fx": "Fx"}[strings.ToLower(a)]
 		default:
 			icao = strings.ToUpper(a)
 		}
@@ -208,7 +211,7 @@ func main() {
 		fmt.Scanln(&icao)
 		icao = strings.ToUpper(strings.TrimSpace(icao))
 	}
-	logf("FogGlow v8: airport %s look %s always=%v bench=%v", icao, look, always, bench)
+	logf("FogGlow v9: airport %s look %s always=%v bench=%v", icao, look, always, bench)
 	if err := run(icao, always, bench); err != nil {
 		logf("ERROR: %v", err)
 	}
@@ -257,7 +260,8 @@ func run(icao string, always, bench bool) error {
 	def(4, "LIGHT STROBE", "bool")
 	// The glow is a beacon-type light (lightdef Type:1): it only shows with the object's battery and beacon switch
 	// on, as with the police light bar. Map the events used to switch them on.
-	for id, e := range map[uint32]string{evBatteryOn: "MASTER_BATTERY_ON", evBeaconSet: "BEACON_LIGHTS_SET", evStrobesSet: "STROBES_SET"} {
+	for id, e := range map[uint32]string{evBatteryOn: "MASTER_BATTERY_ON", evBeaconSet: "BEACON_LIGHTS_SET", evStrobesSet: "STROBES_SET",
+		evFreezeLatLon: "FREEZE_LATITUDE_LONGITUDE_SET", evFreezeAlt: "FREEZE_ALTITUDE_SET", evFreezeAtt: "FREEZE_ATTITUDE_SET"} {
 		p := cstr(e)
 		call("SimConnect_MapClientEventToSimEvent", h, uintptr(id), uintptr(unsafe.Pointer(p)))
 		runtime.KeepAlive(p)
@@ -509,6 +513,9 @@ func run(icao string, always, bench bool) error {
 				call("SimConnect_TransmitClientEvent", h, uintptr(b.obj), evBatteryOn, 0, groupPriority, eventFlagGroupID)
 				call("SimConnect_TransmitClientEvent", h, uintptr(b.obj), evBeaconSet, 1, groupPriority, eventFlagGroupID)
 				call("SimConnect_TransmitClientEvent", h, uintptr(b.obj), evStrobesSet, 1, groupPriority, eventFlagGroupID)
+				for _, e := range []uintptr{evFreezeLatLon, evFreezeAlt, evFreezeAtt} {
+					call("SimConnect_TransmitClientEvent", h, uintptr(b.obj), e, 1, groupPriority, eventFlagGroupID)
+				}
 				onoff := [2]float64{1, 1}
 				call("SimConnect_SetDataOnSimObject", h, 4, uintptr(b.obj), 0, 0, 16, uintptr(unsafe.Pointer(&onoff)))
 				on := 1.0

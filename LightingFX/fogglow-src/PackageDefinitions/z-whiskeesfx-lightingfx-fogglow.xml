@@ -30,69 +30,69 @@
 			<OutputDir>effects\</OutputDir>
 		</AssetGroup>
 		<!-- fog_beams.py: start -->
-		<AssetGroup Name="WFX_FogPapi_Fan">
+		<AssetGroup Name="WFX_FogPapi_Soft">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_Fan\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_Fan\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_Soft\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_Soft\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogEdge_Fan">
+		<AssetGroup Name="WFX_FogEdge_Soft">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_Fan\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_Fan\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_Soft\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_Soft\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogPapi_FanBright">
+		<AssetGroup Name="WFX_FogPapi_SoftBright">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_FanBright\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_FanBright\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_SoftBright\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_SoftBright\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogEdge_FanBright">
+		<AssetGroup Name="WFX_FogEdge_SoftBright">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_FanBright\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_FanBright\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_SoftBright\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_SoftBright\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogPapi_Lamp">
+		<AssetGroup Name="WFX_FogPapi_SoftWide">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_Lamp\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_Lamp\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_SoftWide\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_SoftWide\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogEdge_Lamp">
+		<AssetGroup Name="WFX_FogEdge_SoftWide">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_Lamp\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_Lamp\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_SoftWide\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_SoftWide\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogPapi_FanLamp">
+		<AssetGroup Name="WFX_FogPapi_Bands">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_FanLamp\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_FanLamp\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_Bands\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_Bands\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogEdge_FanLamp">
+		<AssetGroup Name="WFX_FogEdge_Bands">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_FanLamp\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_FanLamp\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_Bands\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_Bands\</OutputDir>
 		</AssetGroup>
 		<!-- fog_beams.py: end -->
 	</AssetGroups>

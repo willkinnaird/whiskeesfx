@@ -27,9 +27,10 @@ RED = [1.0, 0.05, 0.02]
 class Model:
     def __init__(self):
         self.mats, self.prims, self.lamps = [], {}, []   # prims: material index -> (positions, normals, indices)
+        self.images = []                                   # texture file names (PNG beside the model)
 
-    def mat(self, rgb, alpha, strength):
-        key = (tuple(rgb), round(alpha, 3), strength)
+    def mat(self, rgb, alpha, strength, tex=None):
+        key = (tuple(rgb), round(alpha, 3), strength, tex)
         for i, m in enumerate(self.mats):
             if m["_key"] == key:
                 return i
@@ -38,6 +39,13 @@ class Model:
                                                    "metallicFactor": 0.0, "roughnessFactor": 1.0},
                           "emissiveFactor": list(rgb),
                           "extensions": {"KHR_materials_emissive_strength": {"emissiveStrength": float(strength)}}})
+        if tex:   # the same soft texture makes it see-through (alpha) and glow (RGB) with a soft fade
+            if tex not in self.images:
+                self.images.append(tex)
+            t = {"index": self.images.index(tex)}
+            self.mats[-1]["pbrMetallicRoughness"]["baseColorTexture"] = dict(t)
+            self.mats[-1]["pbrMetallicRoughness"]["baseColorFactor"] = [1.0, 1.0, 1.0, round(alpha, 3)]
+            self.mats[-1]["emissiveTexture"] = dict(t)
         return len(self.mats) - 1
 
     def quad(self, m, a, b, c, d):
@@ -100,6 +108,8 @@ class Model:
                                   "KHR_materials_emissive_strength"],
                "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "materials": mats,
                "meshes": [{"name": "Glow", "primitives": prims}],
+               **({"images": [{"uri": n} for n in self.images], "samplers": [{"wrapS": 33071, "wrapT": 33071}],
+                   "textures": [{"source": i, "sampler": 0} for i in range(len(self.images))]} if self.images else {}),
                "buffers": [{"uri": name + ".bin", "byteLength": len(blob)}], "bufferViews": views, "accessors": accs}
         with open(os.path.join(folder, name + ".gltf"), "w", newline="\r\n") as f:
             json.dump(doc, f, indent=1)
@@ -154,33 +164,85 @@ def ball(m, rgb, strength, y, radii_alpha):
 
 LAMP_Y = 0.9   # PAPI lamp height above the ground, m
 
+# v9 (from the v8 screenshots): plain see-through shapes look grey and hard-edged, and their glow is cut down by how
+# see-through they are; the lamps' light on the ground looked right. So: lamps for the ground in every look, and the
+# beams as soft-textured sheets that are nearly clear but very bright (alpha low, emissive high: close to adding light).
+# Four sheets around each beam's axis give it body from any side.
+
+def soft_beam(m, rgb, alpha, strength, y0, climb_deg, length, w0, w1, h0, h1, tex="WFX_FogBeam.png"):
+    t = math.tan(math.radians(climb_deg))
+    yL = y0 + length * t
+    for th in (0, 45, 90, 135):
+        c, s_ = math.cos(math.radians(th)), math.sin(math.radians(th))
+        ra = math.hypot(w0 * c, h0 * s_) / 2
+        rb = math.hypot(w1 * c, h1 * s_) / 2
+        k = m.mat(rgb, alpha, strength, tex)
+        # u across the sheet, v along the beam: the texture fades to the sides and with distance
+        m.quad(k, (-ra * c, y0 - ra * s_, 0.0), (ra * c, y0 + ra * s_, 0.0),
+               (rb * c, yL + rb * s_, -length), (-rb * c, yL - rb * s_, -length))
+
+
+def soft_disc(m, rgb, alpha, strength, y, r, tex="WFX_FogGlow.png"):
+    k = m.mat(rgb, alpha, strength, tex)
+    m.quad(k, (-r, y - r, 0), (r, y - r, 0), (r, y + r, 0), (-r, y + r, 0))
+    m.quad(k, (0, y - r, -r), (0, y - r, r), (0, y + r, r), (0, y + r, -r))
+    m.quad(k, (-r, y, -r), (r, y, -r), (r, y, r), (-r, y, r))
+
+
+def papi_lamps(m):
+    m.lamp("White", (0, LAMP_Y + 0.1, 0), WHITE, 30000, 12, aim(5.0))
+    m.lamp("Red", (0, LAMP_Y, 0), RED, 30000, 16, aim(-1.5))
+    m.lamp("RedGround", (0, LAMP_Y, -1.0), RED, 3000, 120, aim(-35.0), flare=False)
+
+
+SOFT = {  # look: (alpha, emissive strength, length m, white end width, white end height, red end width, red end height)
+    "Soft": (0.12, 50, 60, 12, 5, 14, 2.5),
+    "SoftBright": (0.18, 140, 60, 12, 5, 14, 2.5),
+    "SoftWide": (0.12, 60, 90, 20, 8, 22, 3.5),
+}
+
 
 def papi(look):
     m = Model()
-    s = {"Fan": 4.0, "FanBright": 16.0, "FanLamp": 4.0}.get(look)
-    if s:
-        L = 50.0 if look != "FanBright" else 30.0
-        beam(m, WHITE, s, LAMP_Y + 0.15, 5.0, L, 0.4, 0.11, 0.25, 0.05, 0.30)
-        beam(m, RED, s, LAMP_Y - 0.05, 0.8, L, 0.4, 0.13, 0.2, 0.03, 0.35)
-        ball(m, RED, s * 2, LAMP_Y, [(0.6, 0.35), (1.5, 0.12)])
-    if look in ("Lamp", "FanLamp"):
-        m.lamp("White", (0, LAMP_Y + 0.1, 0), WHITE, 30000, 12, aim(5.0))
-        m.lamp("Red", (0, LAMP_Y, 0), RED, 30000, 16, aim(-1.5))
-        m.lamp("RedGround", (0, LAMP_Y, -1.0), RED, 3000, 120, aim(-35.0), flare=False)
+    if look in SOFT:
+        a, st, L, ww, wh, rw, rh = SOFT[look]
+        soft_beam(m, WHITE, a, st, LAMP_Y + 0.15, 4.0, L, 0.5, ww, 0.3, wh)
+        soft_beam(m, RED, a, st, LAMP_Y - 0.05, 0.5, L, 0.5, rw, 0.2, rh)
+    elif look == "Bands":   # no texture, in case textures don't come through: many faint bright bands
+        for rgb, y0, climb, w1, h1 in ((WHITE, LAMP_Y + 0.15, 4.0, 12, 5), (RED, LAMP_Y - 0.05, 0.5, 14, 2.5)):
+            beam(m, rgb, 80, y0, climb, 60, 0.5, (w1 - 0.5) / 60, 0.3, (h1 - 0.3) / 60, 0.06)
+    papi_lamps(m)
     return m
 
 
 def edge(look):
     m = Model()
-    s = {"Fan": 4.0, "FanBright": 16.0, "FanLamp": 4.0}.get(look)
-    if s:
-        ball(m, WHITE, s, 0.4, [(0.35, 0.5), (1.0, 0.2), (2.4, 0.07)])
-    if look in ("Lamp", "FanLamp"):
-        m.lamp("EdgeLamp", (0, 0.4, 0), WHITE, 600, 360, (0, 0, 1))   # not "Glow": that is the mesh node
+    if look in SOFT:
+        a, st = SOFT[look][:2]
+        soft_disc(m, WHITE, a, st * 0.8, 0.4, 1.8)
+    m.lamp("EdgeLamp", (0, 0.4, 0), WHITE, 600, 360, (0, 0, 1))   # not "Glow": that is the mesh node
     return m
 
 
-LOOKS = ["Fan", "FanBright", "Lamp", "FanLamp"]
+def textures(folder):
+    """The two soft textures, white with matching alpha: a beam (u across, v along) and a round glow."""
+    import numpy as np
+    from PIL import Image
+    u = np.linspace(-1, 1, 64)[None, :]
+    v = np.linspace(0, 1, 256)[:, None]
+    beam_v = np.clip(v / 0.04, 0, 1) * (1 - v) ** 1.4
+    a = np.exp(-(u / 0.45) ** 2 * 2.2) * beam_v
+    for name, img in (("WFX_FogBeam.png", a),):
+        A = (np.clip(img, 0, 1) * 255).astype(np.uint8)
+        Image.fromarray(np.dstack([A, A, A, A]), "RGBA").save(os.path.join(folder, name))
+    x = np.linspace(-1, 1, 128)
+    r = np.sqrt(x[None, :] ** 2 + x[:, None] ** 2)
+    g = np.clip(np.exp(-(r / 0.42) ** 2 * 2.0) - np.exp(-2.0 / 0.42 ** 2), 0, 1)
+    A = (g * 255).astype(np.uint8)
+    Image.fromarray(np.dstack([A, A, A, A]), "RGBA").save(os.path.join(folder, "WFX_FogGlow.png"))
+
+
+LOOKS = ["Soft", "SoftBright", "SoftWide", "Bands"]
 
 
 def write_simobject(out, name, model):
@@ -197,6 +259,9 @@ def write_simobject(out, name, model):
     for x in ("exterior.xml", "interior.xml"):
         w("common/model/" + x, '<?xml version="1.0" encoding="utf-8"?>\n<ModelInfo>\n\t<LODS>\n\t\t<LOD ModelFile="Glow.gltf"/>\n\t</LODS>\n</ModelInfo>\n')
     model.write(os.path.join(root, "common", "model"), "Glow")
+    if model.images:   # in the SimObject's usual texture folder; the model names them without a path
+        os.makedirs(os.path.join(root, "common", "texture"), exist_ok=True)
+        textures(os.path.join(root, "common", "texture"))
     w("presets/whiskeesfx/Main/config/sim.cfg", "[FLTSIM.0]\ntitle = %s\n\n[TAGS]\ntag.0 = traffic\n" % name)
     w("presets/whiskeesfx/Main/config/attached_objects.cfg", "; No attachments: the glow is the model.\n")
     w("presets/whiskeesfx/Main/config/systems.cfg", "[VERSION]\nmajor = 1\nminor = 0\n\n; No lights here: the glow is the model.\n")
