@@ -1,19 +1,19 @@
 @echo off
-rem WhiskeesFX fog glow test v10. Needs: the fog glow package built (BUILD-FOGGLOW.bat, sim closed), then the sim
+rem WhiskeesFX fog glow test v11. Needs: the fog glow package built (BUILD-FOGGLOW.bat, sim closed), then the sim
 rem running with a flight loaded at the airport. Log: C:\WFXBuild\fogglow\fogglow-log.txt
 cd /d "%~dp0"
 set /p ICAO=Airport ICAO (e.g. EGHQ): 
 echo.
-echo Which look?
-echo   1 = Soft        soft beams, white up and red low, plus light on the ground
-echo   2 = Ghost       the same beams in the sim's glowing Ghost material
-echo   3 = GhostEdge   Ghost, brighter where you look along the beam
-echo   4 = Bands       no texture (if 1-3 show nothing): faint bands
+echo Which look? (edge lights are the soft round Ghost glow from last time in all of them)
+echo   1 = Bands        last time's look 4 soft rays, now pointing down the approach
+echo   2 = BandsBright  the same, twice as strong and wider
+echo   3 = BeadsA       beams made of a row of soft round glows, fading out
+echo   4 = BeadsD       the same, fading by getting darker instead
 set /p LOOK=Choose 1-4: 
-set L=soft
-if "%LOOK%"=="2" set L=ghost
-if "%LOOK%"=="3" set L=ghostedge
-if "%LOOK%"=="4" set L=bands
+set L=bands
+if "%LOOK%"=="2" set L=bandsbright
+if "%LOOK%"=="3" set L=beadsa
+if "%LOOK%"=="4" set L=beadsd
 echo.
 echo When?
 echo   1 = only in fog or cloud (normal)
@@ -21,4 +21,4 @@ echo   2 = always on (to look at them in any weather)
 set /p MODE=Choose 1 or 2: 
 set FLAG=
 if "%MODE%"=="2" set FLAG=-always
-FogGlow10b.exe %ICAO% %L% %FLAG%
+FogGlow11.exe %ICAO% %L% %FLAG%

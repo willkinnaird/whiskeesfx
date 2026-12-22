@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LightingFX fog glow, made of models (v10): what a PAPI and a runway edge light look like in fog.
+"""LightingFX fog glow, made of models (v11): what a PAPI and a runway edge light look like in fog.
 
 History: the particle effects of tests v1-v7 never drew on the helper objects. v8 (model shapes) drew, but plain
 see-through shapes look grey and hard-edged; the lamps' light on the ground looked right. v9's textures failed the
@@ -125,6 +125,10 @@ def quat_from_z(d):
     return [round(ax[0] / s, 6), round(ax[1] / s, 6), 0.0, round(s / 2, 6)]
 
 
+def flip(d):
+    return (d[0], d[1], FLIP * d[2])
+
+
 def aim(back_up_deg):
     a = math.radians(back_up_deg)
     return (0.0, math.sin(a), -math.cos(a))
@@ -145,13 +149,13 @@ def disc(m, k, y, r):
     m.quad(k, (-r, y, -r), (r, y, -r), (r, y, r), (-r, y, r))
 
 
-def bands(m, rgb, y0, climb_deg, length, w1, h1, segs=12):
+def bands(m, rgb, y0, climb_deg, length, w1, h1, segs=12, gain=1.0):
     """Untextured: per sheet a narrow core and a wide faint edge, fading in steps with distance."""
     t = math.tan(math.radians(climb_deg))
     for wf, af in ((0.35, 1.0), (1.0, 0.45)):
         for i in range(segs):
             z0, z1 = length * i / segs, length * (i + 1) / segs
-            k = m.mat(rgb, 0.22 * af * (1 - (i + 0.5) / segs) ** 1.6)
+            k = m.mat(rgb, round(min(1.0, 0.22 * gain * af * (1 - (i + 0.5) / segs) ** 1.6), 3))
             ya, yb = y0 + z0 * t, y0 + z1 * t
             wa, wb = (0.5 + (w1 - 0.5) * z0 / length) * wf / 2, (0.5 + (w1 - 0.5) * z1 / length) * wf / 2
             m.quad(k, (-wa, ya, -z0), (wa, ya, -z0), (wb, yb, -z1), (-wb, yb, -z1))
@@ -159,36 +163,67 @@ def bands(m, rgb, y0, climb_deg, length, w1, h1, segs=12):
             m.quad(k, (0, ya - ha, -z0), (0, ya + ha, -z0), (0, yb + hb, -z1), (0, yb - hb, -z1))
 
 
-GHOST = {"Ghost": {"bias": 1.0, "scale": 0.0, "power": 1.0}, "GhostEdge": {"bias": 0.2, "scale": 1.0, "power": 2.0}}
-LOOKS = ["Soft", "Ghost", "GhostEdge", "Bands"]
+GHOST = {"bias": 1.0, "scale": 0.0, "power": 1.0}   # v10: even Ghost glow drew the edge glows well
+# v11 looks: the edge glow is the v10 Ghost disc in all of them; the PAPI beam is what changes.
+# v10's beams pointed away from the approach (rising behind the boxes), so the PAPI model is now mirrored (FLIP).
+LOOKS = ["Bands", "BandsBright", "BeadsA", "BeadsD"]
+FLIP = -1.0
+
+
+def blob(m, k, x, y, z, rx, ry):
+    """A round/oval glow seen from any side: three crossed squares (rx across, ry up)."""
+    m.quad(k, (x - rx, y - ry, z), (x + rx, y - ry, z), (x + rx, y + ry, z), (x - rx, y + ry, z))
+    m.quad(k, (x, y - ry, z - rx), (x, y - ry, z + rx), (x, y + ry, z + rx), (x, y + ry, z - rx))
+    m.quad(k, (x - rx, y, z - rx), (x + rx, y, z - rx), (x + rx, y, z + rx), (x - rx, y, z + rx))
+
+
+def beads(m, rgb, y0, climb_deg, length, r0, r1, flat, fade, n):
+    """A beam as a row of soft Ghost glows towards the approach, growing and fading with distance.
+    fade "alpha": opacity falls; "dim": colour falls."""
+    t = math.tan(math.radians(climb_deg))
+    for i in range(n):
+        f = (i + 0.5) / n
+        d = length * f ** 1.3
+        w = (1 - f) ** 1.5
+        rx = r0 + (r1 - r0) * f
+        if fade == "alpha":
+            k = m.mat(rgb, round(max(0.05, w), 2), "WFX_FogGlow", GHOST)
+        else:
+            k = m.mat([round(c * max(0.05, w), 3) for c in rgb], 1.0, "WFX_FogGlow", GHOST)
+        blob(m, k, 0.0, y0 + d * t, FLIP * -d, rx, rx * flat)
+
+
+def mirror(m):
+    for P, N, I in m.prims.values():
+        P[:] = [(p[0], p[1], FLIP * p[2]) for p in P]
+        N[:] = [(n[0], n[1], FLIP * n[2]) for n in N]
 
 
 def papi_glow(look):
     m = Model()
-    if look == "Bands":
-        bands(m, WHITE, LAMP_Y + 0.15, 4.0, 60, 12, 5)
-        bands(m, RED, LAMP_Y - 0.05, 0.5, 60, 14, 2.5)
-    else:
-        g = GHOST.get(look)
-        a = 0.55 if g is None else 1.0
-        sheets(m, m.mat(WHITE, a, "WFX_FogBeam", g), LAMP_Y + 0.15, 4.0, 60, 0.5, 12, 0.3, 5)
-        sheets(m, m.mat(RED, a, "WFX_FogBeam", g), LAMP_Y - 0.05, 0.5, 60, 0.5, 14, 0.2, 2.5)
+    if look.startswith("Bands"):   # v10 look 4 (soft rays: the best yet), mirrored; Bright = twice as strong, wider
+        g = 2.0 if look == "BandsBright" else 1.0
+        bands(m, WHITE, LAMP_Y + 0.15, 4.0, 60, 12 * g ** 0.5, 5 * g ** 0.5, gain=g)
+        bands(m, RED, LAMP_Y - 0.05, 0.5, 60, 14 * g ** 0.5, 2.5 * g ** 0.5, gain=g)
+        mirror(m)
+        return m
+    fade = "dim" if look == "BeadsD" else "alpha"
+    beads(m, WHITE, LAMP_Y + 0.15, 4.0, 60, 0.5, 5.0, 0.6, fade, 14)
+    beads(m, RED, LAMP_Y - 0.05, 0.5, 60, 0.5, 6.0, 0.3, fade, 14)
     return m
 
 
 def edge_glow(look):
     m = Model()
-    if look != "Bands":
-        g = GHOST.get(look)
-        disc(m, m.mat(WHITE, 0.5 if g is None else 1.0, "WFX_FogGlow", g), 0.4, 1.8)
+    blob(m, m.mat(WHITE, 1.0, "WFX_FogGlow", GHOST), 0.0, 0.4, 0.0, 1.5, 1.5)
     return m
 
 
 def papi_lamps():
     m = Model()
-    m.lamp("White", (0, LAMP_Y + 0.1, 0), WHITE, 30000, 12, aim(5.0))
-    m.lamp("Red", (0, LAMP_Y, 0), RED, 30000, 16, aim(-1.5))
-    m.lamp("RedGround", (0, LAMP_Y, -1.0), RED, 3000, 120, aim(-35.0), flare=False)
+    m.lamp("White", (0, LAMP_Y + 0.1, 0), WHITE, 30000, 12, flip(aim(5.0)))
+    m.lamp("Red", (0, LAMP_Y, 0), RED, 30000, 16, flip(aim(-1.5)))
+    m.lamp("RedGround", (0, LAMP_Y, FLIP * -1.0), RED, 3000, 120, flip(aim(-35.0)), flare=False)
     return m
 
 

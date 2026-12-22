@@ -9,12 +9,14 @@ set COMM=%APPDATA%\Microsoft Flight Simulator 2024\Packages\Community
 cd /d "%SRC%"
 
 if exist "%SRC%\Packages" rmdir /s /q "%SRC%\Packages"
+rem New test files can arrive as one zip: unpack it over the source, then remove it
+if exist "%SRC%\fogglow-update.zip" (powershell -NoProfile -Command "Expand-Archive -Force -LiteralPath '%SRC%\fogglow-update.zip' -DestinationPath '%SRC%'" && del "%SRC%\fogglow-update.zip")
 rem Tidy earlier test looks: remove look folders no longer built, and any old common\texture folders (not allowed there)
 setlocal enabledelayedexpansion
 set GV=%SRC%\PackageSources\SimObjects\GroundVehicles
 for /d %%D in ("%GV%\WFX_FogPapi_*" "%GV%\WFX_FogEdge_*") do (
   set KEEP=0
-  for %%K in (Soft Ghost GhostEdge Bands) do (
+  for %%K in (Bands BandsBright BeadsA BeadsD) do (
     if /i "%%~nxD"=="WFX_FogPapi_%%K" set KEEP=1
     if /i "%%~nxD"=="WFX_FogEdge_%%K" set KEEP=1
   )

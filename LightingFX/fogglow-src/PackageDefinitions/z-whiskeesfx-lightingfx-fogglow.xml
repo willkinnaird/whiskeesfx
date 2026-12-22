@@ -30,54 +30,6 @@
 			<OutputDir>effects\</OutputDir>
 		</AssetGroup>
 		<!-- fog_beams.py: start -->
-		<AssetGroup Name="WFX_FogPapi_Soft">
-			<Type Version="1">ModularSimObject</Type>
-			<Flags>
-				<FSXCompatibility>false</FSXCompatibility>
-			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_Soft\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_Soft\</OutputDir>
-		</AssetGroup>
-		<AssetGroup Name="WFX_FogEdge_Soft">
-			<Type Version="1">ModularSimObject</Type>
-			<Flags>
-				<FSXCompatibility>false</FSXCompatibility>
-			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_Soft\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_Soft\</OutputDir>
-		</AssetGroup>
-		<AssetGroup Name="WFX_FogPapi_Ghost">
-			<Type Version="1">ModularSimObject</Type>
-			<Flags>
-				<FSXCompatibility>false</FSXCompatibility>
-			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_Ghost\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_Ghost\</OutputDir>
-		</AssetGroup>
-		<AssetGroup Name="WFX_FogEdge_Ghost">
-			<Type Version="1">ModularSimObject</Type>
-			<Flags>
-				<FSXCompatibility>false</FSXCompatibility>
-			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_Ghost\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_Ghost\</OutputDir>
-		</AssetGroup>
-		<AssetGroup Name="WFX_FogPapi_GhostEdge">
-			<Type Version="1">ModularSimObject</Type>
-			<Flags>
-				<FSXCompatibility>false</FSXCompatibility>
-			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_GhostEdge\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_GhostEdge\</OutputDir>
-		</AssetGroup>
-		<AssetGroup Name="WFX_FogEdge_GhostEdge">
-			<Type Version="1">ModularSimObject</Type>
-			<Flags>
-				<FSXCompatibility>false</FSXCompatibility>
-			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_GhostEdge\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_GhostEdge\</OutputDir>
-		</AssetGroup>
 		<AssetGroup Name="WFX_FogPapi_Bands">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
@@ -93,6 +45,54 @@
 			</Flags>
 			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_Bands\</AssetDir>
 			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_Bands\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_FogPapi_BandsBright">
+			<Type Version="1">ModularSimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_BandsBright\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_BandsBright\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_FogEdge_BandsBright">
+			<Type Version="1">ModularSimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_BandsBright\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_BandsBright\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_FogPapi_BeadsA">
+			<Type Version="1">ModularSimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_BeadsA\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_BeadsA\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_FogEdge_BeadsA">
+			<Type Version="1">ModularSimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_BeadsA\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_BeadsA\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_FogPapi_BeadsD">
+			<Type Version="1">ModularSimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_BeadsD\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_BeadsD\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_FogEdge_BeadsD">
+			<Type Version="1">ModularSimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_BeadsD\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_BeadsD\</OutputDir>
 		</AssetGroup>
 		<!-- fog_beams.py: end -->
 	</AssetGroups>

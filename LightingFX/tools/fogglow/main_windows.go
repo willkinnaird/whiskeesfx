@@ -100,7 +100,7 @@ var papiOnly bool // -papionly: no runway edge glows
 
 // look (v8): which glow to place. "Fx" = the particle effects of v1-v7 (never drew); otherwise one of the model
 // looks from tools/fog_beams.py: WFX_FogPapi_<look> on each PAPI box, WFX_FogEdge_<look> on edge lights.
-var look = "Soft"
+var look = "Bands"
 
 func logf(f string, a ...any) {
 	fmt.Fprintf(logw, time.Now().Format("15:04:05 ")+f+"\n", a...)
@@ -200,8 +200,8 @@ func main() {
 			diag, always = true, true
 		case "-papionly":
 			papiOnly = true
-		case "soft", "ghost", "ghostedge", "bands", "fx":
-			look = map[string]string{"soft": "Soft", "ghost": "Ghost", "ghostedge": "GhostEdge", "bands": "Bands", "fx": "Fx"}[strings.ToLower(a)]
+		case "bands", "bandsbright", "beadsa", "beadsd", "fx":
+			look = map[string]string{"bands": "Bands", "bandsbright": "BandsBright", "beadsa": "BeadsA", "beadsd": "BeadsD", "fx": "Fx"}[strings.ToLower(a)]
 		default:
 			icao = strings.ToUpper(a)
 		}
@@ -211,7 +211,7 @@ func main() {
 		fmt.Scanln(&icao)
 		icao = strings.ToUpper(strings.TrimSpace(icao))
 	}
-	logf("FogGlow v10: airport %s look %s always=%v bench=%v", icao, look, always, bench)
+	logf("FogGlow v11: airport %s look %s always=%v bench=%v", icao, look, always, bench)
 	if err := run(icao, always, bench); err != nil {
 		logf("ERROR: %v", err)
 	}
