@@ -11,12 +11,17 @@ import (
 )
 
 func hiddenCmd(name string, args ...string) *exec.Cmd { return exec.Command(name, args...) }
-func simRunning() bool                                { return os.Getenv("WFX_SIM_RUNNING") == "1" }
-func openWindow(url string)                           { fmt.Println("open window:", url) }
-func closeWindow()                                    {}
-func setStartWithWindows(on bool, exe string) error   { return nil }
-func queryStartsWithWindows() bool                    { return false }
-func setTrayTip(s string)                             {}
+func simState() (bool, bool) { // tests: the sim is "open" while this file exists
+	_, err := os.Stat(os.Getenv("WFX_SIM_FILE"))
+	return os.Getenv("WFX_SIM_RUNNING") == "1" || err == nil, true
+}
+func simRunning() bool                              { r, _ := simState(); return r }
+func windowOpen() bool                              { return true }
+func openWindow(url string)                         { fmt.Println("open window:", url) }
+func closeWindow()                                  {}
+func setStartWithWindows(on bool, exe string) error { return nil }
+func queryStartsWithWindows() bool                  { return false }
+func setTrayTip(s string)                           {}
 
 var onWindowClosed func()
 

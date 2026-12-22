@@ -331,15 +331,13 @@ func installedWorldSig(comm string) (string, bool) {
 }
 
 type WorldView struct {
-	Settings     WorldSettings       `json:"settings"`
-	SimPackages  string              `json:"simPackages"` // found install folder ("" = not found)
-	Installed    bool                `json:"installed"`
-	NeedsBuild   bool                `json:"needsBuild"`
-	Report       *WorldReport        `json:"report"`
-	Police       bool                `json:"police"`
-	PoliceStatus string              `json:"policeStatus"`
-	Packs        map[string]PackView `json:"packs"` // ready-made packages: signals, airport, sky (prebuilt.go)
-	AI           AITrafficView       `json:"ai"`    // FSLTL / FS Traffic lights (aitraffic.go)
+	Settings    WorldSettings       `json:"settings"`
+	SimPackages string              `json:"simPackages"` // found install folder ("" = not found)
+	Installed   bool                `json:"installed"`
+	NeedsBuild  bool                `json:"needsBuild"`
+	Report      *WorldReport        `json:"report"`
+	Packs       map[string]PackView `json:"packs"` // ready-made packages: signals, airport, sky (prebuilt.go)
+	AI          AITrafficView       `json:"ai"`    // FSLTL / FS Traffic lights (aitraffic.go)
 }
 
 // worldView: caller holds a.mu.
@@ -349,8 +347,6 @@ func (a *App) worldView() WorldView {
 	sig, ok := installedWorldSig(a.cfg.Community)
 	v.Installed = ok
 	v.NeedsBuild = !ok || sig != s.sig()
-	v.Police = policeInstalled(a.cfg.Community)
-	v.PoliceStatus = police.Status()
 	v.Packs = packViews(a.cfg.Community)
 	v.AI = aiTrafficView(a.cfg.Community, a.cfg.AIParked)
 	return v

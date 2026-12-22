@@ -221,16 +221,16 @@ func TestCopyToAircraft(t *testing.T) {
 		t.Error("mark as checked", err)
 	}
 
-	// positions kept, aircraft nobody has a profile for
-	q, err := a.copyToAircraft(src, "", "L-1011", "", true)
+	// positions kept, aircraft nobody has a profile for (was the L-1011, which now has one)
+	q, err := a.copyToAircraft(src, "", "MD-11", "", true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	sameOffsets(t, "kept", offsets(a, src), offsets(a, q))
-	if q.Name != "L-1011 (mine)" || q.Type != "L-1011" || q.Drawing != "" || !q.Check {
+	if q.Name != "MD-11 (mine)" || q.Type != "MD-11" || q.Drawing != "" || !q.Check {
 		t.Errorf("%+v", q)
 	}
-	if got := pickProfile(a.profiles, "iniBuilds L-1011 Delta"); got != q {
+	if got := pickProfile(a.profiles, "TFDi MD-11 Delta"); got != q {
 		t.Error("the copy isn't matched to its aircraft")
 	}
 	if _, err := a.copyToAircraft(src, title, "777", "Nope", false); err == nil {

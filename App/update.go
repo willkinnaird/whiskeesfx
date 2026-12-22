@@ -25,6 +25,7 @@ import (
 )
 
 var defaultRepo = "willkinnaird/whiskeesfx" // set at build time with -ldflags "-X main.defaultRepo=owner/name"
+var apiBase = "https://api.github.com"      // changed only by tests
 var version = "dev"                         // set at build time
 
 type Release struct {
@@ -45,7 +46,7 @@ var httpc = &http.Client{Timeout: 60 * time.Second}
 var releasePackages = []string{"whiskeesfx-visualfx.zip", "whiskeesfx-visualfx-effects.zip", "whiskeesfx-aerofx-objects.zip"}
 
 func latestRelease(repo string) (*Release, error) {
-	req, _ := http.NewRequest("GET", "https://api.github.com/repos/"+repo+"/releases/latest", nil)
+	req, _ := http.NewRequest("GET", apiBase+"/repos/"+repo+"/releases/latest", nil)
 	req.Header.Set("User-Agent", "WhiskeesFX/"+version)
 	req.Header.Set("Accept", "application/vnd.github+json")
 	resp, err := httpc.Do(req)
@@ -170,6 +171,28 @@ func unzip(src, dir string) error {
 	return nil
 }
 
+// packageHashes reads the release's packages.json (package zip -> a hash of what's in it) and keeps a copy beside the
+// downloads, so installing can note what went in.
+func (a *App) packageHashes(r *Release) map[string]string {
+	u := r.asset("packages.json")
+	if u == "" {
+		return nil
+	}
+	p := filepath.Join(dlDir(), r.Tag, "packages.json")
+	if download(u, p) != nil {
+		return nil
+	}
+	return readHashes(p)
+}
+
+func readHashes(p string) map[string]string {
+	m := map[string]string{}
+	if b, err := os.ReadFile(p); err == nil {
+		json.Unmarshal(b, &m)
+	}
+	return m
+}
+
 func dlDir() string { return filepath.Join(localDir(), "downloads") }
 
 type UpdateInfo struct {
@@ -248,20 +271,32 @@ func (a *App) applyUpdate(progress func(string)) error {
 			writeFileAtomic(filepath.Join(defaultsDir(), "profiles", filepath.Base(f)), b)
 		}
 	}
+	want := a.packageHashes(r) // nil for a release from before v0.19.0: then everything is fetched
+	a.mu.Lock()
+	comm, have := a.cfg.Community, a.cfg.PkgHash
+	a.mu.Unlock()
+	fetched := false
 	for _, name := range releasePackages {
-		if u := r.asset(name); u != "" {
-			progress("Downloading " + name + "…")
-			if err := download(u, filepath.Join(dlDir(), tag, name)); err != nil {
-				return err
-			}
+		u := r.asset(name)
+		if u == "" || (want[name] != "" && want[name] == have[name] && dirExists(filepath.Join(comm, strings.TrimSuffix(name, ".zip")))) {
+			continue // not in this release, or exactly what's installed
 		}
+		progress("Downloading " + plainName(name) + "…")
+		if err := download(u, filepath.Join(dlDir(), tag, name)); err != nil {
+			return err
+		}
+		fetched = true
 	}
 	a.mu.Lock()
-	a.cfg.PendingPkgs = tag
 	a.cfg.Installed = tag
+	if fetched {
+		a.cfg.PendingPkgs = tag
+	}
 	a.saveConfig()
 	a.mu.Unlock()
-	a.installPendingPackages(progress)
+	if fetched {
+		a.installPendingPackages(progress)
+	}
 	if newer(tag, version) {
 		if u := r.asset("WhiskeesFX.exe"); u != "" {
 			progress("Downloading the new app…")
@@ -283,21 +318,29 @@ func (a *App) installPendingPackages(progress func(string)) {
 		progress("The sim is running: the new effects will be installed as soon as you close it.")
 		return
 	}
+	want := readHashes(filepath.Join(dlDir(), tag, "packages.json"))
 	for _, name := range releasePackages {
 		z := filepath.Join(dlDir(), tag, name)
 		if !fileExists(z) {
 			continue
 		}
 		pkg := strings.TrimSuffix(name, ".zip")
-		if have, got := installedPackageVersion(comm, pkg), zipPackageVersion(z); have != "" && got != "" && newer(have, got) {
-			// a newer build is already installed (e.g. Whiskee's own Dev Mode build): never downgrade it
+		if have, got := installedPackageVersion(comm, pkg), zipPackageVersion(z); have != "" && got != "" && (newer(have, got) || (isDev() && !newer(got, have))) {
+			// a newer build is already installed (e.g. Whiskee's own Dev Mode build): never downgrade it,
+			// and on his PC never swap his own build of the same version for the released one
 			continue
 		}
-		progress("Installing " + pkg + "…")
+		progress("Installing " + plainName(pkg) + "…")
 		if err := installPackage(z, comm); err != nil {
 			progress("Install failed: " + err.Error())
 			return
 		}
+		a.mu.Lock()
+		if a.cfg.PkgHash == nil {
+			a.cfg.PkgHash = map[string]string{}
+		}
+		a.cfg.PkgHash[name] = want[name]
+		a.mu.Unlock()
 	}
 	a.mu.Lock()
 	a.cfg.PendingPkgs = ""
@@ -399,7 +442,11 @@ func selfUpdate(url string) error {
 	if server != nil {
 		server.Close()
 	}
-	cmd := exec.Command(exe, "--updated")
+	args := []string{"--updated"}
+	if !windowOpen() { // it was in the tray, so it goes back there
+		args = append(args, "--tray")
+	}
+	cmd := exec.Command(exe, args...)
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -433,7 +480,7 @@ func (a *App) installPackagesNow(progress func(string)) error {
 	got := 0
 	for _, name := range releasePackages {
 		if u := r.asset(name); u != "" {
-			progress("Downloading " + name + "…")
+			progress("Downloading " + plainName(name) + "…")
 			if err := download(u, filepath.Join(dlDir(), r.Tag, name)); err != nil {
 				return err
 			}
@@ -449,4 +496,17 @@ func (a *App) installPackagesNow(progress func(string)) error {
 	a.mu.Unlock()
 	a.installPendingPackages(progress)
 	return nil
+}
+
+// plainName: what a package is, for people.
+func plainName(zip string) string {
+	switch strings.TrimSuffix(zip, ".zip") {
+	case "whiskeesfx-visualfx":
+		return "the effects module"
+	case "whiskeesfx-visualfx-effects":
+		return "the effects"
+	case "whiskeesfx-aerofx-objects":
+		return "wing snow and ice (about 80 MB)"
+	}
+	return zip
 }

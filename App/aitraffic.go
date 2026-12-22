@@ -284,6 +284,9 @@ var lfxLeftovers = []string{"z-whiskeesfx-lightingfx-fogglow", "z-whiskeesfx-lig
 const lfxFogPreset = "WhiskeesFX Fog Test.WPR" // a weather preset written for a shelved fog test
 
 func cleanLFXLeftovers(comm string) {
+	if comm == "" {
+		return
+	}
 	for _, n := range lfxLeftovers {
 		removeOurPkg(comm, n) // leaves anything not made by WhiskeesFX alone
 	}

@@ -99,11 +99,11 @@ func (a *App) state(full bool) map[string]any {
 		"groups": a.groupViews(evs), "master": master, "wing": a.wing, "suite": a.suite, "tests": a.tests, "paused": a.paused, "message": a.message,
 		"progress": getProgress(), "dismissed": a.cfg.Dismissed, "update": getUpdate(), "devMode": a.cfg.DevMode, "hasToken": a.cfg.GitHubToken != "", "feedback": a.feedbackTarget() != "", "supported": a.title == "" || a.supported(), "assign": a.cfg.Assign, "autoProfile": autoView(a.autoProfile()), "tweaks": len(a.cfg.Tweaks),
 		"settings": map[string]any{
-			"theme": themeOr(a.cfg.Theme), "onTop": a.cfg.OnTop, "keepInTray": a.cfg.KeepInTray, "autoUpdate": a.cfg.AutoUpdate, "startWithWindows": a.startsWin,
+			"theme": themeOr(a.cfg.Theme), "onTop": a.cfg.OnTop, "keepInTray": a.cfg.KeepInTray, "autoUpdate": a.cfg.AutoUpdate, "openWith": a.openWith(), "openAsk": a.cfg.OpenWith == "" && len(simConfigDirs()) > 0, "simTray": a.cfg.SimTray,
 			"sourceIni": a.sourcePath(), "workDir": a.cfg.WorkDir, "community": a.cfg.Community, "repo": a.cfg.Repo,
 			"pkgModule": a.pkgMod, "pkgEffects": a.pkgFx, "welcomed": a.cfg.Welcomed,
 			"workDirOK": a.workOK, "communityOK": a.commOK,
-			"compact": a.cfg.Compact, "accepted": a.cfg.AcceptedTerms == termsVersion, "edition": edition,
+			"compact": a.cfg.Compact, "accepted": a.cfg.AcceptedTerms == termsVersion, "edition": map[bool]string{true: "dev", false: "public"}[isDev()],
 		},
 	}
 	if full {
@@ -385,10 +385,13 @@ func routes() *http.ServeMux {
 		if v, ok := b["autoUpdate"].(bool); ok {
 			app.cfg.AutoUpdate = v
 		}
-		if v, ok := b["startWithWindows"].(bool); ok {
-			exe, _ := os.Executable()
-			setStartWithWindows(v, exe)
-			app.startsWin = queryStartsWithWindows()
+		if v, ok := b["simTray"].(bool); ok {
+			app.cfg.SimTray = v
+		}
+		if v, ok := b["openWith"].(string); ok && (v == "sim" || v == "windows" || v == "manual") {
+			if err := app.setOpenWith(v); err != nil {
+				return err
+			}
 		}
 		if v, ok := b["repo"].(string); ok && strings.Count(v, "/") == 1 {
 			app.cfg.Repo = strings.TrimSpace(v)
@@ -415,18 +418,7 @@ func routes() *http.ServeMux {
 		return nil
 	})
 	post("/api/update/apply", func(r *http.Request) error {
-		if isDev() {
-			return errf("This is your personal build, so it doesn't update itself to the public one. Build a new personal one instead.")
-		}
-		go func() {
-			setBusy("Updating…")
-			err := app.applyUpdate(setProgress)
-			if err != nil {
-				setProgress("Update failed: " + err.Error())
-			}
-			setBusy("")
-			app.checkUpdate()
-		}()
+		go app.runUpdate()
 		return nil
 	})
 	post("/api/welcome", func(r *http.Request) error {

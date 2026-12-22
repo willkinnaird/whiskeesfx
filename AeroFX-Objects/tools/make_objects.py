@@ -147,7 +147,7 @@ def obj(src, stab, out, t):
     haze = surfaces(src, stab, t, w_coverage=0.96, t_coverage=0.94, w_k=2.5, t_k=1.6, w_seed=111, t_seed=113,
                     w_base=FROST_H, w_hump=0.0, t_base=FROST_H, t_hump=0.0)
     # 5 Dec: the widebody wings have 3-4x the area; half the fleck density keeps them about as heavy as the A321's
-    flecks = glitter(haze, per_m2=GLITTER_PER_M2 * (0.5 if t in ('B777', 'A350') else 1.0), seed=7 + len(t))
+    flecks = glitter(haze, per_m2=GLITTER_PER_M2 * (0.5 if t in ('B777', 'A350', 'L101') else 1.0), seed=7 + len(t))
     for b in range(NBANDS):
         names.append(write_object(out, f"WFX_Frost_Wings_{t}_{b+1}", f"WhiskeesFX Frost Wings {t} {b+1}",
                                   [(band(haze, b), FROST_HAZE, 0.55, "WFX_FrostHaze"),
@@ -175,7 +175,7 @@ def main_plain(out, variants=("B37M", "B777", "A350")):
         WING_T[v.lower()] = plain_wing.wing_triangles(v)
         PLAIN_WINGS[v] = plain_wing.ranges(v)
         # the widebody wings have 3-4x the area: a coarser grid (still finer than you can see on wings that size)
-        make_snow_patches.STEP = step * (1.8 if v in ("B777", "A350") else 1.0)
+        make_snow_patches.STEP = step * (1.8 if v in ("B777", "A350", "L101") else 1.0)
         obj(v.lower(), None, out, v)
     make_snow_patches.STEP = step
     write_package(out)

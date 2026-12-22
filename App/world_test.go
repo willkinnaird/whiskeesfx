@@ -127,69 +127,7 @@ func TestWorldSettingsNorm(t *testing.T) {
 	}
 }
 
-func TestInstallPolice(t *testing.T) {
-	comm := t.TempDir()
-	// the old hand-built test package is replaced
-	old := filepath.Join(comm, policeTestPkg)
-	os.MkdirAll(old, 0o755)
-	os.WriteFile(filepath.Join(old, "manifest.json"), []byte("{\n  \"creator\": \"WhiskeesFX\"\n}"), 0o644)
-	n, err := installPolice(comm)
-	if err != nil || n < 10 {
-		t.Fatalf("install %d %v", n, err)
-	}
-	if dirExists(old) {
-		t.Error("old test package left behind")
-	}
-	root := filepath.Join(comm, policePkgName)
-	pre := filepath.Join(root, "SimObjects", "GroundVehicles", "WFX_Police_Lightbar", "presets", "whiskeesfx", "Police", "config")
-	b, _ := os.ReadFile(filepath.Join(pre, "sim.cfg"))
-	if !strings.Contains(string(b), "title = "+PoliceBarTitle) {
-		t.Errorf("title: %s", b)
-	}
-	b, _ = os.ReadFile(filepath.Join(pre, "attached_objects.cfg"))
-	if strings.Count(string(b), "Gyrolight_blue.xml") != 2 || !strings.Contains(string(b), "attach_offset=0.45,1.30,0") {
-		t.Errorf("beacons: %s", b)
-	}
-	var man map[string]any
-	b, _ = os.ReadFile(filepath.Join(root, "manifest.json"))
-	json.Unmarshal(b, &man)
-	if man["package_order_hint"] != "CUSTOM_SIMOBJECTS" || man["builder"] != "Microsoft Flight Simulator 2024" {
-		t.Errorf("manifest %v", man)
-	}
-	var lay struct{ Content []map[string]any }
-	b, _ = os.ReadFile(filepath.Join(root, "layout.json"))
-	json.Unmarshal(b, &lay)
-	if len(lay.Content) != n {
-		t.Errorf("layout lists %d of %d", len(lay.Content), n)
-	}
-	for _, c := range lay.Content {
-		if strings.Contains(c["path"].(string), `\`) || c["size"].(float64) <= 0 {
-			t.Errorf("layout entry %v", c)
-		}
-	}
-	if err := removePolice(comm); err != nil || dirExists(root) {
-		t.Errorf("remove: %v", err)
-	}
-}
-
 // Nothing from Asobo or Fenix may ship inside the app.
-func TestPoliceAssetsAreOurs(t *testing.T) {
-	filepathWalk := func(dir string) (names []string) {
-		filepath.Walk(dir, func(p string, i os.FileInfo, err error) error {
-			if err == nil && !i.IsDir() {
-				names = append(names, filepath.Base(p))
-			}
-			return nil
-		})
-		return
-	}
-	for _, n := range filepathWalk("assets") {
-		u := strings.ToUpper(n)
-		if strings.HasPrefix(u, "LIGHT_ASOBO") || strings.HasPrefix(u, "FNX") || strings.HasSuffix(u, ".KTX2") || strings.HasSuffix(u, ".BIN") {
-			t.Errorf("assets contain %s", n)
-		}
-	}
-}
 
 func TestPrebuiltPacks(t *testing.T) {
 	for _, p := range prebuilts {
@@ -252,5 +190,42 @@ func TestAirportLightClashes(t *testing.T) {
 	got := airportLightClashes(comm)
 	if len(got) != 2 {
 		t.Fatal(got)
+	}
+}
+
+// The police car test is gone from the app: its packages go too, but nobody else's do.
+func TestRetiredPackagesGo(t *testing.T) {
+	comm := t.TempDir()
+	for name, creator := range map[string]string{retiredPkgs[0]: "WhiskeesFX", retiredPkgs[1]: "Someone else", "z-whiskeesfx-lightingfx-trafficlights": "WhiskeesFX"} {
+		os.MkdirAll(filepath.Join(comm, name), 0o755)
+		os.WriteFile(filepath.Join(comm, name, "manifest.json"), []byte(`{"creator": "`+creator+`"}`), 0o644)
+	}
+	removeRetired(comm)
+	if dirExists(filepath.Join(comm, retiredPkgs[0])) {
+		t.Error("our old police package is still there")
+	}
+	if !dirExists(filepath.Join(comm, retiredPkgs[1])) || !dirExists(filepath.Join(comm, "z-whiskeesfx-lightingfx-trafficlights")) {
+		t.Error("removed something it shouldn't have")
+	}
+}
+
+// After an app update, an installed package becomes the one the new app carries; one that isn't installed stays out.
+func TestInstalledPacksFollowTheApp(t *testing.T) {
+	comm := t.TempDir()
+	p, _ := findPrebuilt("airport")
+	if _, err := p.install(comm); err != nil {
+		t.Fatal(err)
+	}
+	if p.stale(comm) {
+		t.Fatal("stale straight after installing")
+	}
+	bgl := filepath.Join(comm, p.Pkg, "scenery", "whiskeesfx", "modelLib.BGL")
+	os.WriteFile(bgl, []byte("last version's"), 0644)
+	refreshPacks(comm)
+	if p.stale(comm) {
+		t.Fatal("not brought up to date")
+	}
+	if e, _ := os.ReadDir(comm); len(e) != 1 {
+		t.Fatal("put in something that wasn't installed", e)
 	}
 }

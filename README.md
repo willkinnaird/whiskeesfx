@@ -72,7 +72,7 @@ WhiskeesFX comes with a small tray app.
 2. Run it. Windows may say "Windows protected your PC" because the app isn't code-signed yet: choose **More info**,
    then **Run anyway**.
 3. The welcome screen finds your sim and Community folder. Press **Install them now** to add the two WhiskeesFX
-   packages, tick **Start with Windows**, then press **Get started**.
+   packages, leave **Open WhiskeesFX when MSFS opens** ticked, then press **Get started**.
 4. Start a flight. The effects play by themselves; open the app from the tray icon to tune them.
 
 To uninstall, quit the app from the tray, then delete `whiskeesfx-visualfx` and `whiskeesfx-visualfx-effects`
@@ -86,6 +86,11 @@ from your Community folder, and the `%APPDATA%\WhiskeesFX` folder.
 - **Fenix:** Fenix aircraft use their real N1 for the engine effects. Every other aircraft uses the sim's standard
   N1.
 - **Status:** this is a work in progress, tuned live against the Fenix A321 and real-world footage.
+
+## Credits
+
+UK traffic light positions: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## For developers
 

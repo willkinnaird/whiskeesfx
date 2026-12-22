@@ -1,6 +1,6 @@
 package main
 
-// LightingFX: the page's requests (see lighting.go, world.go, police.go and spawn_windows.go).
+// LightingFX: the page's requests (see lighting.go, world.go and prebuilt.go).
 
 import (
 	"net/http"
@@ -97,7 +97,7 @@ func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request
 		app.writeLights() // no dimmers: the module gives every light back to the Fenix
 		return err
 	})
-	// LightingFX world lights + police light bar (see world.go, police.go, spawn_windows.go)
+	// LightingFX car lights (see world.go)
 	m.HandleFunc("/api/world", func(w http.ResponseWriter, r *http.Request) {
 		app.mu.Lock()
 		defer app.mu.Unlock()
@@ -135,26 +135,6 @@ func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request
 		defer app.mu.Unlock()
 		app.worldReport = nil
 		return removeWorldLights(app.cfg.Community)
-	})
-	post("/api/police/install", func(r *http.Request) error {
-		app.mu.Lock()
-		defer app.mu.Unlock()
-		_, err := installPolice(app.cfg.Community)
-		return err
-	})
-	post("/api/police/remove", func(r *http.Request) error {
-		police.Clear()
-		app.mu.Lock()
-		defer app.mu.Unlock()
-		return removePolice(app.cfg.Community)
-	})
-	post("/api/police/spawn", func(r *http.Request) error {
-		var b struct{ Dist float64 }
-		readBody(r, &b)
-		if b.Dist < 10 || b.Dist > 500 {
-			b.Dist = 35
-		}
-		return police.Spawn([]string{PoliceCarTitle, PoliceBarTitle}, b.Dist)
 	})
 	post("/api/pack/install", func(r *http.Request) error {
 		var b struct{ ID string }
@@ -207,10 +187,6 @@ func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request
 		} else {
 			parkedLights.Stop() // closing the connection takes our copies away
 		}
-		return nil
-	})
-	post("/api/police/clear", func(r *http.Request) error {
-		police.Clear()
 		return nil
 	})
 }

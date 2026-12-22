@@ -63,7 +63,7 @@ drawings and its entry there. Nothing is animated: the sim needs the processor m
 
 ## LightingFX
 
-`lighting.go` (Fenix lights), `world.go` (road and airport lights), `police.go` and `spawn_windows.go` (the test police car)
+`lighting.go` (Fenix lights), `world.go` (car lights), `prebuilt.go` (ready-made packages: traffic lights, airport lights, distant aircraft)
 and `lightroutes.go` (the page's requests). The light packages are built on the PC from the person's own sim and Fenix files
 and never leave it; the release workflow stops if any such file is in the repo. `lights.ini` is written by the app.
 
@@ -108,3 +108,7 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui -X ma
 
 For testing on Linux, `go build` gives a version with no tray. Point `WFX_HOME`, `WFX_WORK` and `WFX_COMMUNITY`
 at test folders.
+
+## Opening with the sim, and updates
+
+Settings > Open WhiskeesFX > With MSFS adds one entry to the sim's own `exe.xml` (a copy of the original is kept as `exe.xml.before-whiskeesfx`, and other add-ons' entries are never touched). The app then closes when the sim does. Updates install each time the app opens. Effect packages go in once the sim has closed, and only the ones that changed are downloaded (`packages.json` in the release).
