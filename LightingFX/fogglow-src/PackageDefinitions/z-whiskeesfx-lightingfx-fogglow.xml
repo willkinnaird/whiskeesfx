@@ -46,37 +46,37 @@
 			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_Soft\</AssetDir>
 			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_Soft\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogPapi_SoftBright">
+		<AssetGroup Name="WFX_FogPapi_Ghost">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_SoftBright\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_SoftBright\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_Ghost\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_Ghost\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogEdge_SoftBright">
+		<AssetGroup Name="WFX_FogEdge_Ghost">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_SoftBright\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_SoftBright\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_Ghost\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_Ghost\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogPapi_SoftWide">
+		<AssetGroup Name="WFX_FogPapi_GhostEdge">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_SoftWide\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_SoftWide\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogPapi_GhostEdge\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogPapi_GhostEdge\</OutputDir>
 		</AssetGroup>
-		<AssetGroup Name="WFX_FogEdge_SoftWide">
+		<AssetGroup Name="WFX_FogEdge_GhostEdge">
 			<Type Version="1">ModularSimObject</Type>
 			<Flags>
 				<FSXCompatibility>false</FSXCompatibility>
 			</Flags>
-			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_SoftWide\</AssetDir>
-			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_SoftWide\</OutputDir>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogEdge_GhostEdge\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogEdge_GhostEdge\</OutputDir>
 		</AssetGroup>
 		<AssetGroup Name="WFX_FogPapi_Bands">
 			<Type Version="1">ModularSimObject</Type>

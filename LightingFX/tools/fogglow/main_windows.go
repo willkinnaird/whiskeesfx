@@ -201,7 +201,7 @@ func main() {
 		case "-papionly":
 			papiOnly = true
 		case "soft", "softbright", "softwide", "bands", "fx":
-			look = map[string]string{"soft": "Soft", "softbright": "SoftBright", "softwide": "SoftWide", "bands": "Bands", "fx": "Fx"}[strings.ToLower(a)]
+			look = map[string]string{"soft": "Soft", "ghost": "Ghost", "ghostedge": "GhostEdge", "bands": "Bands", "fx": "Fx"}[strings.ToLower(a)]
 		default:
 			icao = strings.ToUpper(a)
 		}
@@ -211,7 +211,7 @@ func main() {
 		fmt.Scanln(&icao)
 		icao = strings.ToUpper(strings.TrimSpace(icao))
 	}
-	logf("FogGlow v9: airport %s look %s always=%v bench=%v", icao, look, always, bench)
+	logf("FogGlow v10: airport %s look %s always=%v bench=%v", icao, look, always, bench)
 	if err := run(icao, always, bench); err != nil {
 		logf("ERROR: %v", err)
 	}
