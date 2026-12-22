@@ -244,7 +244,7 @@ def write_simobject(out, name, lamps, glow):
         glow.write(os.path.join(a, "model"), "Glow", "GlowMesh")
         if glow.images:
             write_textures(os.path.join(a, "texture"), glow.images)
-        att = ('[SIM_ATTACHMENT.0]\nattachment_root="SimObjects\\GroundVehicles\\%s\\attachments\\whiskeesfx\\Glow\\"\n'
+        att = ('[SIM_ATTACHMENT.0]\nattachment_root="SimObjects\\GroundVehicles\\%s\\attachments\\whiskeesfx\\Glow"\n'
                'attachment_file="model/Glow.xml"\nattach_to_model="exterior"\nattach_to_model_minsize=0\n' % name)
     w("presets/whiskeesfx/Main/config/sim.cfg", "[FLTSIM.0]\ntitle = %s\n\n[TAGS]\ntag.0 = traffic\n" % name)
     w("presets/whiskeesfx/Main/config/attached_objects.cfg", att or "; No attachments: lamps only.\n")
