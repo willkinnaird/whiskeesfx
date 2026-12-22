@@ -708,7 +708,7 @@ function lfxAIBlock() { // FSLTL and FS Traffic: brighter lights (built from the
   return `<div><h2>AI traffic lights</h2><span class="muted">Brighter nav, beacon and strobe lights on ${esc(found.join(" and "))} aircraft, made from your own copy of their files.</span></div>
     <div class="row">${A.installed ? `<span class="gdot on"></span><span class="grow">Installed. Restart the sim to see it.</span><button class="linkbtn" data-lx="remove-ai">Uninstall</button>`
       : `<span class="grow muted">Not installed. You'll need to restart the sim once afterwards.</span><button class="btn ok" data-lx="install-ai" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>
-    <div><h2>Lights on parked aircraft</h2><span class="muted">The sim leaves parked traffic with its power off, so it sits dark. While this app is open, parked aircraft near you get their nav, logo and cabin lights on, and about 1 in 15 has its beacon on, as if getting ready to go. One that starts to move carries on with its own lights.</span></div>
+    <div><h2>Lights on parked aircraft</h2><span class="muted">The sim leaves parked traffic with its power off, so it sits dark. From dusk to dawn, while this app is open, parked aircraft near you get their nav, logo and cabin lights on, and about 1 in 15 has its beacon on, as if getting ready to go. One that starts to move carries on with its own lights.</span></div>
     <div class="row">${A.parked ? `<span class="gdot on"></span><span class="grow" role="status">${esc(A.status || "On")}</span><button class="btn" data-lx="parked-off" ${dis}>Turn off</button>`
       : `<span class="grow muted">Off.</span><button class="btn ok" data-lx="parked-on" ${dis}>Turn on</button>`}</div>`;
 }
