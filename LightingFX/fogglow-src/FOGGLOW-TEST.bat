@@ -21,4 +21,4 @@ echo   2 = always on (to look at them in any weather)
 set /p MODE=Choose 1 or 2: 
 set FLAG=
 if "%MODE%"=="2" set FLAG=-always
-FogGlow10.exe %ICAO% %L% %FLAG%
+FogGlow10b.exe %ICAO% %L% %FLAG%
