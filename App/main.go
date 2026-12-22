@@ -71,6 +71,7 @@ func main() {
 		t := time.NewTicker(2 * time.Second)
 		defer t.Stop()
 		n := 0
+		cleaned := false
 		for {
 			select {
 			case <-stopTicker:
@@ -84,6 +85,15 @@ func main() {
 					app.mu.Unlock()
 					if pending && !simRunning() {
 						app.installPendingPackages(setProgress)
+					}
+					if !cleaned && !simRunning() {
+						app.mu.Lock()
+						comm := app.cfg.Community
+						app.mu.Unlock()
+						if comm != "" {
+							cleanLFXLeftovers(comm)
+							cleaned = true
+						}
 					}
 				}
 			}

@@ -243,6 +243,22 @@ func removeAITraffic(comm string) error {
 	return nil
 }
 
+const plBeaconOneIn = 15 // about 1 parked aircraft in 15 is getting ready to go: beacon on
+
+// plBeaconFor: 1 for about 1 stand in plBeaconOneIn (stands about 10 m apart get different answers), else 0.
+func plBeaconFor(lat, lon float64) int {
+	h := uint32(2166136261)
+	for _, v := range []int64{int64(math.Round(lat * 1e4)), int64(math.Round(lon * 1e4))} {
+		for i := 0; i < 8; i++ {
+			h = (h ^ uint32(v>>(8*i)&0xff)) * 16777619
+		}
+	}
+	if h%plBeaconOneIn == 0 {
+		return 1
+	}
+	return 0
+}
+
 type AITrafficView struct {
 	Found     []string `json:"found"`     // "FSLTL", "FS Traffic"
 	Installed bool     `json:"installed"` // brighter lights package
@@ -260,4 +276,19 @@ func aiTrafficView(comm string, parked bool) AITrafficView {
 		v.Found = append(v.Found, n)
 	}
 	return v
+}
+
+// Test builds from LightingFX's development that are finished with: removed once, when the sim isn't running.
+var lfxLeftovers = []string{"z-whiskeesfx-lightingfx-fogglow", "z-whiskeesfx-lightingfx-wetground", "z-whiskeesfx-lightingfx-navbulbs"}
+
+const lfxFogPreset = "WhiskeesFX Fog Test.WPR" // a weather preset written for a shelved fog test
+
+func cleanLFXLeftovers(comm string) {
+	for _, n := range lfxLeftovers {
+		removeOurPkg(comm, n) // leaves anything not made by WhiskeesFX alone
+	}
+	p := filepath.Join(filepath.Dir(filepath.Dir(comm)), "Weather", "Presets", lfxFogPreset) // ...\Microsoft Flight Simulator 2024\Weather\Presets
+	if b, err := os.ReadFile(p); err == nil && strings.Contains(string(b), "WhiskeesFX") {
+		os.Remove(p)
+	}
 }

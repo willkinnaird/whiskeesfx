@@ -5,9 +5,9 @@ package main
 // Parked AI aircraft lights. The sim makes parked traffic (FSLTL, FS Traffic) with its electrics off (0 V), so no
 // light switch works on it, and the sim won't let another app remove that traffic. An aircraft WE create with
 // AICreateNonATCAircraft has normal systems, so: on top of each parked aircraft near the user we put our own copy
-// (same model, spot and heading), shut its engines down (they start running), and switch its battery, nav and logo
-// lights on. When the original starts to move, starts an engine or is gone, our copy goes and the original carries
-// on as normal. SimConnect removes a client's objects when it disconnects, so switching off (or closing the app)
+// (same model, spot and heading), shut its engines down (they start running), and switch its battery, nav, logo and
+// cabin lights on, and the beacon on about 1 in 15 (as if getting ready to go). When the original starts to move,
+// starts an engine or is gone, our copy goes and the original carries on as normal. SimConnect removes a client's objects when it disconnects, so switching off (or closing the app)
 // takes every copy away. Tried in the sim with LightingFX/tools/parkedlights (21 Dec 2026).
 
 import (
@@ -35,6 +35,7 @@ const (
 	plEvBatt         = 12
 	plEvLogo         = 13
 	plEvEngOff       = 14
+	plEvCabin        = 15
 	plCreateBase     = 8000
 )
 
@@ -164,7 +165,7 @@ func (s *plService) session(stop chan struct{}) error {
 		def(v[0], v[1], scFloat64)
 	}
 	for id, e := range map[uint32]string{plEvNav: "NAV_LIGHTS_SET", plEvBeacon: "BEACON_LIGHTS_SET", plEvBatt: "MASTER_BATTERY_ON",
-		plEvLogo: "LOGO_LIGHTS_SET", plEvEngOff: "ENGINE_AUTO_SHUTDOWN"} {
+		plEvLogo: "LOGO_LIGHTS_SET", plEvEngOff: "ENGINE_AUTO_SHUTDOWN", plEvCabin: "CABIN_LIGHTS_SET"} {
 		p := cstr(e)
 		call("SimConnect_MapClientEventToSimEvent", h, uintptr(id), uintptr(unsafe.Pointer(p)))
 		runtime.KeepAlive(p)
@@ -217,7 +218,8 @@ func (s *plService) session(stop chan struct{}) error {
 					covered[o.orig] = true
 				}
 			}
-			// copies start with engines running: shut them down, keep the battery; nav and logo on, beacon off
+			// copies start with engines running: shut them down, keep the battery; nav, logo and cabin on; beacon on
+			// for about 1 in 15, picked by stand so the same aircraft keeps it
 			for id, o := range ours {
 				p, ok := planes[id]
 				if ok && p.eng > 0 && o.engOff < 6 {
@@ -228,7 +230,8 @@ func (s *plService) session(stop chan struct{}) error {
 					ev(id, plEvBatt, 0)
 					ev(id, plEvNav, 1)
 					ev(id, plEvLogo, 1)
-					ev(id, plEvBeacon, 0)
+					ev(id, plEvCabin, 1)
+					ev(id, plEvBeacon, uintptr(plBeaconFor(o.lat, o.lon)))
 				}
 			}
 			// new parked aircraft to light, nearest first
