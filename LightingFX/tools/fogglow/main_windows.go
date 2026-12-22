@@ -313,9 +313,9 @@ func run(icao string, always, bench bool) error {
 		benchSum                          = map[string][]float64{}
 	)
 	spawn := func(b *box) {
-		title := "WFX_FogGlow_White"
-		if b.Red {
-			title = "WFX_FogGlow_Red"
+		title := "WFX_FogGlow_White" // runway edge light: a round glow
+		if !b.Edge {
+			title = "WFX_FogGlow_Beam" // v7: a PAPI box throws white and red beams back towards the approach
 		}
 		if b.Title != "" {
 			title = b.Title
@@ -551,8 +551,7 @@ func run(icao string, always, bench bool) error {
 				if b.pending {
 					continue
 				}
-				if b.obj == 0 || red != b.Red {
-					remove(b)
+				if b.obj == 0 { // v7: the beam shows both colours, so a box no longer changes when you cross its angle
 					b.Red = red
 					spawn(b)
 					logf("box %d: %s (you're at %.2f deg, box set at %.2f, %.0f m)", i, map[bool]string{true: "red", false: "white"}[red], elev, b.Angle, d)
