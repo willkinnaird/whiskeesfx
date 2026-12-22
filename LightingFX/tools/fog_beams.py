@@ -176,7 +176,7 @@ def edge(look):
     if s:
         ball(m, WHITE, s, 0.4, [(0.35, 0.5), (1.0, 0.2), (2.4, 0.07)])
     if look in ("Lamp", "FanLamp"):
-        m.lamp("Glow", (0, 0.4, 0), WHITE, 600, 360, (0, 0, 1))
+        m.lamp("EdgeLamp", (0, 0.4, 0), WHITE, 600, 360, (0, 0, 1))   # not "Glow": that is the mesh node
     return m
 
 
@@ -218,7 +218,7 @@ if __name__ == "__main__":
     s = open(p).read()
     a, b = "<!-- fog_beams.py: start -->", "<!-- fog_beams.py: end -->"
     if a in s:
-        s = s[:s.index(a)] + s[s.index(b) + len(b):].lstrip("\r\n")
+        s = s[:s.index(a)].rstrip("\t") + s[s.index(b) + len(b):].lstrip("\r\n")
     s = s.replace("\t</AssetGroups>", "\t\t" + a + "\n" + groups + "\t\t" + b + "\n\t</AssetGroups>")
     open(p, "w", newline="\r\n").write(s.replace("\r\n", "\n"))
     print("looks:", ", ".join(LOOKS))

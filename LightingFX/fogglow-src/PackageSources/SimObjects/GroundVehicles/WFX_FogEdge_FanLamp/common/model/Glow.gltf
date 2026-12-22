@@ -34,7 +34,7 @@
    }
   },
   {
-   "name": "Glow",
+   "name": "EdgeLamp",
    "translation": [
     0,
     0.4,
@@ -68,7 +68,7 @@
      "flare_only": false
     },
     "ASOBO_unique_id": {
-     "id": "Glow"
+     "id": "EdgeLamp"
     }
    }
   }
