@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModelInfo guid="{a4d1c7e2-3b58-4f0a-9c61-5e2b7f1d8a02}" version="1.1">
+	<LODS>
+		<LOD minSize="0" ModelFile="WFX_StreetLamp_Sodium.gltf"/>
+	</LODS>
+</ModelInfo>
