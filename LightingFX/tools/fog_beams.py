@@ -165,9 +165,9 @@ def bands(m, rgb, y0, climb_deg, length, w1, h1, segs=12, gain=1.0):
 
 GHOST = {"bias": 1.0, "scale": 0.0, "power": 1.0}   # v10: even Ghost glow drew the edge glows well
 # v11 looks: the edge glow is the v10 Ghost disc in all of them; the PAPI beam is what changes.
-# v10's beams pointed away from the approach (rising behind the boxes), so the PAPI model is now mirrored (FLIP).
+# FLIP mirrors the PAPI model along the runway; v11 (mirrored) pointed away from the approach, so it is back to 1.
 LOOKS = ["Bands", "BandsBright", "BeadsA", "BeadsD"]
-FLIP = -1.0
+FLIP = 1.0   # v11 test showed v10 was right: -Z is the approach
 
 
 def blob(m, k, x, y, z, rx, ry):
