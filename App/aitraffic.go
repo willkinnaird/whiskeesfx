@@ -279,9 +279,7 @@ func aiTrafficView(comm string, parked bool) AITrafficView {
 }
 
 // Test builds from LightingFX's development that are finished with: removed once, when the sim isn't running.
-var lfxLeftovers = []string{"z-whiskeesfx-lightingfx-fogglow", "z-whiskeesfx-lightingfx-wetground", "z-whiskeesfx-lightingfx-navbulbs"}
-
-const lfxFogPreset = "WhiskeesFX Fog Test.WPR" // a weather preset written for a shelved fog test
+var lfxLeftovers = []string{"z-whiskeesfx-lightingfx-wetground", "z-whiskeesfx-lightingfx-navbulbs"} // fog glow: being tested again
 
 func cleanLFXLeftovers(comm string) {
 	if comm == "" {
@@ -289,9 +287,5 @@ func cleanLFXLeftovers(comm string) {
 	}
 	for _, n := range lfxLeftovers {
 		removeOurPkg(comm, n) // leaves anything not made by WhiskeesFX alone
-	}
-	p := filepath.Join(filepath.Dir(filepath.Dir(comm)), "Weather", "Presets", lfxFogPreset) // ...\Microsoft Flight Simulator 2024\Weather\Presets
-	if b, err := os.ReadFile(p); err == nil && strings.Contains(string(b), "WhiskeesFX") {
-		os.Remove(p)
 	}
 }

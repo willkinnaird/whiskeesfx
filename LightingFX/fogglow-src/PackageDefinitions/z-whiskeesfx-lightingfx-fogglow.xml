@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WhiskeesFX LightingFX fog glow TEST: a light-only helper (red and white) the FogGlow tool places on real PAPIs. -->
+<AssetPackage Version="0.1.0">
+	<ItemSettings>
+		<ContentType>SCENERY</ContentType>
+		<Title>WhiskeesFX LightingFX - Fog glow (test)</Title>
+		<Manufacturer/>
+		<Creator>WhiskeesFX</Creator>
+	</ItemSettings>
+	<Flags>
+		<VisibleInStore>false</VisibleInStore>
+		<CanBeReferenced>false</CanBeReferenced>
+	</Flags>
+	<PackageOrderHint>CUSTOM_SIMOBJECTS</PackageOrderHint>
+	<AssetGroups>
+		<AssetGroup Name="WFX_FogGlow">
+			<Type Version="1">ModularSimObject</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\SimObjects\GroundVehicles\WFX_FogGlow\</AssetDir>
+			<OutputDir>SimObjects\GroundVehicles\WFX_FogGlow\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_FogGlowEffects">
+			<Type>Copy</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\effects\</AssetDir>
+			<OutputDir>effects\</OutputDir>
+		</AssetGroup>
+	</AssetGroups>
+</AssetPackage>
