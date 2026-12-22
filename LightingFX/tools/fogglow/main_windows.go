@@ -95,6 +95,10 @@ var wet bool // -wet: wet-ground test, puddles and a damp patch on the runway ah
 
 var papiOnly bool // -papionly: no runway edge glows
 
+// look (v8): which glow to place. "Fx" = the particle effects of v1-v7 (never drew); otherwise one of the model
+// looks from tools/fog_beams.py: WFX_FogPapi_<look> on each PAPI box, WFX_FogEdge_<look> on edge lights.
+var look = "Fan"
+
 func logf(f string, a ...any) {
 	fmt.Fprintf(logw, time.Now().Format("15:04:05 ")+f+"\n", a...)
 }
@@ -193,6 +197,8 @@ func main() {
 			diag, always = true, true
 		case "-papionly":
 			papiOnly = true
+		case "fan", "fanbright", "lamp", "fanlamp", "fx":
+			look = map[string]string{"fan": "Fan", "fanbright": "FanBright", "lamp": "Lamp", "fanlamp": "FanLamp", "fx": "Fx"}[strings.ToLower(a)]
 		default:
 			icao = strings.ToUpper(a)
 		}
@@ -202,7 +208,7 @@ func main() {
 		fmt.Scanln(&icao)
 		icao = strings.ToUpper(strings.TrimSpace(icao))
 	}
-	logf("FogGlow: airport %s always=%v bench=%v", icao, always, bench)
+	logf("FogGlow v8: airport %s look %s always=%v bench=%v", icao, look, always, bench)
 	if err := run(icao, always, bench); err != nil {
 		logf("ERROR: %v", err)
 	}
@@ -313,9 +319,12 @@ func run(icao string, always, bench bool) error {
 		benchSum                          = map[string][]float64{}
 	)
 	spawn := func(b *box) {
-		title := "WFX_FogGlow_White" // runway edge light: a round glow
+		title := "WFX_FogEdge_" + look // runway edge light: a round glow
 		if !b.Edge {
-			title = "WFX_FogGlow_Beam" // v7: a PAPI box throws white and red beams back towards the approach
+			title = "WFX_FogPapi_" + look // a PAPI box throws white and red beams back towards the approach
+		}
+		if look == "Fx" {
+			title = map[bool]string{true: "WFX_FogGlow_White", false: "WFX_FogGlow_Beam"}[b.Edge]
 		}
 		if b.Title != "" {
 			title = b.Title
@@ -362,7 +371,9 @@ func run(icao string, always, bench bool) error {
 				logf("The sim closed.")
 				return nil
 			case recvException:
-				logf("SimConnect exception %d (send %d, index %d)", u32(12), u32(16), u32(20))
+				if u32(12) != 20 { // 20: a light switch the helper doesn't have, every second: harmless
+					logf("SimConnect exception %d (send %d, index %d)", u32(12), u32(16), u32(20))
+				}
 			case recvEventFrame:
 				if size >= 28 {
 					frames += float64(f32(24))
