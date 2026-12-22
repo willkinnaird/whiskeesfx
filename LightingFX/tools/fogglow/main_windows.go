@@ -200,7 +200,7 @@ func main() {
 			diag, always = true, true
 		case "-papionly":
 			papiOnly = true
-		case "soft", "softbright", "softwide", "bands", "fx":
+		case "soft", "ghost", "ghostedge", "bands", "fx":
 			look = map[string]string{"soft": "Soft", "ghost": "Ghost", "ghostedge": "GhostEdge", "bands": "Bands", "fx": "Fx"}[strings.ToLower(a)]
 		default:
 			icao = strings.ToUpper(a)
