@@ -108,7 +108,7 @@ class Model:
                                   "KHR_materials_emissive_strength"],
                "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "materials": mats,
                "meshes": [{"name": "Glow", "primitives": prims}],
-               **({"images": [{"uri": n} for n in self.images], "samplers": [{"wrapS": 33071, "wrapT": 33071}],
+               **({"images": [{"uri": "../texture/" + n} for n in self.images], "samplers": [{"wrapS": 33071, "wrapT": 33071}],
                    "textures": [{"source": i, "sampler": 0} for i in range(len(self.images))]} if self.images else {}),
                "buffers": [{"uri": name + ".bin", "byteLength": len(blob)}], "bufferViews": views, "accessors": accs}
         with open(os.path.join(folder, name + ".gltf"), "w", newline="\r\n") as f:
@@ -224,7 +224,7 @@ def edge(look):
     return m
 
 
-def textures(folder):
+def textures(folder, only):
     """The two soft textures, white with matching alpha: a beam (u across, v along) and a round glow."""
     import numpy as np
     from PIL import Image
@@ -232,14 +232,15 @@ def textures(folder):
     v = np.linspace(0, 1, 256)[:, None]
     beam_v = np.clip(v / 0.04, 0, 1) * (1 - v) ** 1.4
     a = np.exp(-(u / 0.45) ** 2 * 2.2) * beam_v
-    for name, img in (("WFX_FogBeam.png", a),):
-        A = (np.clip(img, 0, 1) * 255).astype(np.uint8)
-        Image.fromarray(np.dstack([A, A, A, A]), "RGBA").save(os.path.join(folder, name))
+    if "WFX_FogBeam.png" in only:
+        A = (np.clip(a, 0, 1) * 255).astype(np.uint8)
+        Image.fromarray(np.dstack([A, A, A, A]), "RGBA").save(os.path.join(folder, "WFX_FogBeam.png"))
     x = np.linspace(-1, 1, 128)
     r = np.sqrt(x[None, :] ** 2 + x[:, None] ** 2)
     g = np.clip(np.exp(-(r / 0.42) ** 2 * 2.0) - np.exp(-2.0 / 0.42 ** 2), 0, 1)
-    A = (g * 255).astype(np.uint8)
-    Image.fromarray(np.dstack([A, A, A, A]), "RGBA").save(os.path.join(folder, "WFX_FogGlow.png"))
+    if "WFX_FogGlow.png" in only:
+        A = (g * 255).astype(np.uint8)
+        Image.fromarray(np.dstack([A, A, A, A]), "RGBA").save(os.path.join(folder, "WFX_FogGlow.png"))
 
 
 LOOKS = ["Soft", "SoftBright", "SoftWide", "Bands"]
@@ -261,7 +262,7 @@ def write_simobject(out, name, model):
     model.write(os.path.join(root, "common", "model"), "Glow")
     if model.images:   # in the SimObject's usual texture folder; the model names them without a path
         os.makedirs(os.path.join(root, "common", "texture"), exist_ok=True)
-        textures(os.path.join(root, "common", "texture"))
+        textures(os.path.join(root, "common", "texture"), model.images)
     w("presets/whiskeesfx/Main/config/sim.cfg", "[FLTSIM.0]\ntitle = %s\n\n[TAGS]\ntag.0 = traffic\n" % name)
     w("presets/whiskeesfx/Main/config/attached_objects.cfg", "; No attachments: the glow is the model.\n")
     w("presets/whiskeesfx/Main/config/systems.cfg", "[VERSION]\nmajor = 1\nminor = 0\n\n; No lights here: the glow is the model.\n")

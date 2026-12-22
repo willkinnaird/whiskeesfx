@@ -246,7 +246,7 @@
  ],
  "images": [
   {
-   "uri": "WFX_FogBeam.png"
+   "uri": "../texture/WFX_FogBeam.png"
   }
  ],
  "samplers": [

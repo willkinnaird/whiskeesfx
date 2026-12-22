@@ -125,7 +125,7 @@
  ],
  "images": [
   {
-   "uri": "WFX_FogGlow.png"
+   "uri": "../texture/WFX_FogGlow.png"
   }
  ],
  "samplers": [
