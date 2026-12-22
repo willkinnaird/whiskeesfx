@@ -65,6 +65,8 @@ struct Sim {
 	int surfType = 0, precip = 0, nEng = 0;
 	bool onGround = false, raining = false, hardSurface = false, simWet = false;
 	bool inCloud = false, humid = false;
+	bool cloud = false, fog = false;   // v16: in cloud / in cloud or fog, held a few seconds so cloud edges don't flicker
+	double cloudHold = 0, fogHold = 0;
 	double visibility = 99999;
 	double n1[4] = {0}, rev[4] = {0};
 	double wetness = 0;       // our own runway-water model, 0..1
@@ -128,6 +130,9 @@ struct Global {
 	double outerX = 0, outerY = -999, outerZ = -999;
 	double humidForce = -1;       // -1 = work it out, 0 = never humid, 1 = always humid
 	double humidVisibility = 3000; // visibility below this (m) counts as humid (haze, mist, fog)
+	double fogVisibility = 1000;   // v16: visibility below this (m) counts as fog (the meteorological definition)
+	double fogForce = -1;          // -1 = work it out, 0 = never fog or cloud, 1 = always
+	double fogHoldSeconds = 3;     // cloud/fog stays on this long after leaving it
 	// Snow lying on the wings (29 Nov): our own object (package whiskeesfx-aerofx-objects) spawned through SimConnect and
 	// moved to the aircraft's exact position and attitude every frame. Nothing is added to the aircraft itself.
 	double snowObject = 1;        // 1 = on, 0 = off
@@ -181,7 +186,7 @@ struct Cond {
 	double value;
 };
 
-enum Flag { F_WET, F_DRY, F_RAINING, F_GROUND, F_AIR, F_TOUCHDOWN, F_ALWAYS, F_NEVER, F_HUMID };
+enum Flag { F_WET, F_DRY, F_RAINING, F_GROUND, F_AIR, F_TOUCHDOWN, F_ALWAYS, F_NEVER, F_HUMID, F_CLOUD, F_FOG };
 
 struct EffectDef {
 	char name[48];
@@ -241,7 +246,7 @@ static void applyPreset(EffectDef& d, const EffectDef& pr) {
 
 static bool parseCond(const char* tok, Cond& c) {
 	struct { const char* n; Flag f; } flags[] = {
-		{"wet", F_WET}, {"dry", F_DRY}, {"raining", F_RAINING}, {"humid", F_HUMID}, {"ground", F_GROUND}, {"air", F_AIR},
+		{"wet", F_WET}, {"dry", F_DRY}, {"raining", F_RAINING}, {"humid", F_HUMID}, {"cloud", F_CLOUD}, {"fog", F_FOG}, {"ground", F_GROUND}, {"air", F_AIR},
 		{"touchdown", F_TOUCHDOWN}, {"always", F_ALWAYS}, {"never", F_NEVER},
 	};
 	for (auto& f : flags) if (streq(tok, f.n)) { c.kind = 0; c.flag = f.f; return true; }
@@ -289,6 +294,7 @@ static void setGlobal(const char* key, const char* val) {
 	struct { const char* k; double* v; } keys[] = {
 		{"enabled", &G.enabled}, {"rain_counts_as_wet", &G.rainCountsAsWet},
 		{"humid_force", &G.humidForce}, {"humid_visibility", &G.humidVisibility},
+		{"fog_visibility", &G.fogVisibility}, {"fog_force", &G.fogForce}, {"fog_hold_seconds", &G.fogHoldSeconds},
 		{"wet_build_minutes", &G.wetBuildMinutes}, {"dry_minutes", &G.dryMinutes}, {"wet_threshold", &G.wetThreshold}, {"wet_scale_min", &G.wetScaleMin}, {"wet_full", &G.wetFull}, {"wet_start", &G.wetStart},
 		{"engine_x", &G.engineX}, {"engine_y", &G.engineY}, {"engine_z", &G.engineZ},
 		{"main_gear_x", &G.mainX}, {"main_gear_z", &G.mainZ}, {"nose_gear_z", &G.noseZ}, {"ground_y", &G.groundY},
@@ -548,6 +554,8 @@ static bool evalConds(const EffectDef& d, int engine) {
 			case F_DRY: ok = !sim.wet; break;
 			case F_RAINING: ok = sim.raining; break;
 			case F_HUMID: ok = sim.humid; break;
+			case F_CLOUD: ok = sim.cloud; break;
+			case F_FOG: ok = sim.fog; break;
 			case F_GROUND: ok = sim.onGround; break;
 			case F_AIR: ok = !sim.onGround; break;
 			case F_TOUCHDOWN: ok = sim.touchdown; break;
@@ -658,6 +666,12 @@ static void readSim(double dt) {
 	// MSFS has no humidity or dew point variable, so: rain, cloud or poor visibility count as humid.
 	sim.humid = G.humidForce >= 0 ? G.humidForce > 0
 	          : (sim.raining || (sim.precip & 8) || sim.inCloud || (sim.visibility > 0 && sim.visibility < G.humidVisibility));   // v10: falling snow counts too
+	// v16: what a light needs to show its beam or light up the air: cloud or fog, not rain alone
+	bool fogNow = sim.inCloud || (sim.visibility > 0 && sim.visibility < G.fogVisibility);
+	sim.cloudHold = sim.inCloud ? G.fogHoldSeconds : (sim.cloudHold > dt ? sim.cloudHold - dt : 0);
+	sim.fogHold = fogNow ? G.fogHoldSeconds : (sim.fogHold > dt ? sim.fogHold - dt : 0);
+	sim.cloud = G.fogForce >= 0 ? G.fogForce > 0 : (sim.inCloud || sim.cloudHold > 0);
+	sim.fog = G.fogForce >= 0 ? G.fogForce > 0 : (fogNow || sim.fogHold > 0);
 	int t = sim.surfType;
 	sim.hardSurface = t == 0 || t == 4 || t == 15 || t == 17 || t == 19 || t == 23;
 	sim.simWet = sim.surfCond == 1;
@@ -916,14 +930,14 @@ static void writeStatus() {
 	int n = snprintf(buf, sizeof(buf),
 		"WhiskeesFX VisualFX status (rewritten every second)\n"
 		"frames=%lu  time=%.1fs  enabled=%.0f\n"
-		"module v15  effect starts=%lu  refused=%lu\n"
+		"module v16  effect starts=%lu  refused=%lu\n"
 		"wet=%d  runway water=%.0f%%  spray strength=%.0f%%  sim says wet=%d (surface condition %.0f)  raining=%d (precip %d, rate %.1f)  surface type %d (hard=%d)\n"
-		"humid=%d  (in cloud=%d, visibility %.0f m, humid_force %.0f)\n"
+		"humid=%d  (in cloud=%d, visibility %.0f m, humid_force %.0f)  cloud=%d fog=%d  (fog below %.0f m, fog_force %.0f)\n"
 		"on ground=%d  agl=%.1f ft  gs=%.1f kt  ias=%.1f kt  touchdown=%d  engines=%d\n"
 		"N1 %.1f / %.1f / %.1f / %.1f %%   reverser %.1f / %.1f / %.1f / %.1f %%\n"
 		"aircraft title: %s\nprofile in use: %s\nsnow on the wings (object): %s\n",
 		frames, simTime, G.enabled, starts, refused, sim.wet, sim.wetness * 100, sim.wetScale * 100, sim.simWet, sim.surfCond, sim.raining, sim.precip, sim.precipRate,
-		sim.surfType, sim.hardSurface, sim.humid, sim.inCloud, sim.visibility, G.humidForce, sim.onGround, sim.agl, sim.gs, sim.ias, sim.touchdown, sim.nEng,
+		sim.surfType, sim.hardSurface, sim.humid, sim.inCloud, sim.visibility, G.humidForce, sim.cloud, sim.fog, G.fogVisibility, G.fogForce, sim.onGround, sim.agl, sim.gs, sim.ias, sim.touchdown, sim.nEng,
 		sim.n1[0], sim.n1[1], sim.n1[2], sim.n1[3], sim.rev[0], sim.rev[1], sim.rev[2], sim.rev[3],
 		title[0] ? title : "(not read)", profileName[0] ? profileName : "(none - using the general settings)", snowState);
 	for (int i = 0; i < 8; i++) if (uvars[i].spec[0])

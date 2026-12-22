@@ -661,6 +661,7 @@ func (a *App) applyTests(f *Ini) {
 	t := a.tests
 	if t.Humid >= 0 {
 		f.Set("", "humid_force", strconv.Itoa(t.Humid))
+		f.Set("", "fog_force", strconv.Itoa(t.Humid)) // the same switch tries the lights in cloud and fog
 	}
 	switch t.Runway {
 	case "wet":

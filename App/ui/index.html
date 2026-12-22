@@ -887,10 +887,10 @@ function renderWelcome() {
 
 let fxSel = ""; // the group open on the right ("" = overview)
 const GIDLE = {"RAIN / WET RUNWAY": "Needs rain", "ENGINES": "Engines off", "LANDING": "At touchdown", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Needs humid air",
-  "SNOW": "Needs snow", "WINTER": "Needs frost or snow", "LIGHTS IN WEATHER (AeroFX)": "Rain, snow, fog, cloud"};
+  "SNOW": "Needs snow", "WINTER": "Needs frost or snow", "LIGHTS IN WEATHER (AeroFX)": "Needs cloud or fog"};
 const GNOTE = {"RAIN / WET RUNWAY": "Spray from the wheels and engines, rain on the wings and run-off, reverser spray.", "ENGINES": "Intake condensation and ground vortex, exhaust steam, heat haze, start-up puff.",
   "LANDING": "Touchdown tyre smoke and splash, brake heat.", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Wing vapour, wingtip and flap vortices, pylon vapour, in humid air.",
-  "SNOW": "Snow kicked up by the engines, wheels and reversers.", "WINTER": "Snow and frost lying on the wings, and GSX de-icing fluid.", "LIGHTS IN WEATHER (AeroFX)": "Landing and strobe lights in rain, snow, fog and cloud."};
+  "SNOW": "Snow kicked up by the engines, wheels and reversers.", "WINTER": "Snow and frost lying on the wings, and GSX de-icing fluid.", "LIGHTS IN WEATHER (AeroFX)": "Landing, taxi, strobe and beacon lights lighting up the air, only in cloud or fog."};
 function groupStatus(g) { return g.off ? "Off" : g.strength === 0 || S.master.strength === 0 ? "At 0%" : g.playing ? `${g.playing} playing` : (S.sim.fresh ? GIDLE[g.name] || "Ready" : "Waiting for the sim"); }
 // names people can read: "flap_vortex_2_ribs" -> "Flap vortex 2 ribs"
 const ENAME = {intake_swirl: "Ground vortex", heat_haze_asobo: "Heat haze (the sim's own)", engine_start_puff: "Start-up puff", reverse_dust_dry: "Dry reverser dust", apu_steam: "APU steam", wing_water_nacelle: "Wing water by the engine"};
@@ -913,7 +913,7 @@ function renderFx() {
   // with no flight running it's simply "ready", whatever was flown last
   $("fxName").textContent = !sim.fresh ? "Ready for your next flight" : !s.title ? "Waiting for your aircraft" : lost ? s.title : bits[0];
   $("fxNow").textContent = !sim.fresh ? "The sim isn't running" : air ? `${Math.round(sim.agl).toLocaleString("en-GB")} ft up, ${Math.round(sim.gs)} knots` : sim.gs > 2 ? `${Math.round(sim.gs)} knots${sim.reverser > 5 ? ", reversers out" : " on the ground"}` : "On the ground";
-  $("fxCond").textContent = !sim.fresh ? "" : `${sim.raining ? "It's raining" : sim.wet ? "Runway is wet" : "Runway is dry"}, air is ${sim.humid ? "humid" : "dry"}`;
+  $("fxCond").textContent = !sim.fresh ? "" : `${sim.raining ? "It's raining" : sim.wet ? "Runway is wet" : "Runway is dry"}, air is ${sim.humid ? "humid" : "dry"}${sim.cloud ? ", in cloud" : sim.fog ? ", in fog" : ""}`;
   $("hSel").classList.toggle("hidden", !s.title || !sim.fresh);
   if (s.title) {
     // the app guesses the profile from the aircraft's title; picking another one saves it for this title
@@ -952,7 +952,7 @@ function overviewHTML() {
 const lostHTML = () => `<div class="col" style="max-width:62ch"><h2>There's no profile for this aircraft</h2><span>Effects are off, because each one has to be placed on the right part of the aircraft. If it's one you have a profile for, choose it at the top. If not, make a new one.</span><div class="row"><button class="btn ok" data-act="newprofile">New profile for this aircraft</button></div></div>`;
 function groupHTML(g) {
   const s = S, k = GKEY[g.name], efx = effects.filter((e) => e.group === g.name && !e.marker), st = (e) => !e.on ? "Off" : (s.states[e.section] || e.state) === "playing" ? "Playing" : "Ready";
-  const test = k === "rain" ? `<div class="field">Try it: runway${tSeg("runway", RUNWAY)}</div>` : k === "vortex" || k === "engines" ? `<div class="field">Try it: humid air${tSeg("humid", HUMID)}</div>` : "";
+  const test = k === "rain" ? `<div class="field">Try it: runway${tSeg("runway", RUNWAY)}</div>` : k === "vortex" || k === "engines" ? `<div class="field">Try it: humid air${tSeg("humid", HUMID)}</div>` : k === "beam" ? `<div class="field">Try it: cloud or fog${tSeg("humid", HUMID)}</div>` : "";
   const line = (f) => {
     const on = f.es.filter((e) => e.on).length, sts = f.es.map(st), now = sts.includes("Playing") ? "Playing" : on ? "Ready" : "Off";
     return `<label><input type="checkbox" data-act="efx-on" data-sec="${esc(f.es.map((e) => e.section).join(" "))}" ${on ? "checked" : ""}><span class="grow">${esc(f.name)}${f.es.length > 1 && on && on < f.es.length ? ` <span class="s">(${on} of ${f.es.length})</span>` : ""}</span><span class="s ${now === "Playing" ? "play" : ""}">${now}</span></label>`;

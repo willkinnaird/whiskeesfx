@@ -24,6 +24,8 @@ type SimStatus struct {
 	Water    float64                 `json:"water"`
 	Spray    float64                 `json:"spray"` // spray strength from runway water, -1 on modules before v13
 	Humid    bool                    `json:"humid"`
+	Cloud    bool                    `json:"cloud"` // v16: in cloud / in cloud or fog (the lights in weather)
+	Fog      bool                    `json:"fog"`
 	Raining  bool                    `json:"raining"`
 	OnGround bool                    `json:"onGround"`
 	AGL      float64                 `json:"agl"`
@@ -55,6 +57,8 @@ var (
 	reWater    = reNum("runway water=")
 	reSpray    = reNum("spray strength=")
 	reHumid    = reNum("humid=")
+	reCloud    = regexp.MustCompile(`\) {2}cloud=(\d)`)
+	reFog      = reNum(" fog=")
 	reRaining  = reNum("raining=")
 	reGround   = reNum("on ground=")
 	reAGL      = reNum("agl=")
@@ -150,6 +154,8 @@ func readStatus(path string) SimStatus {
 		st.Spray = numOf(reSpray, h)
 	}
 	st.Humid = numOf(reHumid, h) > 0
+	st.Cloud = numOf(reCloud, h) > 0
+	st.Fog = numOf(reFog, h) > 0
 	st.Raining = numOf(reRaining, h) > 0
 	st.OnGround = numOf(reGround, h) > 0
 	st.AGL = numOf(reAGL, h)
