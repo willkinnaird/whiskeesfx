@@ -27,8 +27,8 @@ const (
 	plTypeAircraft   = 2
 	plString128      = 8
 	plRadiusM        = 30000 // aircraft we look at
-	plCoverM         = 6000  // parked aircraft we light: the airport around the user
-	plMaxCopies      = 30    // the sim crashed at ~45-60 extra objects in tests
+	plCoverM         = 1500  // parked aircraft we light, nearest first (24 Dec: was 6000; each copy is a full extra aircraft)
+	plMaxCopies      = 10    // 24 Dec: was 30, for frame rate (the sim crashed at ~45-60 extra objects in tests)
 	plStillFor       = 15 * time.Second
 	plEvNav          = 10
 	plEvBeacon       = 11
@@ -218,7 +218,9 @@ func (s *plService) session(stop chan struct{}) error {
 			if len(planes) > 0 {
 				for oid, o := range ours {
 					q, ok := planes[o.orig]
-					if !ok || q.gs > 0.5 || q.eng > 0 || plDist(o.lat, o.lon, q.lat, q.lon) > 2 {
+					// also when the user is now well away from it (taxied or flown off), so the nearest get the copies
+					far := userFound && plDist(ulat, ulon, o.lat, o.lon) > plCoverM*1.25
+					if !ok || far || q.gs > 0.5 || q.eng > 0 || plDist(o.lat, o.lon, q.lat, q.lon) > 2 {
 						call("SimConnect_AIRemoveObject", h, uintptr(oid), 7800)
 						delete(ours, oid)
 						continue

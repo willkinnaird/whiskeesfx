@@ -18,7 +18,9 @@ echo.
 echo When?
 echo   1 = only in fog or cloud (normal)
 echo   2 = always on (to look at them in any weather)
-set /p MODE=Choose 1 or 2: 
+echo   3 = frame-rate test: 30 s without, 30 s with the glows, twice (stay still; about 2 minutes)
+set /p MODE=Choose 1, 2 or 3: 
 set FLAG=
 if "%MODE%"=="2" set FLAG=-always
+if "%MODE%"=="3" set FLAG=-bench
 FogGlow11.exe %ICAO% %L% %FLAG%

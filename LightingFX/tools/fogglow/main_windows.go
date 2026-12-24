@@ -7,6 +7,7 @@
 //	FogGlow.exe EGKK            run, glows only in fog (under 1 km) or cloud
 //	FogGlow.exe EGKK -always    glows whatever the weather (for looking at them)
 //	FogGlow.exe EGKK -bench     frame rate: 30 s off, 30 s on, twice; glows forced on during "on"
+//	FogGlow.exe EGKK -fps       frame rate only, nothing placed: the average over 60 s (to compare other builds)
 //
 // Everything it reads and decides goes to fogglow-log.txt beside the exe.
 package main
@@ -102,6 +103,10 @@ var papiOnly bool // -papionly: no runway edge glows
 // looks from tools/fog_beams.py: WFX_FogPapi_<look> on each PAPI box, WFX_FogEdge_<look> on edge lights.
 var look = "Bands"
 
+// fpsOnly (-fps): place nothing, just measure: 5 s to settle, then the average frame rate over 60 s. For comparing
+// builds of other packages (airport lights, street lights) at the same spot.
+var fpsOnly bool
+
 func logf(f string, a ...any) {
 	fmt.Fprintf(logw, time.Now().Format("15:04:05 ")+f+"\n", a...)
 }
@@ -194,6 +199,8 @@ func main() {
 			always = true
 		case "-bench":
 			bench = true
+		case "-fps":
+			bench, fpsOnly = true, true
 		case "-wet":
 			wet, always = true, true
 		case "-diag":
@@ -532,6 +539,20 @@ func run(icao string, always, bench bool) error {
 				case t < 5:
 					benchPhase = "settle"
 					want = false
+				case fpsOnly && t < 65:
+					benchPhase = "off"
+					want = false
+				case fpsOnly:
+					clearAll()
+					s, n := 0.0, 0
+					for _, v := range benchSum["off"] {
+						s, n = s+v, n+1
+					}
+					if n > 0 {
+						logf("FPS: %.1f average over %d s", s/float64(n), n)
+						fpsResult(icao, os.Getenv("WFX_LABEL"), s/float64(n), n)
+					}
+					return nil
 				case t < 35, t >= 65 && t < 95:
 					benchPhase = "off"
 					want = false
@@ -548,6 +569,7 @@ func run(icao string, always, bench bool) error {
 						}
 						if n > 0 {
 							logf("BENCH %s: %.1f fps average over %d s", ph, s/float64(n), n)
+							fpsResult(icao, "fog glow "+look+" "+ph, s/float64(n), n)
 						}
 					}
 					return nil
@@ -620,5 +642,14 @@ func run(icao string, always, bench bool) error {
 			lastLog = time.Now()
 		}
 		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+// fpsResult keeps a frame-rate result in C:\WFXBuild\fps-results.txt (beside this exe's folder).
+func fpsResult(icao, label string, fps float64, n int) {
+	exe, _ := os.Executable()
+	if f, err := os.OpenFile(filepath.Join(filepath.Dir(exe), "..", "fps-results.txt"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
+		fmt.Fprintf(f, "%s  %s  %-40s  %.1f fps (%d s)\r\n", time.Now().Format("2006-01-02 15:04"), icao, label, fps, n)
+		f.Close()
 	}
 }

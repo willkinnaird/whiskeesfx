@@ -42,7 +42,7 @@ import (
 
 const (
 	south, west, north, east = 49.0, -9.0, 61.0, 2.0 // UK and Ireland, in whole degrees
-	cellLat, cellLon         = 0.005, 0.008           // ~550 m x ~530 m at 54 N
+	cellLat, cellLon         = 0.005, 0.008          // ~550 m x ~530 m at 54 N
 	exclusionGUID            = "{4CACC252-E6DC-419A-B20C-16EC601DF70E}"
 	uniqueGUID               = "{359C73E8-06BE-4FB2-ABCB-EC942F7761D0}"
 	flagStreetLights         = 2
@@ -322,7 +322,9 @@ func main() {
 	var lamps []lamp
 	if *mode == "full" {
 		near := map[[2]int][]lamp{}
-		key := func(lat, lon float64) [2]int { return [2]int{int(math.Floor(lat / 0.0003)), int(math.Floor(lon / 0.0005))} }
+		key := func(lat, lon float64) [2]int {
+			return [2]int{int(math.Floor(lat / 0.0003)), int(math.Floor(lon / 0.0005))}
+		}
 		for _, l := range mapped {
 			if excluded(g.idx(l.lat, l.lon)) {
 				lamps = append(lamps, l)
@@ -387,7 +389,7 @@ func main() {
 			c1 = nCols
 		}
 		type rect struct{ r0, r1, c0, c1 int } // rows r0..r1-1, cols c0..c1-1
-		open := map[[2]int]*rect{}               // by column span, still growing upwards
+		open := map[[2]int]*rect{}             // by column span, still growing upwards
 		var rects []rect
 		for r := r0; r < r1; r++ {
 			next := map[[2]int]*rect{}
@@ -471,6 +473,7 @@ func main() {
 	km2 := float64(totalCells) * cellLat * 111.195 * cellLon * 111.195 * math.Cos(54*math.Pi/180)
 	sum := fmt.Sprintf("Mode %s. Street lights removed over about %.0f km2 (%d polygons). Our lamps: %d (%d sodium, %d LED); "+
 		"mapped lamps in the data %d, lit main roads %d.", *mode, km2, totalPolys, totalLamps, sodiumLamps, totalLamps-sodiumLamps, len(mapped), len(roads))
+	sum += busiest(lamps)
 	if failed > 0 {
 		sum += fmt.Sprintf(" %d squares couldn't be downloaded: run again to fill them in.", failed)
 	}
@@ -510,4 +513,51 @@ func closeXML(w *bufio.Writer) {
 func fail(msg string) {
 	fmt.Println("ERROR:", msg)
 	os.Exit(1)
+}
+
+// busiest: for frame rate, how many of our lamps can be around the user at once. Each lamp is one scenery object
+// and one real light. Counted over squares of about 4 x 4 km and 10 x 10 km centred on each cell (the cells near
+// the aircraft are the ones the sim draws in detail), reporting the worst place.
+func busiest(lamps []lamp) string {
+	if len(lamps) == 0 {
+		return ""
+	}
+	cnt := make([]uint32, nRows*nCols)
+	for _, l := range lamps {
+		if k := (&grid{}).idx(l.lat, l.lon); k >= 0 {
+			cnt[k]++
+		}
+	}
+	// prefix sums: pre[(r+1)*(nCols+1)+c+1] = lamps in rows < r+1, cols < c+1
+	W := nCols + 1
+	pre := make([]uint32, (nRows+1)*W)
+	for r := 0; r < nRows; r++ {
+		var row uint32
+		for c := 0; c < nCols; c++ {
+			row += cnt[r*nCols+c]
+			pre[(r+1)*W+c+1] = pre[r*W+c+1] + row
+		}
+	}
+	box := func(r, c, hr, hc int) uint32 {
+		r0, r1, c0, c1 := max(0, r-hr), min(nRows, r+hr+1), max(0, c-hc), min(nCols, c+hc+1)
+		return pre[r1*W+c1] - pre[r0*W+c1] - pre[r1*W+c0] + pre[r0*W+c0]
+	}
+	worst := func(hr, hc int) (uint32, float64, float64) {
+		var best uint32
+		var bl, bo float64
+		for k, n := range cnt {
+			if n == 0 {
+				continue
+			}
+			r, c := k/nCols, k%nCols
+			if v := box(r, c, hr, hc); v > best {
+				best, bl, bo = v, south+(float64(r)+0.5)*cellLat, west+(float64(c)+0.5)*cellLon
+			}
+		}
+		return best, bl, bo
+	}
+	n4, la4, lo4 := worst(3, 4)     // ~3.9 x 4.7 km
+	n10, la10, lo10 := worst(9, 10) // ~10.6 x 11 km
+	return fmt.Sprintf(" Busiest places (each lamp is one object and one real light): %d lamps within about 4 x 4 km "+
+		"(near %.3f, %.3f); %d within about 10 x 10 km (near %.3f, %.3f).", n4, la4, lo4, n10, la10, lo10)
 }
