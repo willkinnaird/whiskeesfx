@@ -256,6 +256,9 @@ input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line
       <label class="row" id="sSimTrayRow"><input type="checkbox" data-act="set" data-k="simTray" id="sSimTray"> Stay in the tray when the sim opens it, without this window</label>
       <label class="row"><input type="checkbox" data-act="set" data-k="keepInTray" id="sTray"> Keep running in the tray when the window closes</label>
       <div class="row"><button class="btn" data-act="hide" id="hideBtn">Hide to the tray</button><button class="btn" data-act="quit">Quit WhiskeesFX</button></div></div>
+    <div class="grp"><h2>Frame rate</h2>
+      <div class="field">Effect detail<div class="seg" id="detailSeg"><button data-act="detail" data-v="">Full</button><button data-act="detail" data-v="balanced">Balanced</button><button data-act="detail" data-v="light">Light</button></div></div>
+      <span class="muted" id="detailNote"></span></div>
     <div class="grp"><h2>Updates</h2>
       <label class="row"><input type="checkbox" data-act="set" data-k="autoUpdate" id="sUpd"> Update by itself each time it opens</label>
       <span class="muted">New effects go in once the sim has closed, because it's using the old ones until then.</span>
@@ -955,6 +958,8 @@ function groupHTML(g) {
 
 function renderSettings() {
   const s = S;
+  $("detailSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === (s.settings.detail || "")));
+  $("detailNote").textContent = {"": "Every particle, as the effects were made.", balanced: "40% fewer particles in spray, mist and vapour, each a little more solid, so they look much the same.", light: "About two thirds fewer. Spray and mist look thinner. For older graphics cards."}[s.settings.detail || ""];
   $("openSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.settings.openWith));
   $("openNote").textContent = {sim: "The sim opens it, and it closes when the sim does. You can still open it yourself any time.", windows: "It waits in the tray from when you sign in.", manual: "Your effects still play without it. Aircraft profiles only switch while it's open."}[s.settings.openWith];
   $("sSimTrayRow").classList.toggle("hidden", s.settings.openWith !== "sim"); $("sSimTray").checked = s.settings.simTray;
@@ -1132,6 +1137,7 @@ document.addEventListener("click", (ev) => {
     case "view": post("/api/settings", {view: t.dataset.v}); break;
     case "back": post("/api/settings", {view: prevView || "fx"}); break;
     case "theme": post("/api/settings", {theme: t.dataset.v}); break;
+    case "detail": (async () => { await api("/api/settings", {detail: t.dataset.v}); refresh(true); })(); break;
     case "preset": post("/api/preset", {Name: t.dataset.v}); break;
     case "dismiss": post("/api/dismiss", {Key: t.dataset.k}); break;
     case "ontop": post("/api/settings", {onTop: !S.settings.onTop}); break;

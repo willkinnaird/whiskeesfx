@@ -7,6 +7,7 @@ import (
 	"crypto/sha1"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -58,7 +59,8 @@ type Config struct {
 	KeepInTray    bool                     `json:"keepInTray"`
 	AutoUpdate    bool                     `json:"autoUpdate"`
 	OpenWith      string                   `json:"openWith,omitempty"` // "sim", "windows" or "manual" ("" = not chosen yet)
-	SimTray       bool                     `json:"simTray"`            // when it opens with the sim, stay in the tray
+	SimTray       bool                     `json:"simTray"`
+	Detail        string                   `json:"detail,omitempty"`   // effect detail: "" (full), "balanced" or "light"            // when it opens with the sim, stay in the tray
 	Personal      bool                     `json:"personal,omitempty"` // Whiskee's PC: keeps the developer tools when a release replaces the personal build
 	PkgHash       map[string]string        `json:"pkgHash,omitempty"`  // what each installed package held, so unchanged ones aren't downloaded again
 	DevMode       bool                     `json:"devMode"`
@@ -483,6 +485,7 @@ func (a *App) build() *Ini {
 	}
 	applyOffsetAdjust(f)
 	a.applyGroups(f)
+	applyDetail(f, a.cfg.Detail)
 	a.applyTests(f)
 	return f
 }
@@ -658,6 +661,49 @@ func (a *App) applyGroups(f *Ini) {
 			scaleAlpha(f, sec, k)
 		}
 	}
+}
+
+// detailScale: the share of particles each effect makes at each "Effect detail" setting. Fewer particles is the
+// direct way to win frames back: every particle is a see-through square the graphics card draws, and the big mist and
+// spray ones, close to the camera, are drawn over each other many times.
+var detailScale = map[string]float64{"balanced": 0.6, "light": 0.35}
+
+// applyDetail makes fewer particles (gm_rate and gm_burst) and makes each one a little more solid, so an effect looks
+// thinner rather than gone. Markers and effects that are switched off are left as they are.
+func applyDetail(f *Ini, detail string) {
+	k, ok := detailScale[detail]
+	if !ok {
+		return
+	}
+	for _, sec := range effectSections(f) {
+		if isMarker(sec) {
+			continue
+		}
+		if on, _ := f.Get(sec, "on"); strings.TrimSpace(on) == "0" {
+			continue
+		}
+		scaleParam(f, sec, "gm_rate", k)
+		scaleParam(f, sec, "gm_burst", k)
+		scaleParam(f, sec, "gm_alpha", math.Min(1.5, 1/math.Sqrt(k)))
+	}
+}
+
+// scaleParam multiplies one of an effect's dials (RPN: "<expr> k *"), where that's safe: never past the sim's
+// limit on dials per effect or the module's limit on formula length.
+func scaleParam(f *Ini, sec, dial string, k float64) bool {
+	expr, ok := effective(f, sec, "param:"+dial)
+	if !ok {
+		return false
+	}
+	if _, own := f.Get(sec, "param:"+dial); !own && paramCount(f, sec) >= maxDials {
+		return false
+	}
+	next := expr + " " + fmtNum(k) + " *"
+	if len(next) > 290 {
+		return false
+	}
+	f.Set(sec, "param:"+dial, next)
+	return true
 }
 
 // scaleAlpha multiplies an effect's peak opacity (RPN: "<expr> k *").

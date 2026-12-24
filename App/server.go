@@ -99,7 +99,7 @@ func (a *App) state(full bool) map[string]any {
 		"groups": a.groupViews(evs), "master": master, "wing": a.wing, "suite": a.suite, "tests": a.tests, "paused": a.paused, "message": a.message,
 		"progress": getProgress(), "dismissed": a.cfg.Dismissed, "update": getUpdate(), "devMode": a.cfg.DevMode, "hasToken": a.cfg.GitHubToken != "", "feedback": a.feedbackTarget() != "", "supported": a.title == "" || a.supported(), "assign": a.cfg.Assign, "autoProfile": autoView(a.autoProfile()), "tweaks": len(a.cfg.Tweaks),
 		"settings": map[string]any{
-			"theme": themeOr(a.cfg.Theme), "onTop": a.cfg.OnTop, "keepInTray": a.cfg.KeepInTray, "autoUpdate": a.cfg.AutoUpdate, "openWith": a.openWith(), "openAsk": a.cfg.OpenWith == "" && len(simConfigDirs()) > 0, "simTray": a.cfg.SimTray,
+			"theme": themeOr(a.cfg.Theme), "onTop": a.cfg.OnTop, "keepInTray": a.cfg.KeepInTray, "autoUpdate": a.cfg.AutoUpdate, "openWith": a.openWith(), "openAsk": a.cfg.OpenWith == "" && len(simConfigDirs()) > 0, "simTray": a.cfg.SimTray, "detail": a.cfg.Detail,
 			"sourceIni": a.sourcePath(), "workDir": a.cfg.WorkDir, "community": a.cfg.Community, "repo": a.cfg.Repo,
 			"pkgModule": a.pkgMod, "pkgEffects": a.pkgFx, "welcomed": a.cfg.Welcomed,
 			"workDirOK": a.workOK, "communityOK": a.commOK,
@@ -384,6 +384,11 @@ func routes() *http.ServeMux {
 		}
 		if v, ok := b["autoUpdate"].(bool); ok {
 			app.cfg.AutoUpdate = v
+		}
+		if v, ok := b["detail"].(string); ok && (v == "" || detailScale[v] > 0) {
+			app.cfg.Detail = v
+			logSame("detail", "Effect detail: %s", map[string]string{"": "full", "balanced": "balanced", "light": "light"}[v])
+			app.composeLocked()
 		}
 		if v, ok := b["simTray"].(bool); ok {
 			app.cfg.SimTray = v
