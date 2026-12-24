@@ -307,13 +307,20 @@ func writeManifest(root, title, version, ctype string, content []map[string]any,
 func removeOurPkg(comm, name string) error {
 	root := filepath.Join(comm, name)
 	if !dirExists(root) {
+		dropSwitchedOff(comm, name)
 		return nil
 	}
-	mb, err := os.ReadFile(filepath.Join(root, "manifest.json"))
-	if err != nil || !strings.Contains(strings.ReplaceAll(string(mb), " ", ""), `"creator":"WhiskeesFX"`) {
+	if !ourPkg(root) {
 		return fmt.Errorf("%s exists but wasn't made by WhiskeesFX, so it was left alone", root)
 	}
+	dropSwitchedOff(comm, name) // a copy switched off on the Frame rate page goes too
 	return os.RemoveAll(root)
+}
+
+// ourPkg: a package folder WhiskeesFX made (its manifest says so).
+func ourPkg(root string) bool {
+	mb, err := os.ReadFile(filepath.Join(root, "manifest.json"))
+	return err == nil && strings.Contains(strings.ReplaceAll(string(mb), " ", ""), `"creator":"WhiskeesFX"`)
 }
 
 func removeWorldLights(comm string) error { return removeOurPkg(comm, worldPkgName) }

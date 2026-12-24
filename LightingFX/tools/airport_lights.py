@@ -25,6 +25,10 @@ SPILL_CONE = 140.0
 UP = [-0.70710678, 0.0, 0.0, 0.70710678]   # -90 deg about X: the light's +Z axis straight up
 UP_CD = {"white": 40.0, "red": 24.0, "green": 20.0, "yellow": 24.0, "blue": 12.0}   # x4 on 17 Dec: ~12 lux on an A320 belly at 1.8 m, like the pool on the ground (was ~3)
 UP_CONE = 160.0
+# 24 Dec: off for frame rate. It was a real light at every fitting (a third of all our lights) and rarely lit
+# anything; the runway and taxiway fittings are shared by edge and centreline lights, so it can't be kept on
+# centrelines only.
+UP_LIGHT = False
 # v2: warm white (about 3000 K, halogen) instead of the sim's pure white; linear RGB
 WARM_WHITE = [1.0, 0.67, 0.40]
 
@@ -62,7 +66,7 @@ def build(entry):
                  symmetric=l["sym"], night_only=True)
         n["rotation"] = l["r"]
         # the visible point only: a flush lamp aimed along the ground paints long stripes on it (seen 16 Dec);
-        # the pool on the pavement and the light on aircraft come from the Spill and Up lights
+        # the pool on the pavement comes from the Spill light (the Up light onto aircraft is off: UP_LIGHT)
         n["extensions"]["ASOBO_street_light"]["flare_only"] = True
         nodes.append(n)
         if col not in seen:  # one pool per colour
@@ -71,9 +75,10 @@ def build(entry):
                      night_only=True, flare=False)
             s["rotation"] = DOWN
             nodes.append(s)
-            u = lamp("Up%d" % i, (0.0, h + 0.05, 0.0), rgb, UP_CD[col], cone=UP_CONE, night_only=True, flare=False)
-            u["rotation"] = UP
-            nodes.append(u)
+            if UP_LIGHT:
+                u = lamp("Up%d" % i, (0.0, h + 0.05, 0.0), rgb, UP_CD[col], cone=UP_CONE, night_only=True, flare=False)
+                u["rotation"] = UP
+                nodes.append(u)
     data, views, acc = boxes_mesh(boxes)
     allnodes = [{"name": "Fitting", "mesh": 0, "extensions": {"ASOBO_unique_id": {"id": "Fitting"}}}] + nodes
     doc = {"asset": {"version": "2.0", "generator": "WhiskeesFX LightingFX airport_lights.py",

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WhiskeesFX LightingFX UK street lights: the sim's street lights taken out in the countryside (exclusion polygons),
+     and our own lamps where OpenStreetMap knows of real ones. Scenery XML from tools/streetlights (StreetLights.exe),
+     lamp models from tools/street_lamps.py. Map data (c) OpenStreetMap contributors, ODbL 1.0. -->
+<AssetPackage Version="0.1.0">
+	<ItemSettings>
+		<ContentType>SCENERY</ContentType>
+		<Title>WhiskeesFX LightingFX - Street lights (UK)</Title>
+		<Manufacturer/>
+		<Creator>WhiskeesFX</Creator>
+	</ItemSettings>
+	<Flags>
+		<VisibleInStore>false</VisibleInStore>
+		<CanBeReferenced>false</CanBeReferenced>
+	</Flags>
+	<PackageOrderHint>CUSTOM_AIRPORT</PackageOrderHint>
+	<AssetGroups>
+		<AssetGroup Name="WFX_StreetLamps">
+			<Type Version="1">ModelLib</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\modelLib\</AssetDir>
+			<OutputDir>scenery\whiskeesfx\</OutputDir>
+		</AssetGroup>
+		<AssetGroup Name="WFX_Streets">
+			<Type Version="1">BGL</Type>
+			<Flags>
+				<FSXCompatibility>false</FSXCompatibility>
+			</Flags>
+			<AssetDir>PackageSources\scenery\</AssetDir>
+			<OutputDir>scenery\whiskeesfx\</OutputDir>
+		</AssetGroup>
+	</AssetGroups>
+</AssetPackage>

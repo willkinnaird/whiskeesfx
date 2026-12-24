@@ -96,3 +96,19 @@ func TestChangedLines(t *testing.T) {
 		}
 	}
 }
+
+func TestStatusCloudFog(t *testing.T) {
+	f := t.TempDir() + "/s.txt"
+	line := func(c, g int) string {
+		return "WhiskeesFX VisualFX status\nframes=5  time=1.0s  enabled=1\nmodule v16  effect starts=0  refused=0\n" +
+			"humid=1  (in cloud=0, visibility 800 m, humid_force -1)  cloud=" + string(rune('0'+c)) + " fog=" + string(rune('0'+g)) + "  (fog below 1000 m, fog_force -1)\n"
+	}
+	os.WriteFile(f, []byte(line(0, 1)), 0644)
+	if s := readStatus(f); s.Cloud || !s.Fog || !s.Humid {
+		t.Errorf("fog only: %+v", s)
+	}
+	os.WriteFile(f, []byte(line(1, 1)), 0644)
+	if s := readStatus(f); !s.Cloud || !s.Fog {
+		t.Errorf("cloud: %+v", s)
+	}
+}

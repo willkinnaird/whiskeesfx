@@ -63,6 +63,7 @@ func main() {
 	startLog()
 	app.load()
 	startCamera()
+	setParkedMax(app.cfg.AIParkedMax)
 	if app.cfg.AIParked {
 		parkedLights.Start()
 	}

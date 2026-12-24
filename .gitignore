@@ -6,3 +6,4 @@ App/whiskeesfx
 
 # generated from LightingFX/data by tools/osm_traffic_signals.py
 LightingFX/models-src/PackageSources/scenery/WFX_Signals_UK.xml
+App/defaults/profiles/

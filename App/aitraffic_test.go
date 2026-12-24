@@ -32,3 +32,19 @@ func TestAIBulbsAndNav(t *testing.T) {
 		t.Error("light file match")
 	}
 }
+
+func TestBeaconOneIn15(t *testing.T) {
+	on, n := 0, 0
+	for i := 0; i < 60; i++ {
+		for j := 0; j < 60; j++ {
+			on += plBeaconFor(51.47+float64(i)*0.0003, -0.45+float64(j)*0.0004)
+			n++
+		}
+	}
+	if r := float64(n) / float64(on); r < 11 || r > 20 {
+		t.Errorf("beacon on 1 in %.1f", r)
+	}
+	if plBeaconFor(51.4701, -0.4502) != plBeaconFor(51.47012, -0.45021) {
+		t.Error("same stand, different answer")
+	}
+}

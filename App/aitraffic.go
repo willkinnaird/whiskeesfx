@@ -243,15 +243,33 @@ func removeAITraffic(comm string) error {
 	return nil
 }
 
+const plBeaconOneIn = 15 // about 1 parked aircraft in 15 is getting ready to go: beacon on
+
+// plBeaconFor: 1 for about 1 stand in plBeaconOneIn (stands about 10 m apart get different answers), else 0.
+func plBeaconFor(lat, lon float64) int {
+	h := uint32(2166136261)
+	for _, v := range []int64{int64(math.Round(lat * 1e4)), int64(math.Round(lon * 1e4))} {
+		for i := 0; i < 8; i++ {
+			h = (h ^ uint32(v>>(8*i)&0xff)) * 16777619
+		}
+	}
+	if h%plBeaconOneIn == 0 {
+		return 1
+	}
+	return 0
+}
+
 type AITrafficView struct {
 	Found     []string `json:"found"`     // "FSLTL", "FS Traffic"
 	Installed bool     `json:"installed"` // brighter lights package
 	Parked    bool     `json:"parked"`    // parked aircraft lights switched on
 	Status    string   `json:"status"`
+	Off       bool     `json:"off"` // brighter lights switched off on the Frame rate tab (fps.go)
 }
 
 func aiTrafficView(comm string, parked bool) AITrafficView {
-	v := AITrafficView{Installed: dirExists(filepath.Join(comm, aiTrafficPkg)), Parked: parked, Status: parkedLights.Status()}
+	v := AITrafficView{Installed: dirExists(filepath.Join(comm, aiTrafficPkg)), Parked: parked, Status: parkedLights.Status(),
+		Off: comm != "" && dirExists(filepath.Join(pausedDir(comm), aiTrafficPkg))}
 	for _, d := range aiSourceDirs(comm) {
 		n := "FS Traffic"
 		if strings.Contains(strings.ToLower(d), "fsltl") {
@@ -260,4 +278,16 @@ func aiTrafficView(comm string, parked bool) AITrafficView {
 		v.Found = append(v.Found, n)
 	}
 	return v
+}
+
+// Test builds from LightingFX's development that are finished with: removed once, when the sim isn't running.
+var lfxLeftovers = []string{"z-whiskeesfx-lightingfx-wetground", "z-whiskeesfx-lightingfx-navbulbs"} // fog glow: being tested again
+
+func cleanLFXLeftovers(comm string) {
+	if comm == "" {
+		return
+	}
+	for _, n := range lfxLeftovers {
+		removeOurPkg(comm, n) // leaves anything not made by WhiskeesFX alone
+	}
 }

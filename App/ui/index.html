@@ -192,6 +192,7 @@ input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line
     <button role="tab" data-lx="tab-traffic">Roads<i hidden></i></button>
     <button role="tab" data-lx="tab-airport">Airports<i hidden></i></button>
     <button role="tab" data-lx="tab-sky">Sky<i hidden></i></button>
+    <button role="tab" data-lx="tab-fps">Frame rate<i hidden></i></button>
   </div>
   <div class="tabs hidden" role="tablist" aria-label="CameraFX" id="camTabs">
     <button role="tab" data-cx="tab-motion">Cockpit motion</button>
@@ -618,17 +619,17 @@ let dbgLast = null;
 // ---- LightingFX: aircraft lights (lighting.go), car lights (world.go) and the ready-made packages (prebuilt.go) -----------
 // Its packages are built from the person's own sim files and read when the sim starts. Everything that needs a restart
 // waits for one Apply button; dimming an aircraft light works straight away.
-let LFX = null, WLD = null, lfxAt = 0, lfxBusy = false, lfxMissing = false, lfxTab = "aircraft", lfxOpen = "", lfxHold = false, lfxBuilt = false, lfxWork = "", lfxErr = "";
+let LFX = null, WLD = null, FPSV = null, lfxAt = 0, lfxBusy = false, lfxMissing = false, lfxTab = "aircraft", lfxOpen = "", lfxHold = false, lfxBuilt = false, lfxWork = "", lfxErr = "";
 const pct = (v) => Math.round(+v * 100) + "%";
 async function lfxLoad(force) {
   if (lfxBusy || (!force && Date.now() - lfxAt < 3000)) return;
   lfxBusy = true;
-  try { const l = await api("/api/lighting"), w = await api("/api/world"); if (!lfxHold) { LFX = l; WLD = w; } lfxMissing = false; } catch (e) { lfxMissing = !LFX; }
+  try { const l = await api("/api/lighting"), w = await api("/api/world"), f = await api("/api/fps").catch(() => null); if (!lfxHold) { LFX = l; WLD = w; FPSV = f; } lfxMissing = false; } catch (e) { lfxMissing = !LFX; }
   lfxAt = Date.now(); lfxBusy = false;
   if (view === "lightingfx") renderLighting(true);
 }
 const lfxOver = () => (LFX.groups || []).some((g) => g.live && g.value > g.max + 1e-6);
-const lfxWaits = {aircraft: () => !!LFX.installed && (LFX.needsBuild || lfxOver()), traffic: () => !!WLD.installed && WLD.needsBuild, airport: () => false, sky: () => false};
+const lfxWaits = {aircraft: () => !!LFX.installed && (LFX.needsBuild || lfxOver()), traffic: () => !!WLD.installed && WLD.needsBuild, airport: () => false, sky: () => false, fps: () => false};
 const lfxSlider = (label, val, attr, hint, min) => `<label class="lxs"><span>${label}${hint ? `<small>${hint}</small>` : ""}</span><input type="range" min="${min || 0}" max="2" step="0.05" value="${val}" ${attr} aria-label="${label}"><output>${pct(val)}</output></label>`;
 
 function renderLighting(loaded) {
@@ -642,7 +643,7 @@ function renderLighting(loaded) {
   document.querySelectorAll("#lightTabs button").forEach((b) => { const k = b.dataset.lx.slice(4); b.classList.toggle("on", k === lfxTab); b.querySelector("i").hidden = !lfxWaits[k](); });
   const scenic = lfxTab === "aircraft" && LFX.fenixFound;
   $("lightv").classList.toggle("scenic", scenic);
-  paint("lightv", scenic ? lfxAircraft() : lfxTab === "aircraft" ? band("Aircraft lights", "For the Fenix A319, A320 and A321.") + `<div class="body">The Fenix A320 family isn't in your Community folder. LightingFX only works with it for now.</div>` : {traffic: lfxTraffic, airport: lfxAirport, sky: lfxSky}[lfxTab]());
+  paint("lightv", scenic ? lfxAircraft() : lfxTab === "aircraft" ? band("Aircraft lights", "For the Fenix A319, A320 and A321.") + `<div class="body">The Fenix A320 family isn't in your Community folder. LightingFX only works with it for now.</div>` : {traffic: lfxTraffic, airport: lfxAirport, sky: lfxSky, fps: lfxFps}[lfxTab]());
   if (scenic) lfxScene();
   fillPlanes();
 }
@@ -696,13 +697,13 @@ function lfxPack(id, title, blurb) {
   const p = (WLD.packs || {})[id];
   if (!p || !p.ready) return "";
   const dis = lfxWork ? "disabled" : "", clash = (p.clashes || []).length;
-  return `<div class="row" style="gap:32px"><div class="grow" style="max-width:74ch"><h2>${title}</h2><span class="muted">${blurb} ${p.installed ? "Installed. If you can't see it yet, restart the sim." : "Needs a sim restart once installed."}</span></div><span class="grow"></span>${p.installed ? `<button class="linkbtn" data-lx="remove-${id}">Uninstall</button>` : `<button class="btn ok" data-lx="install-${id}" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>
+  return `<div class="row" style="gap:32px"><div class="grow" style="max-width:74ch"><h2>${title}</h2><span class="muted">${blurb} ${p.installed ? "Installed. If you can't see it yet, restart the sim." : p.off ? "Switched off on the Frame rate tab." : "Needs a sim restart once installed."}</span></div><span class="grow"></span>${p.off && !p.installed ? `<button class="btn" data-lx="tab-fps">Frame rate tab</button>` : p.installed ? `<button class="linkbtn" data-lx="remove-${id}">Uninstall</button>` : `<button class="btn ok" data-lx="install-${id}" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>
     ${clash ? `<div class="warnline" role="alert">Also in your Community folder: ${p.clashes.map(esc).join(", ")}. Mods like that change the same lights, so only one of them works. Remove one.</div>` : ""}`;
 }
 function lfxAirport() {
   const p = (WLD.packs || {}).airport;
   return lfxHead("Airports", "Runway and taxiway lights, and the aircraft parked there.") + `<div class="body">` + (lfxErr ? `<div class="warnline" role="alert">${esc(lfxErr)}</div>` : "") +
-    (p && p.ready ? lfxPack("airport", "Runway and taxiway lights", "Small, clean points instead of big glowing blobs, a warm white, a pool of light on the tarmac around each one and a little light on your aircraft as you roll past. Approach lights stay the sim's own.")
+    (p && p.ready ? lfxPack("airport", "Runway and taxiway lights", "Small, clean points instead of big glowing blobs, a warm white, and a pool of light on the tarmac around each one. Approach lights stay the sim's own.")
       : `<span class="muted">Coming in the next version of the app.</span>`) + lfxAIBlock() + `</div>`;
 }
 function lfxAIBlock() { // FSLTL and FS Traffic: brighter lights (built from their own files) and lights on parked aircraft
@@ -710,8 +711,9 @@ function lfxAIBlock() { // FSLTL and FS Traffic: brighter lights (built from the
   if (!found.length) return `<div><h2>AI traffic</h2><span class="muted">For FSLTL and FS Traffic aircraft. Neither of them is installed.</span></div>`;
   return `<div><h2>AI traffic lights</h2><span class="muted">Brighter nav, beacon and strobe lights on ${esc(found.join(" and "))} aircraft, made from your own copy of their files.</span></div>
     <div class="row">${A.installed ? `<span class="gdot on"></span><span class="grow">Installed. Restart the sim to see it.</span><button class="linkbtn" data-lx="remove-ai">Uninstall</button>`
+      : A.off ? `<span class="grow muted">Switched off on the Frame rate tab.</span><button class="btn" data-lx="tab-fps">Frame rate tab</button>`
       : `<span class="grow muted">Not installed. You'll need to restart the sim once afterwards.</span><button class="btn ok" data-lx="install-ai" ${dis}>${lfxWork ? "Working…" : "Install"}</button>`}</div>
-    <div><h2>Lights on parked aircraft</h2><span class="muted">The sim leaves parked traffic with its power off, so it sits dark. While this app is open, parked aircraft near you get their nav and logo lights on. One that starts to move carries on with its own lights.</span></div>
+    <div><h2>Lights on parked aircraft</h2><span class="muted">The sim leaves parked traffic with its power off, so it sits dark. From dusk to dawn, while this app is open, the parked aircraft nearest you (within 1.5 km; 10 of them, or 5 or 20 on the Frame rate tab) get their nav, logo and cabin lights on, and about 1 in 15 has its beacon on, as if getting ready to go. One that starts to move carries on with its own lights.</span></div>
     <div class="row">${A.parked ? `<span class="gdot on"></span><span class="grow" role="status">${esc(A.status || "On")}</span><button class="btn" data-lx="parked-off" ${dis}>Turn off</button>`
       : `<span class="grow muted">Off.</span><button class="btn ok" data-lx="parked-on" ${dis}>Turn on</button>`}</div>`;
 }
@@ -720,6 +722,16 @@ function lfxSky() {
   return lfxHead("Sky", "Other aircraft, far away, at night.") + `<div class="body">` + (lfxErr ? `<div class="warnline" role="alert">${esc(lfxErr)}</div>` : "") +
     (p && p.ready ? lfxPack("sky", "Distant aircraft over the UK", "The strobes, beacons and navigation lights of aircraft far off: cruising, around the big airports and circling in Heathrow's holding stacks. They're always kilometres away and never land.")
       : `<span class="muted">Coming in the next version of the app.</span>`) + `</div>`;
+}
+function lfxFps() { // switch things off for frame rate without uninstalling them (fps.go)
+  const F = FPSV || {items: []}, P = F.parked || {}, dis = lfxWork ? "disabled" : "";
+  const rows = F.items.filter((x) => x.state !== "none").map((x) => `<div class="row" style="gap:24px"><div class="grow" style="max-width:74ch"><h2>${esc(x.title)}</h2><span class="muted">${esc(x.cost)}</span></div><span class="grow"></span>
+    <div class="seg" role="radiogroup" aria-label="${esc(x.title)}"><button data-lx="fps-on-${esc(x.id)}" class="${x.state === "on" ? "on" : ""}" aria-pressed="${x.state === "on"}" ${dis}>On</button><button data-lx="fps-off-${esc(x.id)}" class="${x.state === "off" ? "on" : ""}" aria-pressed="${x.state === "off"}" ${dis}>Off</button></div></div>`).join("");
+  const parked = `<div class="row" style="gap:24px"><div class="grow" style="max-width:74ch"><h2>Lights on parked aircraft</h2><span class="muted">Each one is a whole extra aircraft in the scene, so this costs the most per item. Fewer is faster. Changes straight away.</span></div><span class="grow"></span>
+    <div class="seg" role="radiogroup" aria-label="Parked aircraft lit"><button data-lx="fps-parked-0" class="${!P.on ? "on" : ""}" aria-pressed="${!P.on}" ${dis}>Off</button>${(P.choices || [5, 10, 20]).map((n) => `<button data-lx="fps-parked-${n}" class="${P.on && +P.max === n ? "on" : ""}" aria-pressed="${!!P.on && +P.max === n}" ${dis}>${n} nearest</button>`).join("")}</div></div>`;
+  return lfxHead("Frame rate", "Switch things off to get frames back, without uninstalling them.") + `<div class="body">` + (lfxErr ? `<div class="warnline" role="alert">${esc(lfxErr)}</div>` : "") +
+    `<span class="muted">${F.simOpen ? "The sim is open: close it to switch the add-ons below on or off. They change from the next time it starts." : "The add-ons below change from the next time the sim starts."} Things that aren't installed aren't listed.</span>` +
+    ((((WLD.ai || {}).found || []).length) ? parked : "") + (rows || `<span class="muted">Nothing from LightingFX is installed yet.</span>`) + `</div>`;
 }
 let lfxT = {};
 function lfxSend(part) { // at most one save every 150 ms while a slider moves
@@ -738,9 +750,19 @@ $("lightv").addEventListener("click", async (ev) => {
   const b = ev.target.closest("[data-lx]"); if (!b) return;
   const i = b.dataset.lx.indexOf("-"), a = i < 0 ? b.dataset.lx : b.dataset.lx.slice(0, i), id = i < 0 ? "" : b.dataset.lx.slice(i + 1);
   const build = {aircraft: "lighting/build", traffic: "world/build", signals: "pack/install#signals", airport: "pack/install#airport", sky: "pack/install#sky", emergency: "pack/install#emergency", ai: "ai/install"}, gone = {ai: "ai/remove", aircraft: "lighting/remove", traffic: "world/remove", signals: "pack/remove#signals", airport: "pack/remove#airport", sky: "pack/remove#sky", emergency: "pack/remove#emergency"};
-  if (a === "open") { lfxOpen = id; renderLighting(true); }
+  if (a === "tab") { lfxTab = id; lfxErr = ""; renderLighting(true); }
+  else if (a === "open") { lfxOpen = id; renderLighting(true); }
   else if (a === "install") lfxDo([build[id]]);
   else if (a === "apply") lfxDo(["aircraft", "traffic"].filter((k) => lfxWaits[k]()).map((k) => build[k]));
+  else if (a === "fps") {
+    const j = id.indexOf("-"), what = id.slice(0, j), arg = id.slice(j + 1);
+    lfxWork = "1"; lfxErr = ""; renderLighting(true);
+    const go = (u, b) => api(u, b).catch(() => ({ok: false, error: "That didn't work. Is the app still running?"}));
+    let r;
+    if (what === "parked") { r = +arg ? await go("/api/ai/parkedmax", {n: +arg}) : {ok: true}; if (r.ok) r = await go("/api/ai/parked", {on: +arg > 0}); }
+    else r = await go("/api/fps/switch", {id: arg, on: what === "on"});
+    lfxErr = r.ok ? "" : r.error; lfxWork = ""; await lfxLoad(true);
+  }
   else if (a === "parked") { lfxWork = "1"; renderLighting(true); const r = await api("/api/ai/parked", {on: id === "on"}).catch(() => ({ok: false, error: "That didn't work. Is the app still running?"})); lfxErr = r.ok ? "" : r.error; lfxWork = ""; await lfxLoad(true); }
   else if (a === "remove") shDialog("Uninstall " + {aircraft: "the aircraft lights", traffic: "the car lights", signals: "the traffic lights", airport: "the airport lights", sky: "the distant aircraft", emergency: "the emergency vehicles", ai: "the brighter AI traffic lights"}[id] + "?", `<span class="muted">${id === "sky" ? "They're gone after a sim restart." : "The sim goes back to its own lights after a restart."} ${["aircraft", "traffic"].includes(id) ? "Your settings are kept." : ""}</span>`, [CANCEL, {text: "Uninstall", cls: "ok", main: true, go: async () => { const [u, pid] = gone[id].split("#"), r = await api("/api/" + u, pid ? {id: pid} : {}); if (!r.ok) return r.error; lfxBuilt = false; await lfxLoad(true); }}]);
   else if (a === "reset1" || (a === "reset" && id === "aircraft")) {
@@ -881,10 +903,10 @@ function renderWelcome() {
 
 let fxSel = ""; // the group open on the right ("" = overview)
 const GIDLE = {"RAIN / WET RUNWAY": "Needs rain", "ENGINES": "Engines off", "LANDING": "At touchdown", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Needs humid air",
-  "SNOW": "Needs snow", "WINTER": "Needs frost or snow", "LIGHTS IN WEATHER (AeroFX)": "Rain, snow, fog, cloud"};
+  "SNOW": "Needs snow", "WINTER": "Needs frost or snow", "LIGHTS IN WEATHER (AeroFX)": "Needs cloud or fog"};
 const GNOTE = {"RAIN / WET RUNWAY": "Spray from the wheels and engines, rain on the wings and run-off, reverser spray.", "ENGINES": "Intake condensation and ground vortex, exhaust steam, heat haze, start-up puff.",
   "LANDING": "Touchdown tyre smoke and splash, brake heat.", "AIRFLOW: VORTICES AND VAPOUR (humid air)": "Wing vapour, wingtip and flap vortices, pylon vapour, in humid air.",
-  "SNOW": "Snow kicked up by the engines, wheels and reversers.", "WINTER": "Snow and frost lying on the wings, and GSX de-icing fluid.", "LIGHTS IN WEATHER (AeroFX)": "Landing and strobe lights in rain, snow, fog and cloud."};
+  "SNOW": "Snow kicked up by the engines, wheels and reversers.", "WINTER": "Snow and frost lying on the wings, and GSX de-icing fluid.", "LIGHTS IN WEATHER (AeroFX)": "Landing, taxi, strobe and beacon lights lighting up the air, only in cloud or fog."};
 function groupStatus(g) { return g.off ? "Off" : g.strength === 0 || S.master.strength === 0 ? "At 0%" : g.playing ? `${g.playing} playing` : (S.sim.fresh ? GIDLE[g.name] || "Ready" : "Waiting for the sim"); }
 // names people can read: "flap_vortex_2_ribs" -> "Flap vortex 2 ribs"
 const ENAME = {intake_swirl: "Ground vortex", heat_haze_asobo: "Heat haze (the sim's own)", engine_start_puff: "Start-up puff", reverse_dust_dry: "Dry reverser dust", apu_steam: "APU steam", wing_water_nacelle: "Wing water by the engine"};
@@ -907,7 +929,7 @@ function renderFx() {
   // with no flight running it's simply "ready", whatever was flown last
   $("fxName").textContent = !sim.fresh ? "Ready for your next flight" : !s.title ? "Waiting for your aircraft" : lost ? s.title : bits[0];
   $("fxNow").textContent = !sim.fresh ? "The sim isn't running" : air ? `${Math.round(sim.agl).toLocaleString("en-GB")} ft up, ${Math.round(sim.gs)} knots` : sim.gs > 2 ? `${Math.round(sim.gs)} knots${sim.reverser > 5 ? ", reversers out" : " on the ground"}` : "On the ground";
-  $("fxCond").textContent = !sim.fresh ? "" : `${sim.raining ? "It's raining" : sim.wet ? "Runway is wet" : "Runway is dry"}, air is ${sim.humid ? "humid" : "dry"}`;
+  $("fxCond").textContent = !sim.fresh ? "" : `${sim.raining ? "It's raining" : sim.wet ? "Runway is wet" : "Runway is dry"}, air is ${sim.humid ? "humid" : "dry"}${sim.cloud ? ", in cloud" : sim.fog ? ", in fog" : ""}`;
   $("hSel").classList.toggle("hidden", !s.title || !sim.fresh);
   if (s.title) {
     // the app guesses the profile from the aircraft's title; picking another one saves it for this title
@@ -946,7 +968,7 @@ function overviewHTML() {
 const lostHTML = () => `<div class="col" style="max-width:62ch"><h2>There's no profile for this aircraft</h2><span>Effects are off, because each one has to be placed on the right part of the aircraft. If it's one you have a profile for, choose it at the top. If not, make a new one.</span><div class="row"><button class="btn ok" data-act="newprofile">New profile for this aircraft</button></div></div>`;
 function groupHTML(g) {
   const s = S, k = GKEY[g.name], efx = effects.filter((e) => e.group === g.name && !e.marker), st = (e) => !e.on ? "Off" : (s.states[e.section] || e.state) === "playing" ? "Playing" : "Ready";
-  const test = k === "rain" ? `<div class="field">Try it: runway${tSeg("runway", RUNWAY)}</div>` : k === "vortex" || k === "engines" ? `<div class="field">Try it: humid air${tSeg("humid", HUMID)}</div>` : "";
+  const test = k === "rain" ? `<div class="field">Try it: runway${tSeg("runway", RUNWAY)}</div>` : k === "vortex" || k === "engines" ? `<div class="field">Try it: humid air${tSeg("humid", HUMID)}</div>` : k === "beam" ? `<div class="field">Try it: cloud or fog${tSeg("humid", HUMID)}</div>` : "";
   const line = (f) => {
     const on = f.es.filter((e) => e.on).length, sts = f.es.map(st), now = sts.includes("Playing") ? "Playing" : on ? "Ready" : "Off";
     return `<label><input type="checkbox" data-act="efx-on" data-sec="${esc(f.es.map((e) => e.section).join(" "))}" ${on ? "checked" : ""}><span class="grow">${esc(f.name)}${f.es.length > 1 && on && on < f.es.length ? ` <span class="s">(${on} of ${f.es.length})</span>` : ""}</span><span class="s ${now === "Playing" ? "play" : ""}">${now}</span></label>`;

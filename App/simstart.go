@@ -328,6 +328,7 @@ func (a *App) watchSim(w *simClosing) {
 		w.refreshed = true
 		a.mu.Lock()
 		refreshPacks(a.cfg.Community)
+		cleanLFXLeftovers(a.cfg.Community) // LightingFX test builds that are finished with
 		a.mu.Unlock()
 	}
 	if pending {
