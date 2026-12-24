@@ -97,7 +97,11 @@ func (b *logBook) since(n int) []LogEntry {
 
 // ---- watching the sim through the module's status file (rewritten every second while the sim draws frames) ----
 
-const quietAfter = 6 * time.Second
+// quietAfter: how long without a new status before the sim counts as silent. The module (v17) rewrites it every second
+// while the app asks (its window is open), otherwise every 10 s, so the app allows for that (statusSlow).
+var quietAfter = 6 * time.Second
+
+const statusQuick, statusSlow = 6 * time.Second, 25 * time.Second
 
 type simWatch struct {
 	seen      bool // a status has been read since the app started

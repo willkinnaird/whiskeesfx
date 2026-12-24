@@ -102,38 +102,39 @@ type Tests struct {
 }
 
 type App struct {
-	mu          sync.Mutex
-	lightReport *LightingReport // last LightingFX builds (this session)
-	worldReport *WorldReport
-	cfg         Config
-	tests       Tests
-	source      *Ini
-	sourceMod   time.Time
-	profiles    []*Profile
-	profMod     string
-	active      *Profile
-	title       string
-	status      SimStatus
-	statusMod   time.Time
-	lastHash    [20]byte
-	lastLive    time.Time
-	paused      bool   // the live file was changed outside the app: don't overwrite until resumed
-	message     string // last problem, shown in the UI
-	notes       map[string][2]string
-	lastSeen    time.Time // last UI request
-	views       []EffectView
-	wing        map[string]string // wing snow / de-icing settings (global keys), refreshed with the views
-	watch       simWatch
-	sentAt      time.Time // when the live settings were last written
-	lastMsg     string    // last problem put in the log
-	slowAt      time.Time
-	startsWin   bool
-	pkgMod      string
-	pkgFx       string
-	suite       map[string][]SuitePkg // AudioFX / LightingFX packages found in Community
-	workOK      bool
-	commOK      bool
-	viewsOK     bool
+	lastAsk, askSince time.Time // asking the module for a live status.txt (askForStatus)
+	mu                sync.Mutex
+	lightReport       *LightingReport // last LightingFX builds (this session)
+	worldReport       *WorldReport
+	cfg               Config
+	tests             Tests
+	source            *Ini
+	sourceMod         time.Time
+	profiles          []*Profile
+	profMod           string
+	active            *Profile
+	title             string
+	status            SimStatus
+	statusMod         time.Time
+	lastHash          [20]byte
+	lastLive          time.Time
+	paused            bool   // the live file was changed outside the app: don't overwrite until resumed
+	message           string // last problem, shown in the UI
+	notes             map[string][2]string
+	lastSeen          time.Time // last UI request
+	views             []EffectView
+	wing              map[string]string // wing snow / de-icing settings (global keys), refreshed with the views
+	watch             simWatch
+	sentAt            time.Time // when the live settings were last written
+	lastMsg           string    // last problem put in the log
+	slowAt            time.Time
+	startsWin         bool
+	pkgMod            string
+	pkgFx             string
+	suite             map[string][]SuitePkg // AudioFX / LightingFX packages found in Community
+	workOK            bool
+	commOK            bool
+	viewsOK           bool
 }
 
 var app = &App{tests: Tests{Humid: -1, Runway: "auto"}}
@@ -313,6 +314,29 @@ func (a *App) sourcePath() string {
 func (a *App) livePath() string   { return filepath.Join(a.cfg.WorkDir, "visualfx.ini") }
 func (a *App) statusPath() string { return filepath.Join(a.cfg.WorkDir, "status.txt") }
 
+// askForStatus: while this window is open the module (v17) keeps status.txt up to the second, for the Log page, live
+// effect states and freeze warnings; in the tray it writes every 10 s, which is plenty for picking the profile and
+// costs the sim less. Asking is changing status_wanted.txt (each change counts for 15 s; the tick is every 2 s).
+func (a *App) askForStatus() {
+	now := time.Now()
+	if !windowOpen() {
+		if now.Sub(a.lastAsk) > 20*time.Second {
+			a.askSince, quietAfter = time.Time{}, statusSlow
+		}
+		return
+	}
+	if a.cfg.WorkDir != "" && os.WriteFile(filepath.Join(a.cfg.WorkDir, "status_wanted.txt"), []byte(now.Format(time.RFC3339Nano)), 0644) == nil {
+		if a.askSince.IsZero() {
+			a.askSince = now
+		}
+		a.lastAsk = now
+	}
+	// quick again only once a status written since we started asking has come in (the last one may be 10 s old)
+	if !a.askSince.IsZero() && a.statusMod.After(a.askSince) {
+		quietAfter = statusQuick
+	}
+}
+
 // ---- the regular check (every 2 s; cheap: file times only, reads only what changed) -----------------
 
 func (a *App) tick() {
@@ -335,9 +359,11 @@ func (a *App) tick() {
 		a.profMod = sig
 		changed = true
 	}
+	a.askForStatus()
 	if fi, err := os.Stat(a.statusPath()); err == nil && !fi.ModTime().Equal(a.statusMod) {
 		a.statusMod = fi.ModTime()
 		a.status = readStatus(a.statusPath())
+		a.status.Fresh = a.status.Age < quietAfter.Seconds()
 		a.viewsOK = false
 		if a.status.Title != "" && a.status.Title != a.title {
 			a.title = a.status.Title
@@ -347,7 +373,7 @@ func (a *App) tick() {
 		a.watch.heardFromSim(a.status, a.statusMod, time.Now())
 	} else if err == nil {
 		a.status.Age = time.Since(fi.ModTime()).Seconds()
-		fresh := a.status.Age < 5
+		fresh := a.status.Age < quietAfter.Seconds()
 		if fresh != a.status.Fresh {
 			a.viewsOK = false
 		}

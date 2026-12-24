@@ -1,8 +1,11 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Balanced and Light ask for fewer particles from every effect that's playing, and nothing else changes.
@@ -27,5 +30,27 @@ func TestEffectDetail(t *testing.T) {
 	}
 	if v, _ := f.Get("preset.mist", "param:gm_rate"); v != "100" {
 		t.Error("the preset itself changed")
+	}
+}
+
+// The module is asked for a live status only while the window is open; the app waits longer for one while it isn't.
+func TestAskForStatus(t *testing.T) {
+	a := &App{}
+	a.cfg.WorkDir = t.TempDir()
+	defer func() { quietAfter = statusQuick }()
+	a.askForStatus() // sys_other: the window always counts as open
+	b, err := os.ReadFile(filepath.Join(a.cfg.WorkDir, "status_wanted.txt"))
+	if err != nil || len(b) == 0 {
+		t.Fatal("didn't ask", err)
+	}
+	quietAfter = statusSlow
+	a.askForStatus()
+	if quietAfter != statusSlow {
+		t.Error("went quick before a fresh status came in")
+	}
+	a.statusMod = time.Now().Add(time.Second)
+	a.askForStatus()
+	if quietAfter != statusQuick {
+		t.Error("didn't go quick after a fresh status")
 	}
 }
