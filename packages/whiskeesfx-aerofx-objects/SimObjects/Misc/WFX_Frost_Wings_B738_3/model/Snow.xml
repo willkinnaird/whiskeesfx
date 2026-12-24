@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModelInfo version="1.1" guid="{842E6210-54DF-56A2-ACA9-56C9296F2701}">
 	<LODS>
-		<LOD minSize="25" ModelFile="WFX_Frost_Wings_B738_3.gltf"/>
+		<LOD minSize="50" ModelFile="WFX_Frost_Wings_B738_3.gltf"/>
 		<LOD minSize="0" ModelFile="WFX_Frost_Wings_B738_3_far.gltf"/>
 	</LODS>
 </ModelInfo>

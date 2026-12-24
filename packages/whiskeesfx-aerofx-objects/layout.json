@@ -3,1962 +3,1962 @@
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_1/model/model.cfg",
       "size": 27,
-      "date": 134404609350000000
+      "date": 134425909890000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_1/model/snow.xml",
       "size": 271,
-      "date": 134407845510000003
+      "date": 134425909890000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_1/model/wfx_deiced_wings_a319_1.bin",
-      "size": 3364698,
-      "date": 134407676700262164
+      "size": 215484,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_1/model/wfx_deiced_wings_a319_1.gltf",
-      "size": 3261,
-      "date": 134407676700262164
+      "size": 3213,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_1/model/wfx_deiced_wings_a319_1_far.bin",
-      "size": 2407650,
-      "date": 134407845510262164
+      "size": 96558,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_1/model/wfx_deiced_wings_a319_1_far.gltf",
-      "size": 2832,
-      "date": 134407845510262164
+      "size": 2784,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_1/sim.cfg",
       "size": 293,
-      "date": 134404609350000000
+      "date": 134425909890000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_2/model/model.cfg",
       "size": 27,
-      "date": 134404609360000000
+      "date": 134425909890000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_2/model/snow.xml",
       "size": 271,
-      "date": 134407845520000003
+      "date": 134425909890000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_2/model/wfx_deiced_wings_a319_2.bin",
-      "size": 1784286,
-      "date": 134407676700262164
+      "size": 121134,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_2/model/wfx_deiced_wings_a319_2.gltf",
-      "size": 3222,
-      "date": 134407676700262164
+      "size": 3170,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_2/model/wfx_deiced_wings_a319_2_far.bin",
-      "size": 1223376,
-      "date": 134407845520262164
+      "size": 54288,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_2/model/wfx_deiced_wings_a319_2_far.gltf",
-      "size": 2793,
-      "date": 134407845520262164
+      "size": 2743,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_2/sim.cfg",
       "size": 293,
-      "date": 134404609360000000
+      "date": 134425909890000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_3/model/model.cfg",
       "size": 27,
-      "date": 134404609380000000
+      "date": 134425909890000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_3/model/snow.xml",
       "size": 271,
-      "date": 134407845540000003
+      "date": 134425909890000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_3/model/wfx_deiced_wings_a319_3.bin",
-      "size": 1040094,
-      "date": 134407676710262164
+      "size": 76392,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_3/model/wfx_deiced_wings_a319_3.gltf",
-      "size": 3252,
-      "date": 134407676710262164
+      "size": 3149,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_3/model/wfx_deiced_wings_a319_3_far.bin",
-      "size": 737358,
-      "date": 134407845530262164
+      "size": 38598,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_3/model/wfx_deiced_wings_a319_3_far.gltf",
-      "size": 2822,
-      "date": 134407845530262164
+      "size": 2743,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_3/sim.cfg",
       "size": 293,
-      "date": 134404609380000000
+      "date": 134425909890000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_4/model/model.cfg",
       "size": 27,
-      "date": 134404609400000000
+      "date": 134425909890000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_4/model/snow.xml",
       "size": 271,
-      "date": 134407845550000003
+      "date": 134425909890000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_4/model/wfx_deiced_wings_a319_4.bin",
-      "size": 1068870,
-      "date": 134407676720262164
+      "size": 55674,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_4/model/wfx_deiced_wings_a319_4.gltf",
-      "size": 3243,
-      "date": 134407676720262164
+      "size": 3223,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_4/model/wfx_deiced_wings_a319_4_far.bin",
-      "size": 792672,
-      "date": 134407845550262164
+      "size": 23592,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_4/model/wfx_deiced_wings_a319_4_far.gltf",
-      "size": 2816,
-      "date": 134407845550262164
+      "size": 2793,
+      "date": 134425909890262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a319_4/sim.cfg",
       "size": 293,
-      "date": 134404609400000000
+      "date": 134425909890000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_1/model/model.cfg",
       "size": 27,
-      "date": 134404609420000000
+      "date": 134425909910000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_1/model/snow.xml",
       "size": 271,
-      "date": 134407845560000003
+      "date": 134425909910000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_1/model/wfx_deiced_wings_a321_1.bin",
-      "size": 3251520,
-      "date": 134407676730262164
+      "size": 211320,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_1/model/wfx_deiced_wings_a321_1.gltf",
-      "size": 3261,
-      "date": 134407676730262164
+      "size": 3213,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_1/model/wfx_deiced_wings_a321_1_far.bin",
-      "size": 2302500,
-      "date": 134407845560262164
+      "size": 93468,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_1/model/wfx_deiced_wings_a321_1_far.gltf",
-      "size": 2832,
-      "date": 134407845560262164
+      "size": 2784,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_1/sim.cfg",
       "size": 293,
-      "date": 134404609420000000
+      "date": 134425909910000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_2/model/model.cfg",
       "size": 27,
-      "date": 134404609440000000
+      "date": 134425909910000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_2/model/snow.xml",
       "size": 271,
-      "date": 134407845570000003
+      "date": 134425909910000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_2/model/wfx_deiced_wings_a321_2.bin",
-      "size": 1746702,
-      "date": 134407676740262164
+      "size": 118218,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_2/model/wfx_deiced_wings_a321_2.gltf",
-      "size": 3226,
-      "date": 134407676740262164
+      "size": 3172,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_2/model/wfx_deiced_wings_a321_2_far.bin",
-      "size": 1196082,
-      "date": 134407845570262164
+      "size": 53010,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_2/model/wfx_deiced_wings_a321_2_far.gltf",
-      "size": 2797,
-      "date": 134407845570262164
+      "size": 2747,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_2/sim.cfg",
       "size": 293,
-      "date": 134404609440000000
+      "date": 134425909910000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_3/model/model.cfg",
       "size": 27,
-      "date": 134404609460000000
+      "date": 134425909910000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_3/model/snow.xml",
       "size": 271,
-      "date": 134407845590000003
+      "date": 134425909910000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_3/model/wfx_deiced_wings_a321_3.bin",
-      "size": 1046676,
-      "date": 134407676750262164
+      "size": 76704,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_3/model/wfx_deiced_wings_a321_3.gltf",
-      "size": 3254,
-      "date": 134407676750262164
+      "size": 3147,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_3/model/wfx_deiced_wings_a321_3_far.bin",
-      "size": 739806,
-      "date": 134407845590262164
+      "size": 39114,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_3/model/wfx_deiced_wings_a321_3_far.gltf",
-      "size": 2824,
-      "date": 134407845590262164
+      "size": 2743,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_3/sim.cfg",
       "size": 293,
-      "date": 134404609460000000
+      "date": 134425909910000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_4/model/model.cfg",
       "size": 27,
-      "date": 134404609480000000
+      "date": 134425909910000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_4/model/snow.xml",
       "size": 271,
-      "date": 134407845600000003
+      "date": 134425909910000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_4/model/wfx_deiced_wings_a321_4.bin",
-      "size": 1074486,
-      "date": 134407676760262164
+      "size": 56502,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_4/model/wfx_deiced_wings_a321_4.gltf",
-      "size": 3247,
-      "date": 134407676760262164
+      "size": 3223,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_4/model/wfx_deiced_wings_a321_4_far.bin",
-      "size": 794220,
-      "date": 134407845600262164
+      "size": 23772,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_4/model/wfx_deiced_wings_a321_4_far.gltf",
-      "size": 2818,
-      "date": 134407845600262164
+      "size": 2795,
+      "date": 134425909910262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a321_4/sim.cfg",
       "size": 293,
-      "date": 134404609480000000
+      "date": 134425909910000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_1/model/model.cfg",
       "size": 27,
-      "date": 134409564320000000
+      "date": 134425909950000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_1/model/snow.xml",
       "size": 271,
-      "date": 134409564320000003
+      "date": 134425909950000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_1/model/wfx_deiced_wings_a350_1.bin",
-      "size": 1055070,
-      "date": 134409564320262164
+      "size": 96384,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_1/model/wfx_deiced_wings_a350_1.gltf",
-      "size": 3250,
-      "date": 134409564320262164
+      "size": 3144,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_1/model/wfx_deiced_wings_a350_1_far.bin",
-      "size": 677136,
-      "date": 134409564320262164
+      "size": 32550,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_1/model/wfx_deiced_wings_a350_1_far.gltf",
-      "size": 2818,
-      "date": 134409564320262164
+      "size": 2711,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_1/sim.cfg",
       "size": 293,
-      "date": 134409564320000000
+      "date": 134425909950000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_2/model/model.cfg",
       "size": 27,
-      "date": 134409564330000000
+      "date": 134425909950000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_2/model/snow.xml",
       "size": 271,
-      "date": 134409564330000003
+      "date": 134425909950000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_2/model/wfx_deiced_wings_a350_2.bin",
-      "size": 1703196,
-      "date": 134409564320262164
+      "size": 135306,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_2/model/wfx_deiced_wings_a350_2.gltf",
-      "size": 2810,
-      "date": 134409564320262164
+      "size": 2736,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_2/model/wfx_deiced_wings_a350_2_far.bin",
-      "size": 1116780,
-      "date": 134409564330262164
+      "size": 36666,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_2/model/wfx_deiced_wings_a350_2_far.gltf",
-      "size": 2379,
-      "date": 134409564330262164
+      "size": 2304,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_2/sim.cfg",
       "size": 293,
-      "date": 134409564330000000
+      "date": 134425909950000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_3/model/model.cfg",
       "size": 27,
-      "date": 134409564330000000
+      "date": 134425909950000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_3/model/snow.xml",
       "size": 271,
-      "date": 134409564330000003
+      "date": 134425909950000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_3/model/wfx_deiced_wings_a350_3.bin",
-      "size": 1308702,
-      "date": 134409564330262164
+      "size": 115572,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_3/model/wfx_deiced_wings_a350_3.gltf",
-      "size": 3253,
-      "date": 134409564330262164
+      "size": 3175,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_3/model/wfx_deiced_wings_a350_3_far.bin",
-      "size": 879108,
-      "date": 134409564330262164
+      "size": 42042,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_3/model/wfx_deiced_wings_a350_3_far.gltf",
-      "size": 2824,
-      "date": 134409564330262164
+      "size": 2742,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_3/sim.cfg",
       "size": 293,
-      "date": 134409564330000000
+      "date": 134425909950000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_4/model/model.cfg",
       "size": 27,
-      "date": 134409564330000000
+      "date": 134425909950000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_4/model/snow.xml",
       "size": 271,
-      "date": 134409564330000003
+      "date": 134425909950000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_4/model/wfx_deiced_wings_a350_4.bin",
-      "size": 3652116,
-      "date": 134409564330262164
+      "size": 291810,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_4/model/wfx_deiced_wings_a350_4.gltf",
-      "size": 3256,
-      "date": 134409564330262164
+      "size": 3238,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_4/model/wfx_deiced_wings_a350_4_far.bin",
-      "size": 2522916,
-      "date": 134409564330262164
+      "size": 98598,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_4/model/wfx_deiced_wings_a350_4_far.gltf",
-      "size": 2829,
-      "date": 134409564330262164
+      "size": 2811,
+      "date": 134425909950262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_a350_4/sim.cfg",
       "size": 293,
-      "date": 134409564330000000
+      "date": 134425909950000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_1/model/model.cfg",
       "size": 27,
-      "date": 134418160240000000
+      "date": 134425909960000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_1/model/snow.xml",
       "size": 271,
-      "date": 134418160240000003
+      "date": 134425909960000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_1/model/wfx_deiced_wings_b37m_1.bin",
-      "size": 1746588,
-      "date": 134418160240262164
+      "size": 99342,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_1/model/wfx_deiced_wings_b37m_1.gltf",
-      "size": 3226,
-      "date": 134418160240262164
+      "size": 3155,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_1/model/wfx_deiced_wings_b37m_1_far.bin",
-      "size": 1267506,
-      "date": 134418160240262164
+      "size": 40122,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_1/model/wfx_deiced_wings_b37m_1_far.gltf",
-      "size": 2797,
-      "date": 134418160240262164
+      "size": 2744,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_1/sim.cfg",
       "size": 293,
-      "date": 134418160240000000
+      "date": 134425909960000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_2/model/model.cfg",
       "size": 27,
-      "date": 134418160240000000
+      "date": 134425909960000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_2/model/snow.xml",
       "size": 271,
-      "date": 134418160240000003
+      "date": 134425909960000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_2/model/wfx_deiced_wings_b37m_2.bin",
-      "size": 1628766,
-      "date": 134418160240262164
+      "size": 96240,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_2/model/wfx_deiced_wings_b37m_2.gltf",
-      "size": 3232,
-      "date": 134418160240262164
+      "size": 3148,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_2/model/wfx_deiced_wings_b37m_2_far.bin",
-      "size": 1168782,
-      "date": 134418160240262164
+      "size": 39690,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_2/model/wfx_deiced_wings_b37m_2_far.gltf",
-      "size": 2799,
-      "date": 134418160240262164
+      "size": 2719,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_2/sim.cfg",
       "size": 293,
-      "date": 134418160240000000
+      "date": 134425909960000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_3/model/model.cfg",
       "size": 27,
-      "date": 134418160250000000
+      "date": 134425909960000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_3/model/snow.xml",
       "size": 271,
-      "date": 134418160250000003
+      "date": 134425909960000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_3/model/wfx_deiced_wings_b37m_3.bin",
-      "size": 1176672,
-      "date": 134418160250262164
+      "size": 94572,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_3/model/wfx_deiced_wings_b37m_3.gltf",
-      "size": 3257,
-      "date": 134418160250262164
+      "size": 3156,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_3/model/wfx_deiced_wings_b37m_3_far.bin",
-      "size": 823572,
-      "date": 134418160250262164
+      "size": 50496,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_3/model/wfx_deiced_wings_b37m_3_far.gltf",
-      "size": 2822,
-      "date": 134418160250262164
+      "size": 2753,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_3/sim.cfg",
       "size": 293,
-      "date": 134418160250000000
+      "date": 134425909960000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_4/model/model.cfg",
       "size": 27,
-      "date": 134418160250000000
+      "date": 134425909960000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_4/model/snow.xml",
       "size": 271,
-      "date": 134418160250000003
+      "date": 134425909960000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_4/model/wfx_deiced_wings_b37m_4.bin",
-      "size": 1131282,
-      "date": 134418160250262164
+      "size": 69126,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_4/model/wfx_deiced_wings_b37m_4.gltf",
-      "size": 3258,
-      "date": 134418160250262164
+      "size": 3185,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_4/model/wfx_deiced_wings_b37m_4_far.bin",
-      "size": 776124,
-      "date": 134418160250262164
+      "size": 27192,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_4/model/wfx_deiced_wings_b37m_4_far.gltf",
-      "size": 2828,
-      "date": 134418160250262164
+      "size": 2779,
+      "date": 134425909960262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b37m_4/sim.cfg",
       "size": 293,
-      "date": 134418160250000000
+      "date": 134425909960000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_1/model/model.cfg",
       "size": 27,
-      "date": 134418159970000000
+      "date": 134425909980000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_1/model/snow.xml",
       "size": 271,
-      "date": 134418159970000003
+      "date": 134425909980000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_1/model/wfx_deiced_wings_b738_1.bin",
-      "size": 2172180,
-      "date": 134418159970262164
+      "size": 147870,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_1/model/wfx_deiced_wings_b738_1.gltf",
-      "size": 3225,
-      "date": 134418159970262164
+      "size": 3156,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_1/model/wfx_deiced_wings_b738_1_far.bin",
-      "size": 1439064,
-      "date": 134418159970262164
+      "size": 65754,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_1/model/wfx_deiced_wings_b738_1_far.gltf",
-      "size": 2797,
-      "date": 134418159970262164
+      "size": 2749,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_1/sim.cfg",
       "size": 293,
-      "date": 134418159970000000
+      "date": 134425909980000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_2/model/model.cfg",
       "size": 27,
-      "date": 134418159970000000
+      "date": 134425909980000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_2/model/snow.xml",
       "size": 271,
-      "date": 134418159970000003
+      "date": 134425909980000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_2/model/wfx_deiced_wings_b738_2.bin",
-      "size": 1914522,
-      "date": 134418159970262164
+      "size": 118356,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_2/model/wfx_deiced_wings_b738_2.gltf",
-      "size": 3224,
-      "date": 134418159970262164
+      "size": 3199,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_2/model/wfx_deiced_wings_b738_2_far.bin",
-      "size": 1343118,
-      "date": 134418159970262164
+      "size": 51156,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_2/model/wfx_deiced_wings_b738_2_far.gltf",
-      "size": 2795,
-      "date": 134418159970262164
+      "size": 2773,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_2/sim.cfg",
       "size": 293,
-      "date": 134418159970000000
+      "date": 134425909980000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_3/model/model.cfg",
       "size": 27,
-      "date": 134418159980000000
+      "date": 134425909980000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_3/model/snow.xml",
       "size": 271,
-      "date": 134418159980000003
+      "date": 134425909980000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_3/model/wfx_deiced_wings_b738_3.bin",
-      "size": 1277904,
-      "date": 134418159970262164
+      "size": 97086,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_3/model/wfx_deiced_wings_b738_3.gltf",
-      "size": 3255,
-      "date": 134418159970262164
+      "size": 3173,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_3/model/wfx_deiced_wings_b738_3_far.bin",
-      "size": 914172,
-      "date": 134418159980262164
+      "size": 50736,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_3/model/wfx_deiced_wings_b738_3_far.gltf",
-      "size": 2826,
-      "date": 134418159980262164
+      "size": 2747,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_3/sim.cfg",
       "size": 293,
-      "date": 134418159980000000
+      "date": 134425909980000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_4/model/model.cfg",
       "size": 27,
-      "date": 134418159980000000
+      "date": 134425909980000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_4/model/snow.xml",
       "size": 271,
-      "date": 134418159980000003
+      "date": 134425909980000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_4/model/wfx_deiced_wings_b738_4.bin",
-      "size": 1252734,
-      "date": 134418159980262164
+      "size": 84516,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_4/model/wfx_deiced_wings_b738_4.gltf",
-      "size": 3249,
-      "date": 134418159980262164
+      "size": 3203,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_4/model/wfx_deiced_wings_b738_4_far.bin",
-      "size": 914430,
-      "date": 134418159980262164
+      "size": 41010,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_4/model/wfx_deiced_wings_b738_4_far.gltf",
-      "size": 2822,
-      "date": 134418159980262164
+      "size": 2773,
+      "date": 134425909980262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b738_4/sim.cfg",
       "size": 293,
-      "date": 134418159980000000
+      "date": 134425909980000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_1/model/model.cfg",
       "size": 27,
-      "date": 134409564120000000
+      "date": 134425910030000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_1/model/snow.xml",
       "size": 271,
-      "date": 134409564120000003
+      "date": 134425910030000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_1/model/wfx_deiced_wings_b777_1.bin",
-      "size": 962844,
-      "date": 134409564120262164
+      "size": 84438,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_1/model/wfx_deiced_wings_b777_1.gltf",
-      "size": 3244,
-      "date": 134409564120262164
+      "size": 3171,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_1/model/wfx_deiced_wings_b777_1_far.bin",
-      "size": 631548,
-      "date": 134409564120262164
+      "size": 29946,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_1/model/wfx_deiced_wings_b777_1_far.gltf",
-      "size": 2815,
-      "date": 134409564120262164
+      "size": 2740,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_1/sim.cfg",
       "size": 293,
-      "date": 134409564120000000
+      "date": 134425910030000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_2/model/model.cfg",
       "size": 27,
-      "date": 134409564120000000
+      "date": 134425910030000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_2/model/snow.xml",
       "size": 271,
-      "date": 134409564120000003
+      "date": 134425910030000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_2/model/wfx_deiced_wings_b777_2.bin",
-      "size": 1699920,
-      "date": 134409564120262164
+      "size": 134736,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_2/model/wfx_deiced_wings_b777_2.gltf",
-      "size": 2810,
-      "date": 134409564120262164
+      "size": 2732,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_2/model/wfx_deiced_wings_b777_2_far.bin",
-      "size": 1113726,
-      "date": 134409564120262164
+      "size": 35826,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_2/model/wfx_deiced_wings_b777_2_far.gltf",
-      "size": 2379,
-      "date": 134409564120262164
+      "size": 2298,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_2/sim.cfg",
       "size": 293,
-      "date": 134409564120000000
+      "date": 134425910030000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_3/model/model.cfg",
       "size": 27,
-      "date": 134409564120000000
+      "date": 134425910030000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_3/model/snow.xml",
       "size": 271,
-      "date": 134409564120000003
+      "date": 134425910030000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_3/model/wfx_deiced_wings_b777_3.bin",
-      "size": 1325526,
-      "date": 134409564120262164
+      "size": 114228,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_3/model/wfx_deiced_wings_b777_3.gltf",
-      "size": 3249,
-      "date": 134409564120262164
+      "size": 3173,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_3/model/wfx_deiced_wings_b777_3_far.bin",
-      "size": 909492,
-      "date": 134409564120262164
+      "size": 42570,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_3/model/wfx_deiced_wings_b777_3_far.gltf",
-      "size": 2818,
-      "date": 134409564120262164
+      "size": 2740,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_3/sim.cfg",
       "size": 293,
-      "date": 134409564120000000
+      "date": 134425910030000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_4/model/model.cfg",
       "size": 27,
-      "date": 134409564130000000
+      "date": 134425910030000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_4/model/snow.xml",
       "size": 271,
-      "date": 134409564130000003
+      "date": 134425910030000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_4/model/wfx_deiced_wings_b777_4.bin",
-      "size": 3835578,
-      "date": 134409564130262164
+      "size": 297714,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_4/model/wfx_deiced_wings_b777_4.gltf",
-      "size": 3259,
-      "date": 134409564130262164
+      "size": 3212,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_4/model/wfx_deiced_wings_b777_4_far.bin",
-      "size": 2692878,
-      "date": 134409564130262164
+      "size": 102978,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_4/model/wfx_deiced_wings_b777_4_far.gltf",
-      "size": 2830,
-      "date": 134409564130262164
+      "size": 2807,
+      "date": 134425910030262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_b777_4/sim.cfg",
       "size": 293,
-      "date": 134409564130000000
+      "date": 134425910030000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_1/model/model.cfg",
       "size": 27,
-      "date": 134423692730000000
+      "date": 134425910060000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_1/model/snow.xml",
       "size": 271,
-      "date": 134423692730000003
+      "date": 134425910060000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_1/model/wfx_deiced_wings_l101_1.bin",
-      "size": 670974,
-      "date": 134423692730262164
+      "size": 61470,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_1/model/wfx_deiced_wings_l101_1.gltf",
-      "size": 3214,
-      "date": 134423692730262164
+      "size": 3171,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_1/model/wfx_deiced_wings_l101_1_far.bin",
-      "size": 440004,
-      "date": 134423692730262164
+      "size": 23010,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_1/model/wfx_deiced_wings_l101_1_far.gltf",
-      "size": 2782,
-      "date": 134423692730262164
+      "size": 2741,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_1/sim.cfg",
       "size": 293,
-      "date": 134423692730000000
+      "date": 134425910060000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_2/model/model.cfg",
       "size": 27,
-      "date": 134423692730000000
+      "date": 134425910060000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_2/model/snow.xml",
       "size": 271,
-      "date": 134423692730000003
+      "date": 134425910060000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_2/model/wfx_deiced_wings_l101_2.bin",
-      "size": 1309956,
-      "date": 134423692730262164
+      "size": 104442,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_2/model/wfx_deiced_wings_l101_2.gltf",
-      "size": 3228,
-      "date": 134423692730262164
+      "size": 3169,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_2/model/wfx_deiced_wings_l101_2_far.bin",
-      "size": 851964,
-      "date": 134423692730262164
+      "size": 28572,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_2/model/wfx_deiced_wings_l101_2_far.gltf",
-      "size": 2796,
-      "date": 134423692730262164
+      "size": 2737,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_2/sim.cfg",
       "size": 293,
-      "date": 134423692730000000
+      "date": 134425910060000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_3/model/model.cfg",
       "size": 27,
-      "date": 134423692730000000
+      "date": 134425910060000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_3/model/snow.xml",
       "size": 271,
-      "date": 134423692730000003
+      "date": 134425910060000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_3/model/wfx_deiced_wings_l101_3.bin",
-      "size": 968592,
-      "date": 134423692730262164
+      "size": 90066,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_3/model/wfx_deiced_wings_l101_3.gltf",
-      "size": 3253,
-      "date": 134423692730262164
+      "size": 3174,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_3/model/wfx_deiced_wings_l101_3_far.bin",
-      "size": 651894,
-      "date": 134423692730262164
+      "size": 35664,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_3/model/wfx_deiced_wings_l101_3_far.gltf",
-      "size": 2824,
-      "date": 134423692730262164
+      "size": 2743,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_3/sim.cfg",
       "size": 293,
-      "date": 134423692730000000
+      "date": 134425910060000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_4/model/model.cfg",
       "size": 27,
-      "date": 134423692740000000
+      "date": 134425910060000000
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_4/model/snow.xml",
       "size": 271,
-      "date": 134423692740000003
+      "date": 134425910060000003
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_4/model/wfx_deiced_wings_l101_4.bin",
-      "size": 1942638,
-      "date": 134423692740262164
+      "size": 161202,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_4/model/wfx_deiced_wings_l101_4.gltf",
-      "size": 3256,
-      "date": 134423692740262164
+      "size": 3234,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_4/model/wfx_deiced_wings_l101_4_far.bin",
-      "size": 1313454,
-      "date": 134423692740262164
+      "size": 53310,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_4/model/wfx_deiced_wings_l101_4_far.gltf",
-      "size": 2825,
-      "date": 134423692740262164
+      "size": 2807,
+      "date": 134425910060262164
     },
     {
       "path": "simobjects/misc/wfx_deiced_wings_l101_4/sim.cfg",
       "size": 293,
-      "date": 134423692740000000
+      "date": 134425910060000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_1/model/model.cfg",
       "size": 27,
-      "date": 134407650890000000
+      "date": 134425910080000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_1/model/snow.xml",
       "size": 269,
-      "date": 134407845400000003
+      "date": 134425910080000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_1/model/wfx_frost_wings_a319_1.bin",
-      "size": 9401208,
-      "date": 134407735540262164
+      "size": 259260,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_1/model/wfx_frost_wings_a319_1.gltf",
-      "size": 2814,
-      "date": 134407735540262164
+      "size": 2736,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_1/model/wfx_frost_wings_a319_1_far.bin",
-      "size": 2403498,
-      "date": 134407845400262164
+      "size": 55770,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_1/model/wfx_frost_wings_a319_1_far.gltf",
-      "size": 2376,
-      "date": 134407845400262164
+      "size": 2307,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_1/sim.cfg",
       "size": 292,
-      "date": 134407650890000000
+      "date": 134425910080000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_2/model/model.cfg",
       "size": 27,
-      "date": 134407650910000000
+      "date": 134425910080000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_2/model/snow.xml",
       "size": 269,
-      "date": 134407845420000003
+      "date": 134425910080000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_2/model/wfx_frost_wings_a319_2.bin",
-      "size": 5096556,
-      "date": 134407735550262164
+      "size": 137748,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_2/model/wfx_frost_wings_a319_2.gltf",
-      "size": 2810,
-      "date": 134407735550262164
+      "size": 2727,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_2/model/wfx_frost_wings_a319_2_far.bin",
-      "size": 1296888,
-      "date": 134407845410262164
+      "size": 30816,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_2/model/wfx_frost_wings_a319_2_far.gltf",
-      "size": 2344,
-      "date": 134407845410262164
+      "size": 2294,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_2/sim.cfg",
       "size": 292,
-      "date": 134407650910000000
+      "date": 134425910080000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_3/model/model.cfg",
       "size": 27,
-      "date": 134407650940000000
+      "date": 134425910080000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_3/model/snow.xml",
       "size": 269,
-      "date": 134407845430000003
+      "date": 134425910080000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_3/model/wfx_frost_wings_a319_3.bin",
-      "size": 3328524,
-      "date": 134407735560262164
+      "size": 97302,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_3/model/wfx_frost_wings_a319_3.gltf",
-      "size": 2804,
-      "date": 134407735560262164
+      "size": 2701,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_3/model/wfx_frost_wings_a319_3_far.bin",
-      "size": 915258,
-      "date": 134407845420262164
+      "size": 19098,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_3/model/wfx_frost_wings_a319_3_far.gltf",
-      "size": 2373,
-      "date": 134407845420262164
+      "size": 2272,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_3/sim.cfg",
       "size": 292,
-      "date": 134407650940000000
+      "date": 134425910080000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_4/model/model.cfg",
       "size": 27,
-      "date": 134407650950000000
+      "date": 134425910080000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_4/model/snow.xml",
       "size": 269,
-      "date": 134407845440000003
+      "date": 134425910080000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_4/model/wfx_frost_wings_a319_4.bin",
-      "size": 3096540,
-      "date": 134407735570262164
+      "size": 89694,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_4/model/wfx_frost_wings_a319_4.gltf",
-      "size": 2802,
-      "date": 134407735570262164
+      "size": 2777,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_4/model/wfx_frost_wings_a319_4_far.bin",
-      "size": 873084,
-      "date": 134407845440262164
+      "size": 22320,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_4/model/wfx_frost_wings_a319_4_far.gltf",
-      "size": 2371,
-      "date": 134407845440262164
+      "size": 2350,
+      "date": 134425910080262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a319_4/sim.cfg",
       "size": 292,
-      "date": 134407650950000000
+      "date": 134425910080000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_1/model/model.cfg",
       "size": 27,
-      "date": 134407650970000000
+      "date": 134425910100000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_1/model/snow.xml",
       "size": 269,
-      "date": 134407845450000003
+      "date": 134425910100000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_1/model/wfx_frost_wings_a321_1.bin",
-      "size": 8940792,
-      "date": 134407735590262164
+      "size": 253002,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_1/model/wfx_frost_wings_a321_1.gltf",
-      "size": 2816,
-      "date": 134407735590262164
+      "size": 2762,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_1/model/wfx_frost_wings_a321_1_far.bin",
-      "size": 2295108,
-      "date": 134407845450262164
+      "size": 53388,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_1/model/wfx_frost_wings_a321_1_far.gltf",
-      "size": 2378,
-      "date": 134407845450262164
+      "size": 2305,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_1/sim.cfg",
       "size": 292,
-      "date": 134407650970000000
+      "date": 134425910100000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_2/model/model.cfg",
       "size": 27,
-      "date": 134407650990000000
+      "date": 134425910100000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_2/model/snow.xml",
       "size": 269,
-      "date": 134407845470000003
+      "date": 134425910100000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_2/model/wfx_frost_wings_a321_2.bin",
-      "size": 4919868,
-      "date": 134407735600262164
+      "size": 136044,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_2/model/wfx_frost_wings_a321_2.gltf",
-      "size": 2809,
-      "date": 134407735600262164
+      "size": 2726,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_2/model/wfx_frost_wings_a321_2_far.bin",
-      "size": 1253712,
-      "date": 134407845470262164
+      "size": 29454,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_2/model/wfx_frost_wings_a321_2_far.gltf",
-      "size": 2346,
-      "date": 134407845470262164
+      "size": 2292,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_2/sim.cfg",
       "size": 292,
-      "date": 134407650990000000
+      "date": 134425910100000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_3/model/model.cfg",
       "size": 27,
-      "date": 134407651010000000
+      "date": 134425910100000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_3/model/snow.xml",
       "size": 269,
-      "date": 134407845480000003
+      "date": 134425910100000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_3/model/wfx_frost_wings_a321_3.bin",
-      "size": 3325878,
-      "date": 134407735640262164
+      "size": 99240,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_3/model/wfx_frost_wings_a321_3.gltf",
-      "size": 2802,
-      "date": 134407735640262164
+      "size": 2721,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_3/model/wfx_frost_wings_a321_3_far.bin",
-      "size": 915576,
-      "date": 134407845480262164
+      "size": 19098,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_3/model/wfx_frost_wings_a321_3_far.gltf",
-      "size": 2369,
-      "date": 134407845480262164
+      "size": 2292,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_3/sim.cfg",
       "size": 292,
-      "date": 134407651010000000
+      "date": 134425910100000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_4/model/model.cfg",
       "size": 27,
-      "date": 134407651030000000
+      "date": 134425910100000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_4/model/snow.xml",
       "size": 269,
-      "date": 134407845490000003
+      "date": 134425910100000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_4/model/wfx_frost_wings_a321_4.bin",
-      "size": 3107196,
-      "date": 134407735650262164
+      "size": 91740,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_4/model/wfx_frost_wings_a321_4.gltf",
-      "size": 2800,
-      "date": 134407735650262164
+      "size": 2780,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_4/model/wfx_frost_wings_a321_4_far.bin",
-      "size": 874620,
-      "date": 134407845490262164
+      "size": 22200,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_4/model/wfx_frost_wings_a321_4_far.gltf",
-      "size": 2367,
-      "date": 134407845490262164
+      "size": 2350,
+      "date": 134425910100262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a321_4/sim.cfg",
       "size": 292,
-      "date": 134407651030000000
+      "date": 134425910100000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_1/model/model.cfg",
       "size": 27,
-      "date": 134409564370000000
+      "date": 134425910130000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_1/model/snow.xml",
       "size": 269,
-      "date": 134409564370000003
+      "date": 134425910130000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_1/model/wfx_frost_wings_a350_1.bin",
-      "size": 3818976,
-      "date": 134409564370262164
+      "size": 84666,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_1/model/wfx_frost_wings_a350_1.gltf",
-      "size": 2795,
-      "date": 134409564370262164
+      "size": 2724,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_1/model/wfx_frost_wings_a350_1_far.bin",
-      "size": 704580,
-      "date": 134409564370262164
+      "size": 27780,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_1/model/wfx_frost_wings_a350_1_far.gltf",
-      "size": 2362,
-      "date": 134409564370262164
+      "size": 2264,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_1/sim.cfg",
       "size": 292,
-      "date": 134409564370000000
+      "date": 134425910130000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_2/model/model.cfg",
       "size": 27,
-      "date": 134409564370000000
+      "date": 134425910130000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_2/model/snow.xml",
       "size": 269,
-      "date": 134409564370000003
+      "date": 134425910130000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_2/model/wfx_frost_wings_a350_2.bin",
-      "size": 6262572,
-      "date": 134409564370262164
+      "size": 132924,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_2/model/wfx_frost_wings_a350_2.gltf",
-      "size": 2810,
-      "date": 134409564370262164
+      "size": 2702,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_2/model/wfx_frost_wings_a350_2_far.bin",
-      "size": 1122486,
-      "date": 134409564370262164
+      "size": 36480,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_2/model/wfx_frost_wings_a350_2_far.gltf",
-      "size": 2370,
-      "date": 134409564370262164
+      "size": 2269,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_2/sim.cfg",
       "size": 292,
-      "date": 134409564370000000
+      "date": 134425910130000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_3/model/model.cfg",
       "size": 27,
-      "date": 134409564380000000
+      "date": 134425910130000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_3/model/snow.xml",
       "size": 269,
-      "date": 134409564380000003
+      "date": 134425910130000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_3/model/wfx_frost_wings_a350_3.bin",
-      "size": 5025444,
-      "date": 134409564380262164
+      "size": 106446,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_3/model/wfx_frost_wings_a350_3.gltf",
-      "size": 2805,
-      "date": 134409564380262164
+      "size": 2724,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_3/model/wfx_frost_wings_a350_3_far.bin",
-      "size": 886704,
-      "date": 134409564380262164
+      "size": 28470,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_3/model/wfx_frost_wings_a350_3_far.gltf",
-      "size": 2365,
-      "date": 134409564380262164
+      "size": 2294,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_3/sim.cfg",
       "size": 292,
-      "date": 134409564380000000
+      "date": 134425910130000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_4/model/model.cfg",
       "size": 27,
-      "date": 134409564380000000
+      "date": 134425910130000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_4/model/snow.xml",
       "size": 269,
-      "date": 134409564380000003
+      "date": 134425910130000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_4/model/wfx_frost_wings_a350_4.bin",
-      "size": 15195816,
-      "date": 134409564380262164
+      "size": 312840,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_4/model/wfx_frost_wings_a350_4.gltf",
-      "size": 2819,
-      "date": 134409564380262164
+      "size": 2790,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_4/model/wfx_frost_wings_a350_4_far.bin",
-      "size": 2691642,
-      "date": 134409564380262164
+      "size": 88146,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_4/model/wfx_frost_wings_a350_4_far.gltf",
-      "size": 2379,
-      "date": 134409564380262164
+      "size": 2361,
+      "date": 134425910130262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_a350_4/sim.cfg",
       "size": 292,
-      "date": 134409564380000000
+      "date": 134425910130000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_1/model/model.cfg",
       "size": 27,
-      "date": 134418160310000000
+      "date": 134425910150000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_1/model/snow.xml",
       "size": 269,
-      "date": 134418160310000003
+      "date": 134425910150000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_1/model/wfx_frost_wings_b37m_1.bin",
-      "size": 5780268,
-      "date": 134418160310262164
+      "size": 181680,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_1/model/wfx_frost_wings_b37m_1.gltf",
-      "size": 2811,
-      "date": 134418160310262164
+      "size": 2733,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_1/model/wfx_frost_wings_b37m_1_far.bin",
-      "size": 1446498,
-      "date": 134418160310262164
+      "size": 34620,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_1/model/wfx_frost_wings_b37m_1_far.gltf",
-      "size": 2348,
-      "date": 134418160310262164
+      "size": 2273,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_1/sim.cfg",
       "size": 292,
-      "date": 134418160310000000
+      "date": 134425910150000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_2/model/model.cfg",
       "size": 27,
-      "date": 134418160310000000
+      "date": 134425910150000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_2/model/snow.xml",
       "size": 269,
-      "date": 134418160310000003
+      "date": 134425910150000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_2/model/wfx_frost_wings_b37m_2.bin",
-      "size": 5137908,
-      "date": 134418160310262164
+      "size": 159504,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_2/model/wfx_frost_wings_b37m_2.gltf",
-      "size": 2812,
-      "date": 134418160310262164
+      "size": 2758,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_2/model/wfx_frost_wings_b37m_2_far.bin",
-      "size": 1271190,
-      "date": 134418160310262164
+      "size": 26124,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_2/model/wfx_frost_wings_b37m_2_far.gltf",
-      "size": 2348,
-      "date": 134418160310262164
+      "size": 2296,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_2/sim.cfg",
       "size": 292,
-      "date": 134418160310000000
+      "date": 134425910150000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_3/model/model.cfg",
       "size": 27,
-      "date": 134418160320000000
+      "date": 134425910150000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_3/model/snow.xml",
       "size": 269,
-      "date": 134418160320000003
+      "date": 134425910150000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_3/model/wfx_frost_wings_b37m_3.bin",
-      "size": 3409524,
-      "date": 134418160320262164
+      "size": 117792,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_3/model/wfx_frost_wings_b37m_3.gltf",
-      "size": 2812,
-      "date": 134418160320262164
+      "size": 2734,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_3/model/wfx_frost_wings_b37m_3_far.bin",
-      "size": 942906,
-      "date": 134418160320262164
+      "size": 21234,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_3/model/wfx_frost_wings_b37m_3_far.gltf",
-      "size": 2379,
-      "date": 134418160320262164
+      "size": 2302,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_3/sim.cfg",
       "size": 292,
-      "date": 134418160320000000
+      "date": 134425910150000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_4/model/model.cfg",
       "size": 27,
-      "date": 134418160320000000
+      "date": 134425910150000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_4/model/snow.xml",
       "size": 269,
-      "date": 134418160320000003
+      "date": 134425910150000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_4/model/wfx_frost_wings_b37m_4.bin",
-      "size": 3035250,
-      "date": 134418160320262164
+      "size": 101628,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_4/model/wfx_frost_wings_b37m_4.gltf",
-      "size": 2804,
-      "date": 134418160320262164
+      "size": 2759,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_4/model/wfx_frost_wings_b37m_4_far.bin",
-      "size": 863778,
-      "date": 134418160320262164
+      "size": 22626,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_4/model/wfx_frost_wings_b37m_4_far.gltf",
-      "size": 2371,
-      "date": 134418160320262164
+      "size": 2328,
+      "date": 134425910150262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b37m_4/sim.cfg",
       "size": 292,
-      "date": 134418160320000000
+      "date": 134425910150000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_1/model/model.cfg",
       "size": 27,
-      "date": 134418160040000000
+      "date": 134425910170000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_1/model/snow.xml",
       "size": 269,
-      "date": 134418160040000003
+      "date": 134425910170000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_1/model/wfx_frost_wings_b738_1.bin",
-      "size": 6070980,
-      "date": 134418160040262164
+      "size": 176586,
+      "date": 134425910160262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_1/model/wfx_frost_wings_b738_1.gltf",
-      "size": 2816,
-      "date": 134418160040262164
+      "size": 2730,
+      "date": 134425910160262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_1/model/wfx_frost_wings_b738_1_far.bin",
-      "size": 1516110,
-      "date": 134418160040262164
+      "size": 32832,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_1/model/wfx_frost_wings_b738_1_far.gltf",
-      "size": 2352,
-      "date": 134418160040262164
+      "size": 2295,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_1/sim.cfg",
       "size": 292,
-      "date": 134418160040000000
+      "date": 134425910170000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_2/model/model.cfg",
       "size": 27,
-      "date": 134418160050000000
+      "date": 134425910170000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_2/model/snow.xml",
       "size": 269,
-      "date": 134418160050000003
+      "date": 134425910170000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_2/model/wfx_frost_wings_b738_2.bin",
-      "size": 5459676,
-      "date": 134418160050262164
+      "size": 159912,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_2/model/wfx_frost_wings_b738_2.gltf",
-      "size": 2815,
-      "date": 134418160050262164
+      "size": 2727,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_2/model/wfx_frost_wings_b738_2_far.bin",
-      "size": 1364076,
-      "date": 134418160050262164
+      "size": 28584,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_2/model/wfx_frost_wings_b738_2_far.gltf",
-      "size": 2350,
-      "date": 134418160050262164
+      "size": 2292,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_2/sim.cfg",
       "size": 292,
-      "date": 134418160050000000
+      "date": 134425910170000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_3/model/model.cfg",
       "size": 27,
-      "date": 134418160050000000
+      "date": 134425910170000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_3/model/snow.xml",
       "size": 269,
-      "date": 134418160050000003
+      "date": 134425910170000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_3/model/wfx_frost_wings_b738_3.bin",
-      "size": 4037448,
-      "date": 134418160050262164
+      "size": 119616,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_3/model/wfx_frost_wings_b738_3.gltf",
-      "size": 2806,
-      "date": 134418160050262164
+      "size": 2728,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_3/model/wfx_frost_wings_b738_3_far.bin",
-      "size": 1019514,
-      "date": 134418160050262164
+      "size": 23286,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_3/model/wfx_frost_wings_b738_3_far.gltf",
-      "size": 2374,
-      "date": 134418160050262164
+      "size": 2296,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_3/sim.cfg",
       "size": 292,
-      "date": 134418160050000000
+      "date": 134425910170000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_4/model/model.cfg",
       "size": 27,
-      "date": 134418160050000000
+      "date": 134425910170000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_4/model/snow.xml",
       "size": 269,
-      "date": 134418160050000003
+      "date": 134425910170000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_4/model/wfx_frost_wings_b738_4.bin",
-      "size": 3444552,
-      "date": 134418160050262164
+      "size": 108270,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_4/model/wfx_frost_wings_b738_4.gltf",
-      "size": 2802,
-      "date": 134418160050262164
+      "size": 2778,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_4/model/wfx_frost_wings_b738_4_far.bin",
-      "size": 969612,
-      "date": 134418160050262164
+      "size": 23682,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_4/model/wfx_frost_wings_b738_4_far.gltf",
-      "size": 2369,
-      "date": 134418160050262164
+      "size": 2348,
+      "date": 134425910170262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b738_4/sim.cfg",
       "size": 292,
-      "date": 134418160050000000
+      "date": 134425910170000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_1/model/model.cfg",
       "size": 27,
-      "date": 134409564170000000
+      "date": 134425910200000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_1/model/snow.xml",
       "size": 269,
-      "date": 134409564170000003
+      "date": 134425910200000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_1/model/wfx_frost_wings_b777_1.bin",
-      "size": 3506628,
-      "date": 134409564170262164
+      "size": 76854,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_1/model/wfx_frost_wings_b777_1.gltf",
-      "size": 2803,
-      "date": 134409564170262164
+      "size": 2749,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_1/model/wfx_frost_wings_b777_1_far.bin",
-      "size": 649962,
-      "date": 134409564170262164
+      "size": 26922,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_1/model/wfx_frost_wings_b777_1_far.gltf",
-      "size": 2370,
-      "date": 134409564170262164
+      "size": 2292,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_1/sim.cfg",
       "size": 292,
-      "date": 134409564170000000
+      "date": 134425910200000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_2/model/model.cfg",
       "size": 27,
-      "date": 134409564180000000
+      "date": 134425910200000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_2/model/snow.xml",
       "size": 269,
-      "date": 134409564180000003
+      "date": 134425910200000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_2/model/wfx_frost_wings_b777_2.bin",
-      "size": 6323688,
-      "date": 134409564170262164
+      "size": 131832,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_2/model/wfx_frost_wings_b777_2.gltf",
-      "size": 2808,
-      "date": 134409564170262164
+      "size": 2726,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_2/model/wfx_frost_wings_b777_2_far.bin",
-      "size": 1124682,
-      "date": 134409564180262164
+      "size": 36528,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_2/model/wfx_frost_wings_b777_2_far.gltf",
-      "size": 2366,
-      "date": 134409564180262164
+      "size": 2293,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_2/sim.cfg",
       "size": 292,
-      "date": 134409564180000000
+      "date": 134425910200000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_3/model/model.cfg",
       "size": 27,
-      "date": 134409564180000000
+      "date": 134425910200000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_3/model/snow.xml",
       "size": 269,
-      "date": 134409564180000003
+      "date": 134425910200000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_3/model/wfx_frost_wings_b777_3.bin",
-      "size": 5156148,
-      "date": 134409564180262164
+      "size": 109176,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_3/model/wfx_frost_wings_b777_3.gltf",
-      "size": 2813,
-      "date": 134409564180262164
+      "size": 2726,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_3/model/wfx_frost_wings_b777_3_far.bin",
-      "size": 919794,
-      "date": 134409564180262164
+      "size": 28920,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_3/model/wfx_frost_wings_b777_3_far.gltf",
-      "size": 2373,
-      "date": 134409564180262164
+      "size": 2294,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_3/sim.cfg",
       "size": 292,
-      "date": 134409564180000000
+      "date": 134425910200000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_4/model/model.cfg",
       "size": 27,
-      "date": 134409564190000000
+      "date": 134425910200000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_4/model/snow.xml",
       "size": 269,
-      "date": 134409564190000003
+      "date": 134425910200000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_4/model/wfx_frost_wings_b777_4.bin",
-      "size": 16217148,
-      "date": 134409564180262164
+      "size": 324090,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_4/model/wfx_frost_wings_b777_4.gltf",
-      "size": 2821,
-      "date": 134409564180262164
+      "size": 2784,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_4/model/wfx_frost_wings_b777_4_far.bin",
-      "size": 2871066,
-      "date": 134409564190262164
+      "size": 93582,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_4/model/wfx_frost_wings_b777_4_far.gltf",
-      "size": 2379,
-      "date": 134409564190262164
+      "size": 2355,
+      "date": 134425910200262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_b777_4/sim.cfg",
       "size": 292,
-      "date": 134409564190000000
+      "date": 134425910200000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_1/model/model.cfg",
       "size": 27,
-      "date": 134423692780000000
+      "date": 134425910220000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_1/model/snow.xml",
       "size": 269,
-      "date": 134423692780000003
+      "date": 134425910220000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_1/model/wfx_frost_wings_l101_1.bin",
-      "size": 2206770,
-      "date": 134423692780262164
+      "size": 74772,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_1/model/wfx_frost_wings_l101_1.gltf",
-      "size": 2802,
-      "date": 134423692780262164
+      "size": 2721,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_1/model/wfx_frost_wings_l101_1_far.bin",
-      "size": 445698,
-      "date": 134423692780262164
+      "size": 18000,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_1/model/wfx_frost_wings_l101_1_far.gltf",
-      "size": 2339,
-      "date": 134423692780262164
+      "size": 2290,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_1/sim.cfg",
       "size": 292,
-      "date": 134423692780000000
+      "date": 134425910220000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_2/model/model.cfg",
       "size": 27,
-      "date": 134423692790000000
+      "date": 134425910220000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_2/model/snow.xml",
       "size": 269,
-      "date": 134423692790000003
+      "date": 134425910220000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_2/model/wfx_frost_wings_l101_2.bin",
-      "size": 4864812,
-      "date": 134423692790262164
+      "size": 146334,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_2/model/wfx_frost_wings_l101_2.gltf",
-      "size": 2812,
-      "date": 134423692790262164
+      "size": 2726,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_2/model/wfx_frost_wings_l101_2_far.bin",
-      "size": 865920,
-      "date": 134423692790262164
+      "size": 28572,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_2/model/wfx_frost_wings_l101_2_far.gltf",
-      "size": 2345,
-      "date": 134423692790262164
+      "size": 2294,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_2/sim.cfg",
       "size": 292,
-      "date": 134423692790000000
+      "date": 134425910220000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_3/model/model.cfg",
       "size": 27,
-      "date": 134423692790000000
+      "date": 134425910220000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_3/model/snow.xml",
       "size": 269,
-      "date": 134423692790000003
+      "date": 134425910220000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_3/model/wfx_frost_wings_l101_3.bin",
-      "size": 3834540,
-      "date": 134423692790262164
+      "size": 115506,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_3/model/wfx_frost_wings_l101_3.gltf",
-      "size": 2807,
-      "date": 134423692790262164
+      "size": 2756,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_3/model/wfx_frost_wings_l101_3_far.bin",
-      "size": 673524,
-      "date": 134423692790262164
+      "size": 21798,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_3/model/wfx_frost_wings_l101_3_far.gltf",
-      "size": 2374,
-      "date": 134423692790262164
+      "size": 2296,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_3/sim.cfg",
       "size": 292,
-      "date": 134423692790000000
+      "date": 134425910220000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_4/model/model.cfg",
       "size": 27,
-      "date": 134423692790000000
+      "date": 134425910220000000
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_4/model/snow.xml",
       "size": 269,
-      "date": 134423692790000003
+      "date": 134425910220000003
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_4/model/wfx_frost_wings_l101_4.bin",
-      "size": 8069292,
-      "date": 134423692790262164
+      "size": 237600,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_4/model/wfx_frost_wings_l101_4.gltf",
-      "size": 2816,
-      "date": 134423692790262164
+      "size": 2792,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_4/model/wfx_frost_wings_l101_4_far.bin",
-      "size": 1443582,
-      "date": 134423692790262164
+      "size": 49842,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_4/model/wfx_frost_wings_l101_4_far.gltf",
-      "size": 2376,
-      "date": 134423692790262164
+      "size": 2361,
+      "date": 134425910220262164
     },
     {
       "path": "simobjects/misc/wfx_frost_wings_l101_4/sim.cfg",
       "size": 292,
-      "date": 134423692790000000
+      "date": 134425910220000000
     },
     {
       "path": "simobjects/misc/wfx_snow_wings_a319_1/model/model.cfg",

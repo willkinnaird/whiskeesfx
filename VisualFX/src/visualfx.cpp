@@ -6,6 +6,9 @@
 // effect to spawn, where on the aircraft, and under which conditions.
 // Status (what it sees, what's playing, recent events) goes to \work\status.txt.
 //
+// v17 (24 Dec 2026, frame rate): status.txt is rewritten every second only while the app asks for it (it keeps
+// changing \work\status_wanted.txt, e.g. writing the time into it; each change counts for 15 s), otherwise every
+// 10 s; lights.ini is read every 2 s (was every half second).
 // v15 (15 Dec 2026): an effect the sim drops straight after starting (as it does while a flight loads) waits 2 s before
 // the next try instead of restarting every frame; no new effects for 5 s after the aircraft changes; at most 8 new
 // effects a frame; status.txt counts starts and refusals (for the app's Debug page).
@@ -737,7 +740,7 @@ static void readSim(double dt) {
 }
 
 // ------------------------------------------------------------------ live light dimmers (LightingFX, v14)
-// \work\lights.ini is written by the app's Lighting page (re-read every half second when it changes):
+// \work\lights.ini is written by the app's Lighting page (read every 2 s, applied when it changes):
 //   aircraft = fenix        act only when the aircraft title contains this text (empty = any aircraft)
 //   dimmer.25 = 0.50        scale for LIGHT POTENTIOMETER:25 while the aircraft has that light on (0..1)
 //   show = 1                list every potentiometer above 0 in status.txt (flick a switch to see its number)
@@ -928,9 +931,9 @@ static const char* anchorName(Anchor a) {
 static void writeStatus() {
 	static char buf[98304];
 	int n = snprintf(buf, sizeof(buf),
-		"WhiskeesFX VisualFX status (rewritten every second)\n"
+		"WhiskeesFX VisualFX status (every second while the app asks for it, otherwise every 10 s)\n"
 		"frames=%lu  time=%.1fs  enabled=%.0f\n"
-		"module v16  effect starts=%lu  refused=%lu\n"
+		"module v17  effect starts=%lu  refused=%lu\n"
 		"wet=%d  runway water=%.0f%%  spray strength=%.0f%%  sim says wet=%d (surface condition %.0f)  raining=%d (precip %d, rate %.1f)  surface type %d (hard=%d)\n"
 		"humid=%d  (in cloud=%d, visibility %.0f m, humid_force %.0f)  cloud=%d fog=%d  (fog below %.0f m, fog_force %.0f)\n"
 		"on ground=%d  agl=%.1f ft  gs=%.1f kt  ias=%.1f kt  touchdown=%d  engines=%d\n"
@@ -995,6 +998,22 @@ static void writeStatus() {
 
 // ------------------------------------------------------------------ module callbacks
 static double iniTimer = 0, fileTimer = 0;
+// v17: the app asks for a live status.txt by changing \work\status_wanted.txt (any content; the time is handy).
+// Each change keeps the 1 s refresh going for STATUS_WANT_S; with no asks it's rewritten every STATUS_IDLE_S.
+static const double STATUS_WANT_S = 15.0, STATUS_IDLE_S = 10.0;
+static double statusWantedFor = 0;
+static char lastStatusWant[64] = "";
+static bool statusWantedChanged() {
+	FILE* f = fopen("\\work\\status_wanted.txt", "rb");
+	if (!f) return false;
+	char b[64];
+	unsigned long n = fread(b, 1, sizeof(b) - 1, f);
+	fclose(f);
+	b[n] = 0;
+	if (streq(b, lastStatusWant)) return false;
+	scopy(lastStatusWant, b, sizeof(lastStatusWant));
+	return true;
+}
 // ------------------------------------------------------------------ snow on the wings: our own object, moved every frame
 // MSFS has no way for another package to attach a part to someone else's aircraft, so this spawns our own static
 // object (title "WhiskeesFX Snow Wings A319" / "... A321", collisions off) and copies the aircraft's position and
@@ -1368,14 +1387,22 @@ extern "C" MSFS_CALLBACK void module_late_update(float dTime) {
 	if (titleTimer <= 0) { titleTimer = 5.0; readTitle(); }
 	if (iniTimer <= 0) { iniTimer = 2.0; loadIni(); }
 	fileTimer -= dt;
-	if (fileTimer <= 0) { fileTimer = 1.0; writeStatus(); }
+	statusWantedFor -= dt;
+	if (fileTimer <= 0) { fileTimer = statusWantedFor > 0 ? 1.0 : STATUS_IDLE_S; writeStatus(); }
 
 	readSim(dt);
 
 	// Live light dimmers run even when the effects are switched off (they're LightingFX, not VisualFX).
 	static double lightsTimer = 0;
 	lightsTimer -= dt;
-	if (lightsTimer <= 0) { lightsTimer = 0.5; loadLights(); }
+	if (lightsTimer <= 0) {
+		lightsTimer = 2.0;   // v17: was every 0.5 s
+		loadLights();
+		if (statusWantedChanged()) {   // the app is showing live status: refresh now, then every second
+			if (statusWantedFor <= 0) fileTimer = 0;
+			statusWantedFor = STATUS_WANT_S;
+		}
+	}
 	driveDimmers(dt);
 
 	// Definitions may have been reordered/removed: free rows that now hold a different effect.

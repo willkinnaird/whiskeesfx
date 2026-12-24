@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "AeroFX-F
 from make_snow import upper_triangles, WING_KEYS, WING_SKIP
 from wingpose import posed_triangles   # 3 Dec: full-detail wing posed with its flex bones, as the sim shows it
 from make_snow_patches import surface_patches, write_gltf   # smooth streaky patches (29 Nov)
+from light_films import coarse, area, scaled, CELL, CELL_RUNS, FLECKS_PER_AIRCRAFT, FLECK_SIZE   # 24 Dec
 
 ATTACH_WINGS = (0.0, 0.625, -3.903)
 # 3 Dec: the sim bends the Fenix wing with its flex bones (L:A320_Wing_Flex_L/R, default 25 % of the animation); the
@@ -85,7 +86,7 @@ def band(T, b):
 # 3 Dec (performance): objects with fine detail get a second, far-view model. The sim draws the full one only while the
 # band fills more than LOD_MIN_SIZE % of the screen; further away the details (frost glitter flecks, fluid runs) are
 # far too small to see anyway, so dropping them changes nothing you can see and saves most of the triangles.
-LOD_MIN_SIZE = 25
+LOD_MIN_SIZE = 50   # 24 Dec: was 25 - the near model only when the band is big on screen
 
 def write_object(out, name, title, parts, far=None):
     d = os.path.join(out, "PackageSources", "SimObjects", "Misc", name)
@@ -135,6 +136,8 @@ def obj(src, stab, out, t):
                     w_base=0.044, w_hump=0.004, t_base=0.044, t_hump=0.003)
     white = surfaces(src, stab, t, w_coverage=0.05, t_coverage=0.04, w_seed=91, t_seed=93, w_k=0.4, t_k=0.3,
                      w_base=0.046, w_hump=0.010, t_base=0.046, t_hump=0.008, w_lumps=0.005, t_lumps=0.004)
+    # 24 Dec (frame rate): the films on a coarse grid, a few thousand triangles instead of ~200,000 (light_films.py)
+    fa = area(film); film, runs = coarse(film, scaled(CELL, fa)), coarse(runs, scaled(CELL_RUNS, fa))
     for b in range(NBANDS):
         names.append(write_object(out, f"WFX_Deiced_Wings_{t}_{b+1}", f"WhiskeesFX Deiced Wings {t} {b+1}",
                                   [(band(film, b), FILM, 0.08, "WFX_FluidFilm"), (band(runs, b), RUNS, 0.05, "WFX_FluidRuns"),
@@ -147,7 +150,9 @@ def obj(src, stab, out, t):
     haze = surfaces(src, stab, t, w_coverage=0.96, t_coverage=0.94, w_k=2.5, t_k=1.6, w_seed=111, t_seed=113,
                     w_base=FROST_H, w_hump=0.0, t_base=FROST_H, t_hump=0.0)
     # 5 Dec: the widebody wings have 3-4x the area; half the fleck density keeps them about as heavy as the A321's
-    flecks = glitter(haze, per_m2=GLITTER_PER_M2 * (0.5 if t in ('B777', 'A350', 'L101') else 1.0), seed=7 + len(t))
+    # 24 Dec (frame rate): coarse haze, and a few thousand bigger flecks per aircraft (was 1,300 a square metre)
+    haze = coarse(haze, scaled(CELL, area(haze)))
+    flecks = glitter(haze, per_m2=FLECKS_PER_AIRCRAFT / max(area(haze), 1e-9), seed=7 + len(t), size=FLECK_SIZE)
     for b in range(NBANDS):
         names.append(write_object(out, f"WFX_Frost_Wings_{t}_{b+1}", f"WhiskeesFX Frost Wings {t} {b+1}",
                                   [(band(haze, b), FROST_HAZE, 0.55, "WFX_FrostHaze"),
