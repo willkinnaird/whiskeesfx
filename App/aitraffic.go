@@ -264,10 +264,12 @@ type AITrafficView struct {
 	Installed bool     `json:"installed"` // brighter lights package
 	Parked    bool     `json:"parked"`    // parked aircraft lights switched on
 	Status    string   `json:"status"`
+	Off       bool     `json:"off"` // brighter lights switched off on the Frame rate tab (fps.go)
 }
 
 func aiTrafficView(comm string, parked bool) AITrafficView {
-	v := AITrafficView{Installed: dirExists(filepath.Join(comm, aiTrafficPkg)), Parked: parked, Status: parkedLights.Status()}
+	v := AITrafficView{Installed: dirExists(filepath.Join(comm, aiTrafficPkg)), Parked: parked, Status: parkedLights.Status(),
+		Off: comm != "" && dirExists(filepath.Join(pausedDir(comm), aiTrafficPkg))}
 	for _, d := range aiSourceDirs(comm) {
 		n := "FS Traffic"
 		if strings.Contains(strings.ToLower(d), "fsltl") {

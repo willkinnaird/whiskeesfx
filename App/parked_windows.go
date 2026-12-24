@@ -28,7 +28,6 @@ const (
 	plString128      = 8
 	plRadiusM        = 30000 // aircraft we look at
 	plCoverM         = 1500  // parked aircraft we light, nearest first (24 Dec: was 6000; each copy is a full extra aircraft)
-	plMaxCopies      = 10    // 24 Dec: was 30, for frame rate (the sim crashed at ~45-60 extra objects in tests)
 	plStillFor       = 15 * time.Second
 	plEvNav          = 10
 	plEvBeacon       = 11
@@ -228,6 +227,22 @@ func (s *plService) session(stop chan struct{}) error {
 					covered[o.orig] = true
 				}
 			}
+			// fewer allowed than we have (the number was lowered on the Frame rate page): the farthest go
+			if extra := len(ours) - int(parkedMax.Load()); extra > 0 && userFound {
+				type od struct {
+					oid uint32
+					d   float64
+				}
+				var all []od
+				for oid, o := range ours {
+					all = append(all, od{oid, plDist(ulat, ulon, o.lat, o.lon)})
+				}
+				sort.Slice(all, func(i, j int) bool { return all[i].d > all[j].d })
+				for _, x := range all[:extra] {
+					call("SimConnect_AIRemoveObject", h, uintptr(x.oid), 7800)
+					delete(ours, x.oid)
+				}
+			}
 			// copies start with engines running: shut them down, keep the battery; nav, logo and cabin on; beacon on
 			// for about 1 in 15, picked by stand so the same aircraft keeps it
 			for id, o := range ours {
@@ -273,7 +288,7 @@ func (s *plService) session(stop chan struct{}) error {
 				OnGround, Airspeed                  uint32
 			}
 			for _, c := range cs {
-				if len(ours)+len(pending) >= plMaxCopies {
+				if len(ours)+len(pending) >= int(parkedMax.Load()) { // 5, 10 or 20 (fps.go); was 30 before 24 Dec. The sim crashed at ~45-60 extra objects in tests
 					break
 				}
 				p := planes[c.id]

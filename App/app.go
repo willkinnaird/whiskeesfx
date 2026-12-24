@@ -69,6 +69,7 @@ type Config struct {
 	Lighting      LightingSettings         `json:"lighting"`              // LightingFX: aircraft lights
 	World         WorldSettings            `json:"world"`                 // LightingFX: road traffic and beacons
 	AIParked      bool                     `json:"aiParked"`              // LightingFX: lights on parked AI aircraft (aitraffic.go)
+	AIParkedMax   int                      `json:"aiParkedMax,omitempty"` // how many of them (5, 10, 20; 0 = 10): fps.go
 	GitHubToken   string                   `json:"githubToken,omitempty"` // developer only: lets Publish write official profiles to the repo
 }
 

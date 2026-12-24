@@ -6,7 +6,7 @@ package main
 // ones, with our own models).
 //
 //   signals  UK traffic lights at real junctions (LightingFX/models-src). Positions © OpenStreetMap contributors.
-//   airport  runway and taxiway lights: less glare, warm white, light on the pavement and the aircraft
+//   airport  runway and taxiway lights: less glare, warm white, light on the pavement
 //            (LightingFX/airport-src, tools/airport_lights.py)
 //   sky      far-off aircraft lights over the UK (LightingFX/sky-src, tools/sky_lights.py, tools/sky_places.py)
 //   emergency police cars, ambulances and fire engines in the road traffic: our own vehicles, and a Living World
@@ -171,13 +171,14 @@ func airportLightClashes(comm string) []string {
 type PackView struct {
 	Ready     bool     `json:"ready"`     // this app carries it
 	Installed bool     `json:"installed"` // in Community
+	Off       bool     `json:"off"`       // switched off on the Frame rate tab (fps.go)
 	Clashes   []string `json:"clashes,omitempty"`
 }
 
 func packViews(comm string) map[string]PackView {
 	out := map[string]PackView{}
 	for _, p := range prebuilts {
-		v := PackView{Ready: p.available(), Installed: p.installed(comm)}
+		v := PackView{Ready: p.available(), Installed: p.installed(comm), Off: comm != "" && dirExists(filepath.Join(pausedDir(comm), p.Pkg))}
 		if p.ID == "airport" {
 			v.Clashes = airportLightClashes(comm)
 		}

@@ -173,6 +173,40 @@ func lightRoutes(m *http.ServeMux, post func(path string, h func(r *http.Request
 		defer app.mu.Unlock()
 		return removeAITraffic(app.cfg.Community)
 	})
+	// the Frame rate page (fps.go)
+	m.HandleFunc("/api/fps", func(w http.ResponseWriter, r *http.Request) {
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		jsonOut(w, map[string]any{"items": fpsView(app.cfg.Community), "simOpen": simRunning(),
+			"parked": map[string]any{"on": app.cfg.AIParked, "max": parkedMax.Load(), "choices": parkedChoices, "status": parkedLights.Status()}})
+	})
+	post("/api/fps/switch", func(r *http.Request) error {
+		var b struct {
+			ID string
+			On bool
+		}
+		if !readBody(r, &b) {
+			return errf("bad request")
+		}
+		app.mu.Lock()
+		defer app.mu.Unlock()
+		if err := fpsSwitch(app.cfg.Community, b.ID, b.On); err != nil {
+			return err
+		}
+		logf("app", false, "Frame rate: %s switched %s (from the next sim start)", b.ID, map[bool]string{true: "on", false: "off"}[b.On])
+		return nil
+	})
+	post("/api/ai/parkedmax", func(r *http.Request) error {
+		var b struct{ N int }
+		if !readBody(r, &b) {
+			return errf("bad request")
+		}
+		app.mu.Lock()
+		app.cfg.AIParkedMax = setParkedMax(b.N)
+		app.saveConfig()
+		app.mu.Unlock()
+		return nil // the parked lights service drops the farthest copies if there are now too many
+	})
 	post("/api/ai/parked", func(r *http.Request) error {
 		var b struct{ On bool }
 		if !readBody(r, &b) {
